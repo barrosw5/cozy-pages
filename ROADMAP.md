@@ -18,6 +18,8 @@
 - Offline-first: the app opens, shows the library, and saves edits without internet. Only searching for new books and loading covers need it.
 - TypeScript in `strict` mode. No `any`. Validate everything that comes from outside (Google, CSV, Firestore) with `zod`.
 - UI components only show data and send events. Rules and data access live in `src/lib/`, which knows nothing about React.
+- **Organise components and pages like barrosw5.dev.** A `page.tsx` is an empty shell that only assembles components (no state, no logic, no data calls). Components live in `src/components/`, one folder per feature plus `shared/` and `ui/`, and each one calls its own hook (`src/hooks/`) for state and logic. Never create `src/pages/` (it would turn on the old Pages Router).
+- **Storybook for every component.** Every component in `src/components/` has a `.stories.tsx` next to it, with one story per state (default, loading, empty, error, disabled...). A story's `title` names its folder (`Shared/BookCard` → `shared/BookCard.tsx`). Story and test data lives in `components/fixtures/`.
 - Firestore is only touched through the repository layer (`src/lib/repo/`), so the database can be swapped later.
 - Keys and config live in `.env.local` (and in Vercel's settings), never in Git. Restrict every API key in Google Cloud. The Google Books key is server-only: it never starts with `NEXT_PUBLIC_`.
 - Google Books content (covers, synopses) is shown, not copied, unless the current terms say otherwise. Read them again in Phase 5.
@@ -91,8 +93,13 @@ Google Books, PORBASE      (Open Library covers load straight from the browser)
 ```
 just-read/
 ├── src/
-│   ├── app/                 # Next.js routes, and api/ route handlers
-│   ├── components/
+│   ├── app/                 # Next.js routes: page.tsx files are empty shells, and api/ route handlers
+│   ├── components/          # one folder per feature + shared/ and ui/; each .tsx has a .stories.tsx next to it
+│   │   ├── library/         # e.g. BookList, BookCard, BookForm
+│   │   ├── layout/          # app shell, navigation
+│   │   ├── shared/          # pieces reused across features
+│   │   ├── ui/              # primitives (buttons, inputs, dialogs)
+│   │   └── fixtures/        # data for stories and tests
 │   ├── lib/
 │   │   ├── firebase.ts
 │   │   ├── repo/            # books, wishlist
@@ -101,6 +108,7 @@ just-read/
 │   │   ├── sources/         # googleBooks, openLibrary
 │   │   └── csv/
 │   └── hooks/
+├── .storybook/              # Storybook config
 ├── tests/                   # e2e (Playwright)
 ├── docs/                    # learning.md, needs.md, decisions.md
 ├── firestore.rules
@@ -144,6 +152,8 @@ The prototype ran on a public site only because it had to be tested on a real ph
 - [x] Turn on `"strict": true` in `tsconfig.json` and add `noUncheckedIndexedAccess`
 - [x] Add Prettier and a `format` script
 - [x] Add **Vitest** for unit tests and run one dummy test
+- [ ] Add **Storybook** (`pnpm dlx storybook@latest init`) with the Vitest addon, so stories also run as tests, and the a11y addon. Add `storybook` and `build-storybook` scripts and write one example story
+- [ ] Create the empty folders `src/components/{layout,shared,ui,fixtures}` and `src/hooks/`, and write the layer rules (page → component → hook → `lib/`) in `docs/decisions.md`
 - [ ] Leave `next.config.ts` as it is for now (no static export: the app runs on Vercel). It gets a rewrite for the sign-in later (Phase 2)
 - [x] Set up the `.gitignore` (keep `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
 - [ ] Create `README.md` (what it is, in 3 lines), `docs/learning.md` and `docs/decisions.md` (copy the "Why Firebase" and "Hosting" sections)
@@ -223,6 +233,7 @@ If you already know this, do only the "Done when" and move on.
 **You learn:** real-time subscriptions, optimistic UI and offline behaviour.
 
 - [ ] `useBooks()` hook with `onSnapshot` and `includeMetadataChanges`, exposing `pending` per book
+- [ ] Build the list and the form as components in `src/components/library/`, each with its `.stories.tsx` (default, loading, empty, error). The page only assembles them
 - [ ] Add a book by hand (title required)
 - [ ] List with loading, empty and error states
 - [ ] Book detail and edit form, with validation messages
@@ -370,7 +381,7 @@ Adjust this phase to what you learn from her.
 
 - [ ] Component tests (React Testing Library) for the forms and the list
 - [ ] End-to-end tests with **Playwright** against the emulators: sign in, add, edit, search, import
-- [ ] GitHub Actions: lint, type-check, unit tests, rules tests, build
+- [ ] GitHub Actions: lint, type-check, unit tests, rules tests, build, and `build-storybook` (a broken story blocks the PR)
 - [ ] Security review: rules, restricted keys, `.env` not in Git, no secrets in the built files
 - [ ] Turn on **App Check** (reCAPTCHA) so only your app can use the Firebase project
 - [ ] Set a budget alert in Google Cloud and a daily quota cap for the Books API
@@ -401,7 +412,7 @@ Everything works. Now it is made good to use. Design **mobile first**, then adap
 **You learn:** design systems, responsive layout and polish.
 
 - [ ] Collect what you like (3–5 apps) and what she likes. Decide a tone
-- [ ] Design tokens: colours, type scale, spacing, radius, shadows. Light and dark theme
+- [ ] Design tokens: colours, type scale, spacing, radius, shadows. Light and dark theme. Draw them in Storybook (a *Foundations/Design tokens* page) and add a theme switch to the toolbar
 - [ ] Add **Tailwind CSS** and a set of accessible components (for example shadcn/ui with Radix). Know what each one does
 - [ ] Sketch the main screens on paper, for the phone and for the PC, and show her
 - [ ] **Mobile:** bottom navigation, a large "add" button, cards with covers, thumb-friendly sizes, safe areas (notch), pull-to-refresh if it fits
@@ -410,7 +421,8 @@ Everything works. Now it is made good to use. Design **mobile first**, then adap
 - [ ] Empty, loading and error states that look finished (skeletons instead of spinners)
 - [ ] Small animations and page transitions that respect "reduce motion"
 - [ ] Typography, an app icon, a splash screen, an `og` image
-- [ ] Check accessibility again (contrast, focus, screen reader)
+- [ ] Check accessibility again (contrast, focus, screen reader), now with the Storybook a11y addon on every story
+- [ ] Check every story at phone and desktop widths with the Storybook viewport toolbar
 - [ ] Performance: Lighthouse above 90 on mobile, images sized correctly, fonts loaded well
 - [ ] Test on small and large phones, a tablet, and the PC
 - [ ] Redo the Google attribution in the official format

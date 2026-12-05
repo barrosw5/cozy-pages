@@ -18,6 +18,8 @@
 - Offline-first: a app abre, mostra a biblioteca e guarda edições sem internet. Só a pesquisa de livros novos e as capas precisam dela.
 - TypeScript em modo `strict`. Sem `any`. Tudo o que vem de fora (Google, CSV, Firestore) é validado com `zod`.
 - Os componentes de UI só mostram dados e enviam eventos. As regras e o acesso aos dados ficam em `src/lib/`, que não sabe nada de React.
+- **Organizar componentes e páginas como no barrosw5.dev.** Um `page.tsx` é uma casca vazia que só junta componentes (sem estado, sem lógica, sem chamadas a dados). Os componentes vivem em `src/components/`, uma pasta por funcionalidade mais `shared/` e `ui/`, e cada um chama o seu próprio hook (`src/hooks/`) para estado e lógica. Nunca criar `src/pages/` (ligaria o antigo Pages Router).
+- **Storybook para cada componente.** Cada componente em `src/components/` tem um `.stories.tsx` ao lado, com uma story por estado (normal, a carregar, vazio, erro, desativado...). O `title` da story indica a pasta (`Shared/BookCard` → `shared/BookCard.tsx`). Os dados das stories e dos testes ficam em `components/fixtures/`.
 - O Firestore só é tocado pela camada de repositório (`src/lib/repo/`), para que a base de dados possa ser trocada mais tarde.
 - Chaves e configuração ficam em `.env.local` (e nas definições da Vercel), nunca no Git. Restringe todas as chaves de API no Google Cloud. A chave da Google Books só existe no servidor: nunca começa por `NEXT_PUBLIC_`.
 - O conteúdo da Google Books (capas, sinopses) é mostrado, não copiado, a menos que os termos atuais digam o contrário. Relê-os na Fase 5.
@@ -91,8 +93,13 @@ Google Books, PORBASE      (as capas da Open Library carregam direto do browser)
 ```
 just-read/
 ├── src/
-│   ├── app/                 # rotas do Next.js e route handlers em api/
-│   ├── components/
+│   ├── app/                 # rotas do Next.js: os page.tsx são cascas vazias, e route handlers em api/
+│   ├── components/          # uma pasta por funcionalidade + shared/ e ui/; cada .tsx tem um .stories.tsx ao lado
+│   │   ├── library/         # ex.: BookList, BookCard, BookForm
+│   │   ├── layout/          # estrutura da app, navegação
+│   │   ├── shared/          # peças reutilizadas entre funcionalidades
+│   │   ├── ui/              # primitivos (botões, campos, diálogos)
+│   │   └── fixtures/        # dados para stories e testes
 │   ├── lib/
 │   │   ├── firebase.ts
 │   │   ├── repo/            # livros, wishlist
@@ -101,6 +108,7 @@ just-read/
 │   │   ├── sources/         # googleBooks, openLibrary
 │   │   └── csv/
 │   └── hooks/
+├── .storybook/              # configuração do Storybook
 ├── tests/                   # e2e (Playwright)
 ├── docs/                    # aprendizagem.md, necessidades.md, decisoes.md
 ├── firestore.rules
@@ -144,6 +152,8 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 - [x] Ligar `"strict": true` no `tsconfig.json` e juntar `noUncheckedIndexedAccess`
 - [x] Juntar o Prettier e um script `format`
 - [x] Juntar o **Vitest** para testes unitários e correr um teste de exemplo
+- [ ] Juntar o **Storybook** (`pnpm dlx storybook@latest init`) com o addon do Vitest, para as stories correrem também como testes, e o addon de a11y. Juntar os scripts `storybook` e `build-storybook` e escrever uma story de exemplo
+- [ ] Criar as pastas vazias `src/components/{layout,shared,ui,fixtures}` e `src/hooks/`, e escrever as regras das camadas (página → componente → hook → `lib/`) em `docs/decisoes.md`
 - [ ] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
 - [x] Configurar o `.gitignore` (mantendo `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
 - [ ] Criar `README.md` (o que é, em 3 linhas), `docs/aprendizagem.md` e `docs/decisoes.md` (copia as secções "Porquê Firebase" e "Alojamento")
@@ -223,6 +233,7 @@ Se já dominas isto, faz só o "Feito quando" e avança.
 **Aprendes:** subscrições em tempo real, UI otimista e comportamento offline.
 
 - [ ] Hook `useBooks()` com `onSnapshot` e `includeMetadataChanges`, a expor `pending` por livro
+- [ ] Construir a lista e o formulário como componentes em `src/components/library/`, cada um com o seu `.stories.tsx` (normal, a carregar, vazio, erro). A página só os junta
 - [ ] Adicionar um livro à mão (título obrigatório)
 - [ ] Lista com estados de a carregar, vazio e erro
 - [ ] Detalhe do livro e formulário de edição, com mensagens de validação
@@ -370,7 +381,7 @@ Ajusta esta fase ao que aprenderes com ela.
 
 - [ ] Testes de componentes (React Testing Library) para os formulários e a lista
 - [ ] Testes de ponta a ponta com **Playwright** contra os emuladores: entrar, adicionar, editar, pesquisar, importar
-- [ ] GitHub Actions: lint, verificação de tipos, testes unitários, testes das regras, build
+- [ ] GitHub Actions: lint, verificação de tipos, testes unitários, testes das regras, build e `build-storybook` (uma story partida bloqueia o PR)
 - [ ] Revisão de segurança: regras, chaves restritas, `.env` fora do Git, sem segredos nos ficheiros gerados
 - [ ] Ativar o **App Check** (reCAPTCHA) para só a tua app poder usar o projeto Firebase
 - [ ] Definir um alerta de orçamento no Google Cloud e um limite diário de quota para a Books API
@@ -401,7 +412,7 @@ Tudo funciona. Agora faz-se com que seja bom de usar. Desenha **primeiro para o 
 **Aprendes:** sistemas de design, layout responsivo e acabamento.
 
 - [ ] Juntar o que gostas (3–5 apps) e o que ela gosta. Decidir um tom
-- [ ] Tokens de design: cores, escala de texto, espaçamentos, raios, sombras. Tema claro e escuro
+- [ ] Tokens de design: cores, escala de texto, espaçamentos, raios, sombras. Tema claro e escuro. Desenhá-los no Storybook (uma página *Foundations/Design tokens*) e juntar um seletor de tema à barra de ferramentas
 - [ ] Juntar o **Tailwind CSS** e um conjunto de componentes acessíveis (por exemplo, shadcn/ui com Radix). Saber o que cada um faz
 - [ ] Esboçar os ecrãs principais em papel, para o telemóvel e para o PC, e mostrar-lhos
 - [ ] **Telemóvel:** navegação em baixo, um botão grande de "adicionar", cartões com capas, tamanhos para o polegar, áreas seguras (notch), puxar para atualizar se fizer sentido
@@ -410,7 +421,8 @@ Tudo funciona. Agora faz-se com que seja bom de usar. Desenha **primeiro para o 
 - [ ] Estados vazio, a carregar e erro com aspeto acabado (esqueletos em vez de rodas)
 - [ ] Pequenas animações e transições que respeitam "reduzir movimento"
 - [ ] Tipografia, ícone da app, ecrã de abertura e uma imagem `og`
-- [ ] Rever a acessibilidade (contraste, foco, leitor de ecrã)
+- [ ] Rever a acessibilidade (contraste, foco, leitor de ecrã), agora com o addon de a11y do Storybook em todas as stories
+- [ ] Ver cada story em larguras de telemóvel e de PC com a barra de viewport do Storybook
 - [ ] Desempenho: Lighthouse acima de 90 no telemóvel, imagens com o tamanho certo, tipos de letra bem carregados
 - [ ] Testar em telemóveis pequenos e grandes, num tablet e no PC
 - [ ] Refazer a atribuição da Google no formato oficial
