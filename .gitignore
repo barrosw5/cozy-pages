@@ -1,0 +1,39 @@
+# dependências
+node_modules/
+.pnpm-store/
+
+# segredos e configuração local (só o .env.example vai para o Git)
+.env
+.env.*
+!.env.example
+
+# sobra do protótipo (tem chaves)
+config.js
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# testes
+coverage/
+playwright-report/
+test-results/
+
+# Vercel / Firebase
+.vercel/
+.firebase/
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+
+# dados pessoais (Excel/CSV dela nunca vão para o Git)
+*.csv
+*.xlsx
+*.xls
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+.idea/
