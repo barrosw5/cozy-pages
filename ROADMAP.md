@@ -27,28 +27,28 @@
 
 The throwaway prototype (`just-read-teste`) answered "is this worth building?". Keep this table: it is the reason the stack below exists.
 
-| Test | Result |
-|---|---|
-| Google sign-in, Firestore saving | Works |
-| Barcode scanner on her phone (Firefox, Android) | Works, after allowing the camera |
-| ISBN lookup (Google Books) with synopsis | Works |
-| Covers: Google first, Open Library as fallback | Works. Google alone missed some |
-| CSV import of her two sheets | Works. 24 books, fields filled |
-| Covers by title for imported books | About 60–70%, a few wrong matches |
-| PORBASE (national library) from the browser | **Blocked** by the browser (CORS). Needs a server, so Phase 5 tries it through a Vercel route handler |
-| Offline editing, two-device sync, shared wishlist, her using it for days | **Not tested yet** (they become Phases 8, 10 and 12) |
+| Test                                                                     | Result                                                                                                |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Google sign-in, Firestore saving                                         | Works                                                                                                 |
+| Barcode scanner on her phone (Firefox, Android)                          | Works, after allowing the camera                                                                      |
+| ISBN lookup (Google Books) with synopsis                                 | Works                                                                                                 |
+| Covers: Google first, Open Library as fallback                           | Works. Google alone missed some                                                                       |
+| CSV import of her two sheets                                             | Works. 24 books, fields filled                                                                        |
+| Covers by title for imported books                                       | About 60–70%, a few wrong matches                                                                     |
+| PORBASE (national library) from the browser                              | **Blocked** by the browser (CORS). Needs a server, so Phase 5 tries it through a Vercel route handler |
+| Offline editing, two-device sync, shared wishlist, her using it for days | **Not tested yet** (they become Phases 8, 10 and 12)                                                  |
 
 ## Why Firebase and not Supabase
 
-| | Firebase (Firestore) | Supabase (Postgres) |
-|---|---|---|
-| **Offline** | Built in: local cache, queued writes, multi-tab, sync when back online | Not built in. Needs an extra layer (PowerSync, ElectricSQL, RxDB) or your own sync code |
-| **Data model** | Documents. Fine for a library of a few hundred books | Relational. Better for authors, series and statistics |
-| **Search** | No full-text search. Search in the browser (fine at this size) | Real SQL and full-text search |
-| **Free plan** | Spark: no card, never pauses | Free projects pause after a period of inactivity |
-| **Security** | Firestore rules | Row Level Security (RLS) |
-| **Server code** | Cloud Functions need the paid plan (Blaze). Not needed here: Vercel covers it | Edge Functions on the free plan |
-| **Lock-in** | High | Low, it is plain Postgres |
+|                 | Firebase (Firestore)                                                          | Supabase (Postgres)                                                                     |
+| --------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Offline**     | Built in: local cache, queued writes, multi-tab, sync when back online        | Not built in. Needs an extra layer (PowerSync, ElectricSQL, RxDB) or your own sync code |
+| **Data model**  | Documents. Fine for a library of a few hundred books                          | Relational. Better for authors, series and statistics                                   |
+| **Search**      | No full-text search. Search in the browser (fine at this size)                | Real SQL and full-text search                                                           |
+| **Free plan**   | Spark: no card, never pauses                                                  | Free projects pause after a period of inactivity                                        |
+| **Security**    | Firestore rules                                                               | Row Level Security (RLS)                                                                |
+| **Server code** | Cloud Functions need the paid plan (Blaze). Not needed here: Vercel covers it | Edge Functions on the free plan                                                         |
+| **Lock-in**     | High                                                                          | Low, it is plain Postgres                                                               |
 
 **Decision:** Firebase. The one thing the app must do well is work offline in a shop, and Firestore does that with a few lines of config. With Supabase it would be a whole extra project. The weak spots (no search, no joins) barely matter for one person's library.
 
@@ -56,13 +56,13 @@ The throwaway prototype (`just-read-teste`) answered "is this worth building?". 
 
 ## Hosting decision: Vercel for the app, Firebase for the data
 
-| | Firebase Hosting (static export) | Vercel |
-|---|---|---|
-| **What runs** | Only files. All code runs in the browser | Files, plus server code (route handlers, server rendering) |
-| **Hide a key / call PORBASE** | Not possible, there is no server | Possible with a route handler, for free |
-| **Branch previews** | Preview channels | Automatic for every pull request |
-| **Setup** | One console for everything | A second service. The sign-in needs extra setup (Phase 2) |
-| **Free plan** | Spark, no card | Hobby plan, meant for non-commercial use |
+|                               | Firebase Hosting (static export)         | Vercel                                                     |
+| ----------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| **What runs**                 | Only files. All code runs in the browser | Files, plus server code (route handlers, server rendering) |
+| **Hide a key / call PORBASE** | Not possible, there is no server         | Possible with a route handler, for free                    |
+| **Branch previews**           | Preview channels                         | Automatic for every pull request                           |
+| **Setup**                     | One console for everything               | A second service. The sign-in needs extra setup (Phase 2)  |
+| **Free plan**                 | Spark, no card                           | Hobby plan, meant for non-commercial use                   |
 
 **Decision:** Vercel hosts the Next.js app. Firebase only provides Auth and Firestore.
 
@@ -123,12 +123,11 @@ The prototype ran on a public site only because it had to be tested on a real ph
 
 - [x] Switch the site off (`firebase hosting:disable`). It now returns 404
 - [x] Replace the Firestore rules with "deny everything"
-- [ ] Shut down the extra Google Cloud project `justread-516816` (IAM & Admin > Settings > Shut down). It held the prototype's Books key, which was exposed in the site's public JavaScript. From now on use only `justread-62ef9`
+- [x] Shut down the extra Google Cloud project `justread-516816` (IAM & Admin > Settings > Shut down). It held the prototype's Books key, which was exposed in the site's public JavaScript. From now on use only `justread-62ef9`
 - [x] Create the new Books API key inside `justread-62ef9` (name `books api`, restricted to the Books API). Phase 5 changes its application restriction
-- [ ] In Firebase > Authentication > Users, delete your test user, or keep it if you reuse the project
+- [x] In Firebase > Authentication > Users, delete your test user, or keep it if you reuse the project
 - [x] In Firestore, delete the test data (`users`, `wishlists`)
 - [x] Decided: use only the Firebase project `justread-62ef9`. A Firebase project is a Google Cloud project, so there is just one
-- [ ] Keep `just-read-teste` as a reference only. Do not copy code from it without understanding it
 
 ### 0.2 Tools
 

@@ -27,28 +27,28 @@
 
 O protótipo descartável (`just-read-teste`) respondeu a "vale a pena construir isto?". Guarda esta tabela: é a razão da stack abaixo.
 
-| Teste | Resultado |
-|---|---|
-| Login Google, guardar no Firestore | Funciona |
-| Leitor de códigos de barras no telemóvel dela (Firefox, Android) | Funciona, depois de permitir a câmara |
-| Pesquisa por ISBN (Google Books) com sinopse | Funciona |
-| Capas: Google primeiro, Open Library como alternativa | Funciona. A Google sozinha falhava em alguns |
-| Importar os dois separadores do CSV | Funciona. 24 livros, campos preenchidos |
-| Capas por título nos livros importados | Cerca de 60–70%, com algumas correspondências erradas |
-| PORBASE (biblioteca nacional) a partir do browser | **Bloqueado** pelo browser (CORS). Precisa de um servidor, por isso a Fase 5 tenta-o com um route handler da Vercel |
-| Edição offline, sincronização entre dois aparelhos, wishlist partilhada, ela a usar durante dias | **Ainda por testar** (passam a ser as fases 8, 10 e 12) |
+| Teste                                                                                            | Resultado                                                                                                           |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Login Google, guardar no Firestore                                                               | Funciona                                                                                                            |
+| Leitor de códigos de barras no telemóvel dela (Firefox, Android)                                 | Funciona, depois de permitir a câmara                                                                               |
+| Pesquisa por ISBN (Google Books) com sinopse                                                     | Funciona                                                                                                            |
+| Capas: Google primeiro, Open Library como alternativa                                            | Funciona. A Google sozinha falhava em alguns                                                                        |
+| Importar os dois separadores do CSV                                                              | Funciona. 24 livros, campos preenchidos                                                                             |
+| Capas por título nos livros importados                                                           | Cerca de 60–70%, com algumas correspondências erradas                                                               |
+| PORBASE (biblioteca nacional) a partir do browser                                                | **Bloqueado** pelo browser (CORS). Precisa de um servidor, por isso a Fase 5 tenta-o com um route handler da Vercel |
+| Edição offline, sincronização entre dois aparelhos, wishlist partilhada, ela a usar durante dias | **Ainda por testar** (passam a ser as fases 8, 10 e 12)                                                             |
 
 ## Porquê Firebase e não Supabase
 
-| | Firebase (Firestore) | Supabase (Postgres) |
-|---|---|---|
-| **Offline** | Incluído: cache local, escritas em fila, vários separadores, sincroniza ao voltar a rede | Não incluído. Precisa de uma camada extra (PowerSync, ElectricSQL, RxDB) ou de código de sincronização teu |
-| **Modelo de dados** | Documentos. Serve bem para uma biblioteca de algumas centenas de livros | Relacional. Melhor para autores, séries e estatísticas |
-| **Pesquisa** | Sem pesquisa de texto completo. Pesquisa-se no browser (chega neste tamanho) | SQL a sério e pesquisa de texto completo |
-| **Plano grátis** | Spark: sem cartão, nunca pausa | Os projetos grátis pausam após um período sem uso |
-| **Segurança** | Regras do Firestore | Row Level Security (RLS) |
-| **Código de servidor** | As Cloud Functions precisam do plano pago (Blaze). Aqui não fazem falta: a Vercel cobre isso | Edge Functions no plano grátis |
-| **Dependência do fornecedor** | Alta | Baixa, é Postgres normal |
+|                               | Firebase (Firestore)                                                                         | Supabase (Postgres)                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Offline**                   | Incluído: cache local, escritas em fila, vários separadores, sincroniza ao voltar a rede     | Não incluído. Precisa de uma camada extra (PowerSync, ElectricSQL, RxDB) ou de código de sincronização teu |
+| **Modelo de dados**           | Documentos. Serve bem para uma biblioteca de algumas centenas de livros                      | Relacional. Melhor para autores, séries e estatísticas                                                     |
+| **Pesquisa**                  | Sem pesquisa de texto completo. Pesquisa-se no browser (chega neste tamanho)                 | SQL a sério e pesquisa de texto completo                                                                   |
+| **Plano grátis**              | Spark: sem cartão, nunca pausa                                                               | Os projetos grátis pausam após um período sem uso                                                          |
+| **Segurança**                 | Regras do Firestore                                                                          | Row Level Security (RLS)                                                                                   |
+| **Código de servidor**        | As Cloud Functions precisam do plano pago (Blaze). Aqui não fazem falta: a Vercel cobre isso | Edge Functions no plano grátis                                                                             |
+| **Dependência do fornecedor** | Alta                                                                                         | Baixa, é Postgres normal                                                                                   |
 
 **Decisão:** Firebase. A única coisa que a app tem de fazer bem é funcionar offline numa livraria, e o Firestore faz isso com poucas linhas de configuração. Com o Supabase seria um projeto extra inteiro. Os pontos fracos (sem pesquisa, sem joins) quase não pesam na biblioteca de uma pessoa.
 
@@ -56,13 +56,13 @@ O protótipo descartável (`just-read-teste`) respondeu a "vale a pena construir
 
 ## Decisão de alojamento: Vercel para a app, Firebase para os dados
 
-| | Firebase Hosting (exportação estática) | Vercel |
-|---|---|---|
-| **O que corre** | Só ficheiros. Todo o código corre no browser | Ficheiros e também código de servidor (route handlers, renderização no servidor) |
-| **Esconder uma chave / chamar a PORBASE** | Não dá, não há servidor | Dá, com um route handler, de graça |
-| **Pré-visualização de branches** | Canais de pré-visualização | Automática em cada pull request |
-| **Configuração** | Uma só consola para tudo | Um segundo serviço. O login precisa de configuração extra (Fase 2) |
-| **Plano grátis** | Spark, sem cartão | Plano Hobby, pensado para uso não comercial |
+|                                           | Firebase Hosting (exportação estática)       | Vercel                                                                           |
+| ----------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------- |
+| **O que corre**                           | Só ficheiros. Todo o código corre no browser | Ficheiros e também código de servidor (route handlers, renderização no servidor) |
+| **Esconder uma chave / chamar a PORBASE** | Não dá, não há servidor                      | Dá, com um route handler, de graça                                               |
+| **Pré-visualização de branches**          | Canais de pré-visualização                   | Automática em cada pull request                                                  |
+| **Configuração**                          | Uma só consola para tudo                     | Um segundo serviço. O login precisa de configuração extra (Fase 2)               |
+| **Plano grátis**                          | Spark, sem cartão                            | Plano Hobby, pensado para uso não comercial                                      |
 
 **Decisão:** a Vercel aloja a app Next.js. O Firebase só dá o Auth e o Firestore.
 
@@ -123,12 +123,11 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 
 - [x] Desligar o site (`firebase hosting:disable`). Agora devolve 404
 - [x] Trocar as regras do Firestore por "negar tudo"
-- [ ] Encerrar o projeto Google Cloud a mais, `justread-516816` (IAM e administração > Configurações > Encerrar). Tinha a chave Books do protótipo, que ficou exposta no JavaScript público do site. A partir de agora usa só o `justread-62ef9`
+- [x] Encerrar o projeto Google Cloud a mais, `justread-516816` (IAM e administração > Configurações > Encerrar). Tinha a chave Books do protótipo, que ficou exposta no JavaScript público do site. A partir de agora usa só o `justread-62ef9`
 - [x] Criar a chave nova da Books API dentro do `justread-62ef9` (nome `books api`, restrita à Books API). A Fase 5 muda a restrição de aplicativo dela
-- [ ] No Firebase > Authentication > Users, apagar o utilizador de teste, ou mantê-lo se reutilizares o projeto
+- [x] No Firebase > Authentication > Users, apagar o utilizador de teste, ou mantê-lo se reutilizares o projeto
 - [x] No Firestore, apagar os dados de teste (`users`, `wishlists`)
 - [x] Decidido: usar só o projeto Firebase `justread-62ef9`. Um projeto Firebase é um projeto Google Cloud, por isso há só um
-- [ ] Manter o `just-read-teste` só como referência. Não copies código sem o perceberes
 
 ### 0.2 Ferramentas
 
