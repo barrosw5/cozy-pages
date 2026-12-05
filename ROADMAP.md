@@ -131,23 +131,23 @@ The prototype ran on a public site only because it had to be tested on a real ph
 
 ### 0.2 Tools
 
-- [ ] Install **Node.js LTS** and check `node -v`
-- [ ] Choose a package manager (`npm` or `pnpm`) and stick with it
+- [x] Install **Node.js LTS** and check `node -v`
+- [x] Choose a package manager (`npm` or `pnpm`) and stick with it
 - [ ] Install the **Firebase CLI**: `npm i -g firebase-tools`, then `firebase login`
-- [ ] Create a Vercel account (sign in with GitHub)
+- [x] Create a Vercel account (sign in with GitHub)
 - [ ] Install a **JDK** (the Firestore emulator needs Java)
 - [ ] Install VS Code extensions: ESLint, Prettier, Tailwind CSS IntelliSense (for later)
 
 ### 0.3 Create the project
 
-- [ ] `npx create-next-app@latest just-read` with TypeScript, ESLint, App Router, `src/` directory and the `@/*` import alias
-- [ ] Turn on `"strict": true` in `tsconfig.json` and add `noUncheckedIndexedAccess`
-- [ ] Add Prettier and a `format` script
-- [ ] Add **Vitest** for unit tests and run one dummy test
+- [x] `npx create-next-app@latest just-read` with TypeScript, ESLint, App Router, `src/` directory and the `@/*` import alias
+- [x] Turn on `"strict": true` in `tsconfig.json` and add `noUncheckedIndexedAccess`
+- [x] Add Prettier and a `format` script
+- [x] Add **Vitest** for unit tests and run one dummy test
 - [ ] Leave `next.config.ts` as it is for now (no static export: the app runs on Vercel). It gets a rewrite for the sign-in later (Phase 2)
-- [ ] Set up the `.gitignore` (keep `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
+- [x] Set up the `.gitignore` (keep `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
 - [ ] Create `README.md` (what it is, in 3 lines), `docs/learning.md` and `docs/decisions.md` (copy the "Why Firebase" and "Hosting" sections)
-- [ ] Copy this roadmap to the root, then create the repo:
+- [x] Copy this roadmap to the root, then create the repo:
 
 ```powershell
 git init -b main
@@ -157,7 +157,7 @@ git commit -m "chore: initial project"
 gh repo create just-read --private --source=. --remote=origin --push
 ```
 
-- [ ] On vercel.com, import the GitHub repo and check that the starter page deploys
+- [x] On vercel.com, import the GitHub repo and check that the starter page deploys
 
 **Done when:** `npm run dev` opens the starter page, `npm test` passes, and the starter page is live on a `*.vercel.app` address.
 

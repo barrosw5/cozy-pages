@@ -131,23 +131,23 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 
 ### 0.2 Ferramentas
 
-- [ ] Instalar o **Node.js LTS** e confirmar com `node -v`
-- [ ] Escolher um gestor de pacotes (`npm` ou `pnpm`) e manter-te nele
+- [x] Instalar o **Node.js LTS** e confirmar com `node -v`
+- [x] Escolher um gestor de pacotes (`npm` ou `pnpm`) e manter-te nele
 - [ ] Instalar o **Firebase CLI**: `npm i -g firebase-tools`, depois `firebase login`
-- [ ] Criar uma conta na Vercel (entrar com o GitHub)
+- [x] Criar uma conta na Vercel (entrar com o GitHub)
 - [ ] Instalar um **JDK** (o emulador do Firestore precisa de Java)
 - [ ] Extensões do VS Code: ESLint, Prettier, Tailwind CSS IntelliSense (para mais tarde)
 
 ### 0.3 Criar o projeto
 
-- [ ] `npx create-next-app@latest just-read` com TypeScript, ESLint, App Router, pasta `src/` e o alias de imports `@/*`
-- [ ] Ligar `"strict": true` no `tsconfig.json` e juntar `noUncheckedIndexedAccess`
-- [ ] Juntar o Prettier e um script `format`
-- [ ] Juntar o **Vitest** para testes unitários e correr um teste de exemplo
+- [x] `npx create-next-app@latest just-read` com TypeScript, ESLint, App Router, pasta `src/` e o alias de imports `@/*`
+- [x] Ligar `"strict": true` no `tsconfig.json` e juntar `noUncheckedIndexedAccess`
+- [x] Juntar o Prettier e um script `format`
+- [x] Juntar o **Vitest** para testes unitários e correr um teste de exemplo
 - [ ] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
-- [ ] Configurar o `.gitignore` (mantendo `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
+- [x] Configurar o `.gitignore` (mantendo `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
 - [ ] Criar `README.md` (o que é, em 3 linhas), `docs/aprendizagem.md` e `docs/decisoes.md` (copia as secções "Porquê Firebase" e "Alojamento")
-- [ ] Copiar este roadmap para a raiz e criar o repo:
+- [x] Copiar este roadmap para a raiz e criar o repo:
 
 ```powershell
 git init -b main
@@ -157,7 +157,7 @@ git commit -m "chore: projeto inicial"
 gh repo create just-read --private --source=. --remote=origin --push
 ```
 
-- [ ] Em vercel.com, importar o repo do GitHub e confirmar que a página inicial é publicada
+- [x] Em vercel.com, importar o repo do GitHub e confirmar que a página inicial é publicada
 
 **Feito quando:** o `npm run dev` abre a página inicial, o `npm test` passa e a página inicial está no ar num endereço `*.vercel.app`.
 
