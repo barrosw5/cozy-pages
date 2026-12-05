@@ -24,6 +24,16 @@
 - Keys and config live in `.env.local` (and in Vercel's settings), never in Git. Restrict every API key in Google Cloud. The Google Books key is server-only: it never starts with `NEXT_PUBLIC_`.
 - Google Books content (covers, synopses) is shown, not copied, unless the current terms say otherwise. Read them again in Phase 5.
 - Her real Excel and personal data never go into Git.
+- **Before every task, read `CLAUDE.md` and this roadmap**, and check the work fits both. When a step is done, tick it in `ROADMAP.md` and `ROADMAP.pt.md` in the same PR. Both roadmaps (and both READMEs) always say the same thing: change one, change the other.
+- **`main` is protected: never commit or push straight to it.** Work goes through a branch and a pull request, and a PR merges only with the GitHub Actions checks green. Merges are **squash**, so the PR title becomes the commit message and follows **Conventional Commits** (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `perf`).
+- **Before adding code**, use the first option that fully works: what already exists in the repo, then the platform, then an installed dependency, and only then new code. Never add a dependency for a few lines, or an abstraction nobody asked for. This never overrides the rules on tests, stories, docs and text.
+- **Language:** decide in Phase 0 whether the app is bilingual (`en` and `pt`). If it is, no feature ships in only one language, no user-facing text is hardcoded in components (everything goes through `t('key')`), both message files always have the same keys (a test fails the CI otherwise), and dates, numbers and prices are formatted for the locale with `Intl`. Portuguese is from Portugal ("ecrã", "guardar"). Aria labels, `alt` text and error messages are translated too.
+- **Style with design tokens only.** Colours, type scale, spacing and corners come from the tokens in `globals.css`, through their Tailwind classes. Never raw values (`#fff`, `text-[42px]`, `p-[13px]`): a new value becomes a token first. The look follows `docs/DESIGN.md`. Light and dark themes use the theme colours, never colours that only work in one mode.
+- **Mobile first, and responsive in height too.** Write the phone styles first and add larger screens with breakpoints (`md:`, `lg:`). If a page's content fits the screen, it does not scroll and the footer sits at the bottom: free height is filled with flex, not with big fixed padding. Check short screens too (for example 360×640).
+- **Stories are states.** A story is named after its state (`Empty`, `Loading`, `Dark`...) and the user opens and interacts with it by hand. Its `play` only **checks** that state and never clicks or changes it. Click-and-check interaction tests go in separate stories tagged `!dev`. Never pin the language in a story (the toolbar chooses it), and pin the theme only when the theme is the state. Stories run as tests and CI runs `build-storybook`.
+- **Tests:** every user-facing flow gets an end-to-end test, and **every bug found by hand gets a regression test** that fails when the bug comes back (check it does, by putting the bug back once). Find elements by role and accessible name (`getByRole`), like a user would. Read texts from the translations, never hardcode them. A shared `fixtures.ts` fails any test that logs a console error.
+- **Documentation:** every exported function in `src/lib/` and in the route handlers has **TSDoc** (what it does, parameters, return value, errors it can throw). Every HTTP endpoint (route handlers, and calls to Google Books or PORBASE) is documented in `docs/API.md`: method, path, auth, request, responses and error codes, with an example. Changing an endpoint means updating its docs in the same PR.
+- **Environment and tooling:** every new environment variable goes in `.env.example` (without the value) and in Vercel's settings, in the same PR. `NEXT_PUBLIC_` is only for values that can be public, and those are baked in at build time, so changing one needs a redeploy. Node is pinned in `engines.node` and `.node-version`, and pnpm in `packageManager`.
 
 ## What the prototype proved
 
@@ -154,6 +164,10 @@ The prototype ran on a public site only because it had to be tested on a real ph
 - [x] Add **Vitest** for unit tests and run one dummy test
 - [ ] Add **Storybook** (`pnpm dlx storybook@latest init`) with the Vitest addon, so stories also run as tests, and the a11y addon. Add `storybook` and `build-storybook` scripts and write one example story
 - [ ] Create the empty folders `src/components/{layout,shared,ui,fixtures}` and `src/hooks/`, and write the layer rules (page → component → hook → `lib/`) in `docs/decisions.md`
+- [ ] Create `CLAUDE.md` with the project rules above (it starts with "read this file and ROADMAP.md first"), and keep `AGENTS.md` as Next.js generated it
+- [ ] Create `.env.example`, `docs/API.md` and a first `docs/DESIGN.md` (even a few lines), and pin Node and pnpm (`engines.node`, `.node-version`, `packageManager`)
+- [ ] Decide whether the app is bilingual (`en` and `pt`). If yes, set up **next-intl** now: `src/i18n/messages/{en,pt}.json` and a test that both have the same keys. It is much cheaper now than after the screens exist
+- [ ] Protect `main` on GitHub (require a PR and green checks) and add `.github/workflows/ci.yml` (lint, type-check, tests, build, `build-storybook`) and `pr-title.yml` (the PR title must be a Conventional Commit). From here on, work goes through branches and PRs
 - [ ] Leave `next.config.ts` as it is for now (no static export: the app runs on Vercel). It gets a rewrite for the sign-in later (Phase 2)
 - [x] Set up the `.gitignore` (keep `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
 - [ ] Create `README.md` (what it is, in 3 lines), `docs/learning.md` and `docs/decisions.md` (copy the "Why Firebase" and "Hosting" sections)
@@ -381,6 +395,10 @@ Adjust this phase to what you learn from her.
 
 - [ ] Component tests (React Testing Library) for the forms and the list
 - [ ] End-to-end tests with **Playwright** against the emulators: sign in, add, edit, search, import
+- [ ] Write the e2e tests the way the rules say: `e2e/fixtures.ts` that fails on any console error, one spec file per area, `getByRole` locators, texts read from the translations, and a regression test for every bug found by hand
+- [ ] Run each spec on desktop (Chromium, Firefox, WebKit) and on an Android and an iPhone profile. On a PR, run the phones only for the tests tagged `@phone`
+- [ ] In CI, run Playwright inside its Docker image, and keep its tag equal to the `@playwright/test` version in `package.json`
+- [ ] TSDoc on every exported function in `src/lib/` and the route handlers, and `docs/API.md` complete
 - [ ] GitHub Actions: lint, type-check, unit tests, rules tests, build, and `build-storybook` (a broken story blocks the PR)
 - [ ] Security review: rules, restricted keys, `.env` not in Git, no secrets in the built files
 - [ ] Turn on **App Check** (reCAPTCHA) so only your app can use the Firebase project
@@ -412,6 +430,7 @@ Everything works. Now it is made good to use. Design **mobile first**, then adap
 **You learn:** design systems, responsive layout and polish.
 
 - [ ] Collect what you like (3–5 apps) and what she likes. Decide a tone
+- [ ] Write `docs/DESIGN.md` (tone, colours, type, motion) before restyling anything, and keep it in sync with the tokens
 - [ ] Design tokens: colours, type scale, spacing, radius, shadows. Light and dark theme. Draw them in Storybook (a *Foundations/Design tokens* page) and add a theme switch to the toolbar
 - [ ] Add **Tailwind CSS** and a set of accessible components (for example shadcn/ui with Radix). Know what each one does
 - [ ] Sketch the main screens on paper, for the phone and for the PC, and show her

@@ -24,6 +24,16 @@
 - Chaves e configuração ficam em `.env.local` (e nas definições da Vercel), nunca no Git. Restringe todas as chaves de API no Google Cloud. A chave da Google Books só existe no servidor: nunca começa por `NEXT_PUBLIC_`.
 - O conteúdo da Google Books (capas, sinopses) é mostrado, não copiado, a menos que os termos atuais digam o contrário. Relê-os na Fase 5.
 - O Excel dela e dados pessoais nunca vão para o Git.
+- **Antes de cada tarefa, lê o `CLAUDE.md` e este roadmap** e confirma que o trabalho cabe nos dois. Quando um passo fica feito, marca-o no `ROADMAP.md` e no `ROADMAP.pt.md` no mesmo PR. Os dois roadmaps (e os dois READMEs) dizem sempre o mesmo: mudar um é mudar o outro.
+- **O `main` está protegido: nunca fazer commit nem push direto para ele.** O trabalho passa por um branch e um pull request, e um PR só entra com as verificações do GitHub Actions a verde. Os merges são **squash**: o título do PR passa a ser a mensagem do commit e segue **Conventional Commits** (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `perf`).
+- **Antes de juntar código**, usa a primeira opção que resolve por completo: o que já existe no repo, depois a plataforma, depois uma dependência já instalada, e só no fim código novo. Nunca juntar uma dependência por poucas linhas, nem uma abstração que ninguém pediu. Isto nunca se sobrepõe às regras de testes, stories, documentação e texto.
+- **Idioma:** decide na Fase 0 se a app é bilingue (`en` e `pt`). Se for, nenhuma funcionalidade sai só num idioma, nenhum texto visível está escrito nos componentes (tudo passa por `t('chave')`), os dois ficheiros de mensagens têm sempre as mesmas chaves (um teste falha o CI se não tiverem), e datas, números e preços são formatados para o idioma com `Intl`. O português é de Portugal ("ecrã", "guardar"). Os `aria-label`, o texto `alt` e as mensagens de erro também são traduzidos.
+- **Estilo só com tokens de design.** Cores, escala de texto, espaçamentos e cantos vêm dos tokens em `globals.css`, através das classes do Tailwind. Nunca valores soltos (`#fff`, `text-[42px]`, `p-[13px]`): um valor novo passa primeiro a token. O aspeto segue o `docs/DESIGN.md`. Os temas claro e escuro usam as cores do tema, nunca cores que só funcionam num modo.
+- **Primeiro o telemóvel, e responsivo também em altura.** Escreve primeiro os estilos do telemóvel e junta os ecrãs maiores com breakpoints (`md:`, `lg:`). Se o conteúdo de uma página cabe no ecrã, a página não faz scroll e o rodapé fica em baixo: a altura livre é preenchida com flex, não com muito padding fixo. Verifica também ecrãs baixos (por exemplo 360×640).
+- **As stories são estados.** Uma story tem o nome do seu estado (`Empty`, `Loading`, `Dark`...) e o utilizador abre-a e interage com ela à mão. O `play` só **verifica** esse estado e nunca clica nem o altera. Os testes de interação (clicar e verificar) vão para stories separadas com a tag `!dev`. Nunca fixar o idioma numa story (a barra de ferramentas escolhe-o) e só fixar o tema quando o tema é o estado. As stories correm como testes e o CI corre `build-storybook`.
+- **Testes:** cada fluxo visível ao utilizador tem um teste de ponta a ponta, e **cada bug encontrado à mão ganha um teste de regressão** que falha quando o bug volta (confirma que falha, repondo o bug uma vez). Encontra os elementos por papel e nome acessível (`getByRole`), como um utilizador faria. Lê os textos das traduções, nunca os escrevas à mão. Um `fixtures.ts` partilhado falha qualquer teste que escreva um erro na consola.
+- **Documentação:** cada função exportada em `src/lib/` e nos route handlers tem **TSDoc** (o que faz, parâmetros, valor devolvido, erros que pode lançar). Cada endpoint HTTP (route handlers e chamadas à Google Books ou à PORBASE) está documentado em `docs/API.md`: método, caminho, autenticação, pedido, respostas e códigos de erro, com um exemplo. Mudar um endpoint é atualizar a documentação no mesmo PR.
+- **Ambiente e ferramentas:** cada variável de ambiente nova entra no `.env.example` (sem o valor) e nas definições da Vercel, no mesmo PR. O `NEXT_PUBLIC_` é só para valores que podem ser públicos, e esses ficam fixos no build, por isso mudar um exige novo deploy. O Node fica fixo em `engines.node` e `.node-version`, e o pnpm em `packageManager`.
 
 ## O que o protótipo provou
 
@@ -154,6 +164,10 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 - [x] Juntar o **Vitest** para testes unitários e correr um teste de exemplo
 - [ ] Juntar o **Storybook** (`pnpm dlx storybook@latest init`) com o addon do Vitest, para as stories correrem também como testes, e o addon de a11y. Juntar os scripts `storybook` e `build-storybook` e escrever uma story de exemplo
 - [ ] Criar as pastas vazias `src/components/{layout,shared,ui,fixtures}` e `src/hooks/`, e escrever as regras das camadas (página → componente → hook → `lib/`) em `docs/decisoes.md`
+- [ ] Criar o `CLAUDE.md` com as regras do projeto acima (começa por "lê este ficheiro e o ROADMAP.md primeiro") e manter o `AGENTS.md` como o Next.js o gerou
+- [ ] Criar `.env.example`, `docs/API.md` e um primeiro `docs/DESIGN.md` (mesmo que com poucas linhas), e fixar o Node e o pnpm (`engines.node`, `.node-version`, `packageManager`)
+- [ ] Decidir se a app é bilingue (`en` e `pt`). Se sim, configurar já o **next-intl**: `src/i18n/messages/{en,pt}.json` e um teste que confirma que ambos têm as mesmas chaves. É muito mais barato agora do que depois de haver ecrãs
+- [ ] Proteger o `main` no GitHub (exigir PR e verificações a verde) e juntar `.github/workflows/ci.yml` (lint, tipos, testes, build, `build-storybook`) e `pr-title.yml` (o título do PR tem de ser um Conventional Commit). A partir daqui, o trabalho passa por branches e PRs
 - [ ] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
 - [x] Configurar o `.gitignore` (mantendo `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
 - [ ] Criar `README.md` (o que é, em 3 linhas), `docs/aprendizagem.md` e `docs/decisoes.md` (copia as secções "Porquê Firebase" e "Alojamento")
@@ -381,6 +395,10 @@ Ajusta esta fase ao que aprenderes com ela.
 
 - [ ] Testes de componentes (React Testing Library) para os formulários e a lista
 - [ ] Testes de ponta a ponta com **Playwright** contra os emuladores: entrar, adicionar, editar, pesquisar, importar
+- [ ] Escrever os testes e2e como as regras mandam: `e2e/fixtures.ts` que falha com qualquer erro na consola, um ficheiro por área, localizadores `getByRole`, textos lidos das traduções e um teste de regressão por cada bug encontrado à mão
+- [ ] Correr cada spec em desktop (Chromium, Firefox, WebKit) e em perfis de Android e iPhone. Num PR, correr os telemóveis só para os testes com a tag `@phone`
+- [ ] No CI, correr o Playwright dentro da sua imagem Docker, com a tag igual à versão do `@playwright/test` no `package.json`
+- [ ] TSDoc em cada função exportada em `src/lib/` e nos route handlers, e `docs/API.md` completo
 - [ ] GitHub Actions: lint, verificação de tipos, testes unitários, testes das regras, build e `build-storybook` (uma story partida bloqueia o PR)
 - [ ] Revisão de segurança: regras, chaves restritas, `.env` fora do Git, sem segredos nos ficheiros gerados
 - [ ] Ativar o **App Check** (reCAPTCHA) para só a tua app poder usar o projeto Firebase
@@ -412,6 +430,7 @@ Tudo funciona. Agora faz-se com que seja bom de usar. Desenha **primeiro para o 
 **Aprendes:** sistemas de design, layout responsivo e acabamento.
 
 - [ ] Juntar o que gostas (3–5 apps) e o que ela gosta. Decidir um tom
+- [ ] Escrever o `docs/DESIGN.md` (tom, cores, tipografia, movimento) antes de redesenhar o que quer que seja, e mantê-lo alinhado com os tokens
 - [ ] Tokens de design: cores, escala de texto, espaçamentos, raios, sombras. Tema claro e escuro. Desenhá-los no Storybook (uma página *Foundations/Design tokens*) e juntar um seletor de tema à barra de ferramentas
 - [ ] Juntar o **Tailwind CSS** e um conjunto de componentes acessíveis (por exemplo, shadcn/ui com Radix). Saber o que cada um faz
 - [ ] Esboçar os ecrãs principais em papel, para o telemóvel e para o PC, e mostrar-lhos
