@@ -165,7 +165,7 @@ The prototype ran on a public site only because it had to be tested on a real ph
 - [ ] Add **Storybook** (`pnpm dlx storybook@latest init`) with the Vitest addon, so stories also run as tests, and the a11y addon. Add `storybook` and `build-storybook` scripts and write one example story
 - [ ] Create the empty folders `src/components/{layout,shared,ui,fixtures}` and `src/hooks/`, and write the layer rules (page → component → hook → `lib/`) in `docs/decisions.md`
 - [ ] Create `CLAUDE.md` with the project rules above (it starts with "read this file and ROADMAP.md first"), and keep `AGENTS.md` as Next.js generated it
-- [ ] Create `.env.example`, `docs/API.md` and a first `docs/DESIGN.md` (even a few lines), and pin Node and pnpm (`engines.node`, `.node-version`, `packageManager`)
+- [x] Create `.env.example`, `docs/API.md` and a first `docs/DESIGN.md` (even a few lines), and pin Node and pnpm (`engines.node`, `.node-version`, `packageManager`)
 - [ ] Decide whether the app is bilingual (`en` and `pt`). If yes, set up **next-intl** now: `src/i18n/messages/{en,pt}.json` and a test that both have the same keys. It is much cheaper now than after the screens exist
 - [ ] Protect `main` on GitHub (require a PR and green checks) and add `.github/workflows/ci.yml` (lint, type-check, tests, build, `build-storybook`) and `pr-title.yml` (the PR title must be a Conventional Commit). From here on, work goes through branches and PRs
 - [x] Leave `next.config.ts` as it is for now (no static export: the app runs on Vercel). It gets a rewrite for the sign-in later (Phase 2)
@@ -431,7 +431,7 @@ Everything works. Now it is made good to use. Design **mobile first**, then adap
 
 - [ ] Collect what you like (3–5 apps) and what she likes. Decide a tone
 - [ ] Write `docs/DESIGN.md` (tone, colours, type, motion) before restyling anything, and keep it in sync with the tokens
-- [ ] Design tokens: colours, type scale, spacing, radius, shadows. Light and dark theme. Draw them in Storybook (a *Foundations/Design tokens* page) and add a theme switch to the toolbar
+- [ ] Design tokens: colours, type scale, spacing, radius, shadows. Light and dark theme. Draw them in Storybook (a _Foundations/Design tokens_ page) and add a theme switch to the toolbar
 - [ ] Add **Tailwind CSS** and a set of accessible components (for example shadcn/ui with Radix). Know what each one does
 - [ ] Sketch the main screens on paper, for the phone and for the PC, and show her
 - [ ] **Mobile:** bottom navigation, a large "add" button, cards with covers, thumb-friendly sizes, safe areas (notch), pull-to-refresh if it fits

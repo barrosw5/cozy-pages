@@ -165,7 +165,7 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 - [ ] Juntar o **Storybook** (`pnpm dlx storybook@latest init`) com o addon do Vitest, para as stories correrem também como testes, e o addon de a11y. Juntar os scripts `storybook` e `build-storybook` e escrever uma story de exemplo
 - [ ] Criar as pastas vazias `src/components/{layout,shared,ui,fixtures}` e `src/hooks/`, e escrever as regras das camadas (página → componente → hook → `lib/`) em `docs/decisoes.md`
 - [ ] Criar o `CLAUDE.md` com as regras do projeto acima (começa por "lê este ficheiro e o ROADMAP.md primeiro") e manter o `AGENTS.md` como o Next.js o gerou
-- [ ] Criar `.env.example`, `docs/API.md` e um primeiro `docs/DESIGN.md` (mesmo que com poucas linhas), e fixar o Node e o pnpm (`engines.node`, `.node-version`, `packageManager`)
+- [x] Criar `.env.example`, `docs/API.md` e um primeiro `docs/DESIGN.md` (mesmo que com poucas linhas), e fixar o Node e o pnpm (`engines.node`, `.node-version`, `packageManager`)
 - [ ] Decidir se a app é bilingue (`en` e `pt`). Se sim, configurar já o **next-intl**: `src/i18n/messages/{en,pt}.json` e um teste que confirma que ambos têm as mesmas chaves. É muito mais barato agora do que depois de haver ecrãs
 - [ ] Proteger o `main` no GitHub (exigir PR e verificações a verde) e juntar `.github/workflows/ci.yml` (lint, tipos, testes, build, `build-storybook`) e `pr-title.yml` (o título do PR tem de ser um Conventional Commit). A partir daqui, o trabalho passa por branches e PRs
 - [x] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
@@ -431,7 +431,7 @@ Tudo funciona. Agora faz-se com que seja bom de usar. Desenha **primeiro para o 
 
 - [ ] Juntar o que gostas (3–5 apps) e o que ela gosta. Decidir um tom
 - [ ] Escrever o `docs/DESIGN.md` (tom, cores, tipografia, movimento) antes de redesenhar o que quer que seja, e mantê-lo alinhado com os tokens
-- [ ] Tokens de design: cores, escala de texto, espaçamentos, raios, sombras. Tema claro e escuro. Desenhá-los no Storybook (uma página *Foundations/Design tokens*) e juntar um seletor de tema à barra de ferramentas
+- [ ] Tokens de design: cores, escala de texto, espaçamentos, raios, sombras. Tema claro e escuro. Desenhá-los no Storybook (uma página _Foundations/Design tokens_) e juntar um seletor de tema à barra de ferramentas
 - [ ] Juntar o **Tailwind CSS** e um conjunto de componentes acessíveis (por exemplo, shadcn/ui com Radix). Saber o que cada um faz
 - [ ] Esboçar os ecrãs principais em papel, para o telemóvel e para o PC, e mostrar-lhos
 - [ ] **Telemóvel:** navegação em baixo, um botão grande de "adicionar", cartões com capas, tamanhos para o polegar, áreas seguras (notch), puxar para atualizar se fizer sentido
