@@ -1,4 +1,4 @@
-# Spinenook
+# Cozypages
 
 ![Status](https://img.shields.io/badge/Status-In%20development-orange)
 ![Web](https://img.shields.io/badge/Web-PWA-5A0FC8?logo=pwa&logoColor=white)
@@ -16,7 +16,7 @@ A personal book library that works on your phone and your computer, even without
 
 ## Why
 
-A spreadsheet works until you are in a bookshop and cannot remember if you already own that book. Spinenook keeps the whole library with you, opens offline, and fills in the title, author and cover from the ISBN.
+A spreadsheet works until you are in a bookshop and cannot remember if you already own that book. Cozypages keeps the whole library with you, opens offline, and fills in the title, author and cover from the ISBN.
 
 It started as a throwaway prototype that proved the idea on a real phone: sign-in, saving, the barcode scanner, the ISBN lookup and importing a spreadsheet all worked. This is the proper rebuild, built one small step at a time: see the [roadmap](ROADMAP.md).
 
@@ -60,8 +60,8 @@ src/
 **Steps**
 
 ```powershell
-git clone https://github.com/barrosw5/spinenook.git
-cd spinenook
+git clone https://github.com/barrosw5/cozy-pages.git
+cd cozy-pages
 pnpm install
 copy .env.example .env.local   # then fill in the values
 pnpm dev                       # http://localhost:3000

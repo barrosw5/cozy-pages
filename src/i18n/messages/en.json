@@ -1,14 +1,14 @@
 {
   "Metadata": {
-    "title": "Spinenook",
+    "title": "Cozypages",
     "description": "Your personal book library."
   },
   "Home": {
-    "title": "Spinenook",
+    "title": "Cozypages",
     "tagline": "Your personal book library, even without internet."
   },
   "Auth": {
-    "signInTitle": "Sign in to Spinenook",
+    "signInTitle": "Sign in to Cozypages",
     "signInWithGoogle": "Sign in with Google",
     "signInFailed": "Could not sign in. Please try again.",
     "loading": "Loading…",

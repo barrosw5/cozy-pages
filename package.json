@@ -1,5 +1,5 @@
 {
-  "name": "spinenook",
+  "name": "cozy-pages",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -12,7 +12,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "test": "vitest run --project unit --project storybook",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-spinenook \"vitest run --project rules\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-cozy-pages \"vitest run --project rules\"",
     "typecheck": "next typegen && tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

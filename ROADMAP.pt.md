@@ -1,6 +1,6 @@
 [English](ROADMAP.md) | **Português**
 
-# ROADMAP: Spinenook, app de biblioteca de livros (PWA, Next.js + TypeScript + Firebase)
+# ROADMAP: Cozypages, app de biblioteca de livros (PWA, Next.js + TypeScript + Firebase)
 
 Um passo grande de cada vez, por ordem. Marca `[x]` quando funciona. Cada passo acaba com algo que se pode usar.
 
@@ -46,7 +46,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 5. Nome e design
 
-- [x] Escolher um nome novo (JustRead já é usado): Spinenook, ligado a guardar livros na prateleira, com o nome, o domínio e o nome no GitHub livres
+- [x] Escolher um nome novo (JustRead já é usado): Cozypages, com o nome, o domínio e o nome no GitHub livres
 - [ ] Escolher um tom e uma ideia principal que não se pareça com as outras apps (primeira ideia: prateleiras com as lombadas dos livros, onde a lombada abre para mostrar a capa, a sinopse e a avaliação; grelha de cartões e carrossel horizontal como outras vistas)
 - [ ] Explorar direções com uma ferramenta de design (Figma ou outra, com ajuda do Claude) e escolher uma
 - [ ] Escrever o `docs/DESIGN.md` e juntar os tokens de design para tipografia, espaçamento, cantos e movimento (as cores e os temas são o passo 3)
