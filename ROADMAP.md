@@ -151,10 +151,10 @@ The prototype ran on a public site only because it had to be tested on a real ph
 
 - [x] Install **Node.js LTS** and check `node -v`
 - [x] Choose a package manager (`npm` or `pnpm`) and stick with it
-- [ ] Install the **Firebase CLI**: `npm i -g firebase-tools`, then `firebase login`
+- [x] Install the **Firebase CLI**: `npm i -g firebase-tools`, then `firebase login`
 - [x] Create a Vercel account (sign in with GitHub)
-- [ ] Install a **JDK** (the Firestore emulator needs Java)
-- [ ] Install VS Code extensions: ESLint, Prettier, Tailwind CSS IntelliSense (for later)
+- [x] Install a **JDK** (the Firestore emulator needs Java)
+- [x] Install VS Code extensions: ESLint, Prettier, Tailwind CSS IntelliSense (for later)
 
 ### 0.3 Create the project
 
@@ -168,9 +168,9 @@ The prototype ran on a public site only because it had to be tested on a real ph
 - [ ] Create `.env.example`, `docs/API.md` and a first `docs/DESIGN.md` (even a few lines), and pin Node and pnpm (`engines.node`, `.node-version`, `packageManager`)
 - [ ] Decide whether the app is bilingual (`en` and `pt`). If yes, set up **next-intl** now: `src/i18n/messages/{en,pt}.json` and a test that both have the same keys. It is much cheaper now than after the screens exist
 - [ ] Protect `main` on GitHub (require a PR and green checks) and add `.github/workflows/ci.yml` (lint, type-check, tests, build, `build-storybook`) and `pr-title.yml` (the PR title must be a Conventional Commit). From here on, work goes through branches and PRs
-- [ ] Leave `next.config.ts` as it is for now (no static export: the app runs on Vercel). It gets a rewrite for the sign-in later (Phase 2)
+- [x] Leave `next.config.ts` as it is for now (no static export: the app runs on Vercel). It gets a rewrite for the sign-in later (Phase 2)
 - [x] Set up the `.gitignore` (keep `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
-- [ ] Create `README.md` (what it is, in 3 lines), `docs/learning.md` and `docs/decisions.md` (copy the "Why Firebase" and "Hosting" sections)
+- [x] Create `README.md` (what it is, in 3 lines), `docs/learning.md` and `docs/decisions.md` (copy the "Why Firebase" and "Hosting" sections)
 - [x] Copy this roadmap to the root, then create the repo:
 
 ```powershell

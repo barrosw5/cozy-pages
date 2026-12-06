@@ -151,10 +151,10 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 
 - [x] Instalar o **Node.js LTS** e confirmar com `node -v`
 - [x] Escolher um gestor de pacotes (`npm` ou `pnpm`) e manter-te nele
-- [ ] Instalar o **Firebase CLI**: `npm i -g firebase-tools`, depois `firebase login`
+- [x] Instalar o **Firebase CLI**: `npm i -g firebase-tools`, depois `firebase login`
 - [x] Criar uma conta na Vercel (entrar com o GitHub)
-- [ ] Instalar um **JDK** (o emulador do Firestore precisa de Java)
-- [ ] Extensões do VS Code: ESLint, Prettier, Tailwind CSS IntelliSense (para mais tarde)
+- [x] Instalar um **JDK** (o emulador do Firestore precisa de Java)
+- [x] Extensões do VS Code: ESLint, Prettier, Tailwind CSS IntelliSense (para mais tarde)
 
 ### 0.3 Criar o projeto
 
@@ -168,9 +168,9 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 - [ ] Criar `.env.example`, `docs/API.md` e um primeiro `docs/DESIGN.md` (mesmo que com poucas linhas), e fixar o Node e o pnpm (`engines.node`, `.node-version`, `packageManager`)
 - [ ] Decidir se a app é bilingue (`en` e `pt`). Se sim, configurar já o **next-intl**: `src/i18n/messages/{en,pt}.json` e um teste que confirma que ambos têm as mesmas chaves. É muito mais barato agora do que depois de haver ecrãs
 - [ ] Proteger o `main` no GitHub (exigir PR e verificações a verde) e juntar `.github/workflows/ci.yml` (lint, tipos, testes, build, `build-storybook`) e `pr-title.yml` (o título do PR tem de ser um Conventional Commit). A partir daqui, o trabalho passa por branches e PRs
-- [ ] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
+- [x] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
 - [x] Configurar o `.gitignore` (mantendo `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)
-- [ ] Criar `README.md` (o que é, em 3 linhas), `docs/aprendizagem.md` e `docs/decisoes.md` (copia as secções "Porquê Firebase" e "Alojamento")
+- [x] Criar `README.md` (o que é, em 3 linhas), `docs/aprendizagem.md` e `docs/decisoes.md` (copia as secções "Porquê Firebase" e "Alojamento")
 - [x] Copiar este roadmap para a raiz e criar o repo:
 
 ```powershell
