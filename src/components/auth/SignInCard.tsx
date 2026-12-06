@@ -22,7 +22,7 @@ export function SignInCard() {
         type="button"
         onClick={() => void signIn()}
         disabled={state.status !== "signedOut"}
-        className="rounded-lg border border-foreground px-4 py-3 disabled:opacity-50"
+        className="rounded-lg border border-border px-4 py-3 disabled:opacity-50"
       >
         {state.status === "loading" ? t("loading") : t("signInWithGoogle")}
       </button>

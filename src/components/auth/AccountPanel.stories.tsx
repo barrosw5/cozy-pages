@@ -24,3 +24,12 @@ export const SignedOut = meta.story({
     await expect(canvas.queryByRole("button")).toBeNull();
   },
 });
+
+/** The dark theme. */
+export const Dark = meta.story({
+  globals: { theme: "dark" },
+  decorators: [withAuth(signedInState)],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button")).toBeVisible();
+  },
+});

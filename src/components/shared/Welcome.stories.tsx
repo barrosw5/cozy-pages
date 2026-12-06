@@ -14,3 +14,11 @@ export const Default = meta.story({
     await expect(canvas.getByRole("heading", { level: 1 })).toBeVisible();
   },
 });
+
+/** The dark theme. */
+export const Dark = meta.story({
+  globals: { theme: "dark" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1 })).toBeVisible();
+  },
+});

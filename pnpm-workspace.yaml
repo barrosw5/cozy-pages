@@ -6,3 +6,4 @@ allowBuilds:
   "@swc/core": false
   "@firebase/util": false
   protobufjs: false
+  re2: false

@@ -32,3 +32,12 @@ export const Error = meta.story({
     await expect(canvas.getByRole("alert")).toBeVisible();
   },
 });
+
+/** The dark theme. */
+export const Dark = meta.story({
+  globals: { theme: "dark" },
+  decorators: [withAuth({ status: "signedOut" })],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button")).toBeEnabled();
+  },
+});

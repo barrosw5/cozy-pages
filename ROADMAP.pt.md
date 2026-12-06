@@ -21,30 +21,40 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Ligar o Firebase à app, com o Firestore a guardar offline
 - [x] Emuladores de Auth e Firestore para desenvolver
 - [x] Entrar com Google e sair, com as páginas protegidas
-- [ ] Fazer o login funcionar no domínio da Vercel e no iPhone
+- [x] Fazer o login funcionar no domínio da Vercel e no iPhone
 
 **Feito quando:** entras no PC e no telemóvel, no endereço real, e vês o teu `uid`.
 
 ## 3. Tema claro e escuro
 
-- [ ] Tokens de cor (fundo, texto, destaque...) como variáveis CSS em `globals.css`, cada uma com um valor claro e um escuro, usadas pelas classes do Tailwind
-- [ ] Seguir o tema do sistema por omissão, com um seletor (sistema, claro, escuro) que fica guardado e não pisca o tema errado ao carregar
-- [ ] Todos os componentes ficam bem nos dois temas
-- [ ] Storybook: um seletor de tema como opção global na barra de ferramentas (ao lado do idioma), aplicado a todas as stories
-- [ ] Verificar o contraste nos dois temas com o addon a11y do Storybook
+- [x] Tokens de cor (fundo, texto, destaque...) como variáveis CSS em `globals.css`, cada uma com um valor claro e um escuro, usadas pelas classes do Tailwind
+- [x] Seguir o tema do sistema por omissão, com um seletor (sistema, claro, escuro) que fica guardado e não pisca o tema errado ao carregar
+- [x] Todos os componentes ficam bem nos dois temas
+- [x] Storybook: um seletor de tema como opção global na barra de ferramentas (ao lado do idioma), aplicado a todas as stories
+- [x] Verificar o contraste nos dois temas com o addon a11y do Storybook
 
 **Feito quando:** consegues alternar entre claro e escuro na app e no Storybook, e nenhum componente fica mal em nenhum deles.
 
 ## 4. Dados e segurança
 
-- [ ] Definir o que é um livro (só o título é obrigatório) e os estados: wishlist, tenho, a ler, lido
-- [ ] Tipos e schemas `zod`, e a camada de repositório sobre o Firestore
-- [ ] Regras do Firestore: cada pessoa só lê e escreve os seus livros
-- [ ] Testes das regras com o emulador e testes dos schemas
+- [x] Definir o que é um livro (só o título é obrigatório) e os estados: wishlist, tenho, a ler, lido
+- [x] Tipos e schemas `zod`, e a camada de repositório sobre o Firestore
+- [x] Regras do Firestore: cada pessoa só lê e escreve os seus livros
+- [x] Testes das regras com o emulador e testes dos schemas
 
 **Feito quando:** os testes passam e não consegues ler os livros de outra pessoa, mesmo a tentar.
 
-## 5. Biblioteca
+## 5. Nome e design
+
+- [ ] Escolher um nome novo: JustRead já é usado. Procurar algo ligado a guardar livros na prateleira, e confirmar que o nome, o domínio e o nome no GitHub estão livres
+- [ ] Escolher um tom e uma ideia principal que não se pareça com as outras apps (primeira ideia: prateleiras com as lombadas dos livros, onde a lombada abre para mostrar a capa, a sinopse e a avaliação; grelha de cartões e carrossel horizontal como outras vistas)
+- [ ] Explorar direções com uma ferramenta de design (Figma ou outra, com ajuda do Claude) e escolher uma
+- [ ] Escrever o `docs/DESIGN.md` e juntar os tokens de design para tipografia, espaçamento, cantos e movimento (as cores e os temas são o passo 3)
+- [ ] Mudar o nome da app em todo o lado (textos, repositório, Vercel, nome no Firebase)
+
+**Feito quando:** o nome e o aspeto estão escolhidos, escritos no `docs/DESIGN.md` e disponíveis como tokens.
+
+## 6. Biblioteca
 
 - [ ] Adicionar, ver, editar e apagar um livro à mão
 - [ ] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
@@ -53,7 +63,17 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** ela adiciona, encontra e edita um livro sem ajuda, e o que edita offline não se perde.
 
-## 6. Adicionar por ISBN e por código de barras
+## 7. Página inicial e SEO
+
+- [ ] Uma página inicial pública que explica o que é a app e para que serve, como uma página de produto, com "Experimentar" e "Entrar"
+- [ ] Se ela já tem sessão iniciada, a página inicial vai logo para a sua biblioteca
+- [ ] Decidir o que é o "Experimentar" (uma demonstração com livros de exemplo e sem conta, ou só o login) e fazê-lo
+- [ ] SEO: título e descrição em cada idioma, `hreflang`, imagem para partilha, `sitemap.xml`, `robots.txt` e dados estruturados, a funcionar no domínio da Vercel
+- [ ] Juntar o site ao Google Search Console e confirmar que fica indexado
+
+**Feito quando:** o Lighthouse SEO está a 100 e o Search Console mostra a página inicial indexada.
+
+## 8. Adicionar por ISBN e por código de barras
 
 - [ ] Validar e converter ISBN (10 ↔ 13)
 - [ ] Route handler que consulta a Google Books com a chave só no servidor, protegido para só utilizadores com sessão
@@ -64,7 +84,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** adicionas 20 livros dela por ISBN ou câmara e quase todos ficam com título, autor e capa.
 
-## 7. Importar e cópia de segurança
+## 9. Importar e cópia de segurança
 
 - [ ] Exportar tudo para JSON e CSV, e restaurar a partir de JSON
 - [ ] Importar o CSV dela, com pré-visualização dos erros e deteção de duplicados
@@ -72,7 +92,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** os livros dela estão na app, o total bate com a folha e o restauro funciona.
 
-## 8. Wishlist partilhada
+## 10. Wishlist partilhada
 
 - [ ] Link com um id aleatório, que ela pode criar e deixar de partilhar
 - [ ] Página só de leitura, em tempo real, que abre sem conta
@@ -80,7 +100,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** uma amiga abre o link sem conta e vê as alterações em tempo real.
 
-## 9. Leitura
+## 11. Leitura
 
 - [ ] Datas, avaliação, opinião, página atual e notas
 - [ ] Releituras e séries
@@ -88,7 +108,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** os números batem com uma contagem à mão de uma amostra.
 
-## 10. PWA que funciona offline
+## 12. PWA que funciona offline
 
 - [ ] Manifesto, ícones e instalação no ecrã principal
 - [ ] Service worker que deixa a app abrir sem internet e avisa quando há versão nova
@@ -96,7 +116,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** a app instalada abre e funciona offline no telemóvel dela e no teu.
 
-## 11. Qualidade e segurança
+## 13. Qualidade e segurança
 
 - [ ] Testes de ponta a ponta com o Playwright contra os emuladores
 - [ ] Revisão de segurança: regras, chaves restritas, nada de segredos no build
@@ -105,10 +125,8 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** o CI está verde e sabes explicar cada regra do `firestore.rules`.
 
-## 12. Design e UX
+## 14. Acabamento da experiência
 
-- [ ] Escolher um tom e escrever o `docs/DESIGN.md`
-- [ ] Tokens de design para tipografia, espaçamento e cantos (as cores e os temas são o passo 3)
 - [ ] Telemóvel primeiro: navegação em baixo, botão de adicionar grande, cartões com capas
 - [ ] PC: navegação lateral, grelha de capas, atalhos de teclado
 - [ ] Estados vazios, de carregamento e de erro bem acabados, animações discretas
@@ -116,7 +134,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 **Feito quando:** ela diz que é agradável de usar.
 
-## 13. Lançamento e uso real
+## 15. Lançamento e uso real
 
 - [ ] Instalar no telemóvel dela e deixá-la usar uma ou duas semanas
 - [ ] Corrigir os 3 maiores problemas
