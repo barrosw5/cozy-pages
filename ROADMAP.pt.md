@@ -27,7 +27,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 3. Tema claro e escuro
 
-- [ ] Tokens de cor (fundo, texto, destaque...) como variáveis CSS em `globals.css`, cada uma com um valor claro e um escuro, usadas pelas classes do Tailwind
+- [x] Tokens de cor (fundo, texto, destaque...) como variáveis CSS em `globals.css`, cada uma com um valor claro e um escuro, usadas pelas classes do Tailwind
 - [ ] Seguir o tema do sistema por omissão, com um seletor (sistema, claro, escuro) que fica guardado e não pisca o tema errado ao carregar
 - [ ] Todos os componentes ficam bem nos dois temas
 - [ ] Storybook: um seletor de tema como opção global na barra de ferramentas (ao lado do idioma), aplicado a todas as stories

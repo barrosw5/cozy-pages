@@ -27,7 +27,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 3. Light and dark theme
 
-- [ ] Colour tokens (background, text, accent...) as CSS variables in `globals.css`, each with a light and a dark value, used through Tailwind classes
+- [x] Colour tokens (background, text, accent...) as CSS variables in `globals.css`, each with a light and a dark value, used through Tailwind classes
 - [ ] Follow the system theme by default, with a switch (system, light, dark) that is remembered and shows no flash of the wrong theme on load
 - [ ] Every component looks right in both themes
 - [ ] Storybook: a theme switch as a global option in the toolbar (next to the language one), applied to every story

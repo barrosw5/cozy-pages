@@ -15,9 +15,16 @@ com outra opção para grelha com cards tambem e carrossel horizontal
 
 Vivem em `src/app/globals.css` e usam-se pelas classes do Tailwind, nunca com valores soltos.
 
-| Token        | Claro     | Escuro    |
-| ------------ | --------- | --------- |
-| `background` | `#ffffff` | `#0a0a0a` |
-| `foreground` | `#171717` | `#ededed` |
+Cada cor guarda o valor claro e o escuro com `light-dark()`. Por defeito manda o tema do sistema; o `data-theme` no `<html>` força um dos dois.
 
-Por definir: tipografia, espaçamentos, cantos, cores de destaque e movimento.
+| Token               | Claro     | Escuro    |
+| ------------------- | --------- | --------- |
+| `background`        | `#ffffff` | `#0a0a0a` |
+| `foreground`        | `#171717` | `#ededed` |
+| `muted`             | `#5c5c5c` | `#a3a3a3` |
+| `border`            | `#d4d4d4` | `#333333` |
+| `accent`            | `#2f5d50` | `#7fc4b0` |
+| `accent-foreground` | `#ffffff` | `#0a0a0a` |
+| `danger`            | `#b42318` | `#f97066` |
+
+Por definir: tipografia, espaçamentos, cantos e movimento.

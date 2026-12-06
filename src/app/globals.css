@@ -1,22 +1,40 @@
 @import "tailwindcss";
 
+/*
+ * Colour tokens. Each one holds a light and a dark value through light-dark(),
+ * which picks by the used color-scheme. By default the system decides; the
+ * theme switch (a later step) sets data-theme to force one of them.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  --background: light-dark(#ffffff, #0a0a0a);
+  --foreground: light-dark(#171717, #ededed);
+  --muted: light-dark(#5c5c5c, #a3a3a3);
+  --border: light-dark(#d4d4d4, #333333);
+  --accent: light-dark(#2f5d50, #7fc4b0);
+  --accent-foreground: light-dark(#ffffff, #0a0a0a);
+  --danger: light-dark(#b42318, #f97066);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

@@ -18,7 +18,7 @@ export function AccountPanel() {
       <button
         type="button"
         onClick={() => void signOut()}
-        className="rounded-lg border border-foreground px-4 py-2"
+        className="rounded-lg border border-border px-4 py-2"
       >
         {t("signOut")}
       </button>
