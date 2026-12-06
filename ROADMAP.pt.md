@@ -12,14 +12,14 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Ferramentas instaladas (Node, pnpm, Firebase CLI, JDK, Vercel)
 - [x] App Next.js com TypeScript `strict`, Prettier, Vitest, Storybook e `next-intl` (`pt` e `en`)
 - [x] Publicada na Vercel e com `CLAUDE.md`, versões fixas e a estrutura de pastas
-- [ ] CI no GitHub Actions e `main` protegido (só entra por pull request com o CI verde)
+- [x] CI no GitHub Actions e `main` protegido (só entra por pull request com o CI verde)
 
 **Feito quando:** um pull request só entra com o CI verde e a página inicial está online.
 
 ## 2. Firebase e login
 
-- [ ] Ligar o Firebase à app, com o Firestore a guardar offline
-- [ ] Emuladores de Auth e Firestore para desenvolver
+- [x] Ligar o Firebase à app, com o Firestore a guardar offline
+- [x] Emuladores de Auth e Firestore para desenvolver
 - [ ] Entrar com Google e sair, com as páginas protegidas
 - [ ] Fazer o login funcionar no domínio da Vercel e no iPhone
 

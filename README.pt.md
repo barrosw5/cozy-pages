@@ -75,6 +75,7 @@ pnpm storybook         # os componentes, um estado de cada vez
 pnpm lint              # ESLint
 pnpm typecheck         # TypeScript
 pnpm build             # build de produção
+pnpm emulators         # emuladores do Firebase (Auth e Firestore)
 ```
 
 Na primeira vez numa máquina nova, corre `npx playwright install chromium` para as stories poderem correr como testes.

@@ -12,14 +12,14 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] Tools installed (Node, pnpm, Firebase CLI, JDK, Vercel)
 - [x] Next.js app with TypeScript `strict`, Prettier, Vitest, Storybook and `next-intl` (`pt` and `en`)
 - [x] Deployed on Vercel, with `CLAUDE.md`, pinned versions and the folder structure
-- [ ] CI on GitHub Actions and a protected `main` (changes only land through a pull request with green CI)
+- [x] CI on GitHub Actions and a protected `main` (changes only land through a pull request with green CI)
 
 **Done when:** a pull request only merges with green CI, and the home page is online.
 
 ## 2. Firebase and sign-in
 
-- [ ] Connect Firebase to the app, with Firestore saving offline
-- [ ] Auth and Firestore emulators for development
+- [x] Connect Firebase to the app, with Firestore saving offline
+- [x] Auth and Firestore emulators for development
 - [ ] Sign in with Google and sign out, with protected pages
 - [ ] Make the sign-in work on the Vercel domain and on iPhone
 
