@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project storybook",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-justread \"vitest run --project rules\"",
     "typecheck": "next typegen && tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
@@ -26,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-vitest": "^11.0.2",
     "@storybook/nextjs-vite": "^11.0.2",
@@ -39,6 +41,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "eslint-plugin-storybook": "^11.0.2",
+    "firebase-tools": "15.38.1",
     "playwright": "1.65.2",
     "prettier": "^3.10.2",
     "storybook": "^11.0.2",

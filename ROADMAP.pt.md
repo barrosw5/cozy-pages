@@ -37,10 +37,10 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 4. Dados e segurança
 
-- [ ] Definir o que é um livro (só o título é obrigatório) e os estados: wishlist, tenho, a ler, lido
-- [ ] Tipos e schemas `zod`, e a camada de repositório sobre o Firestore
-- [ ] Regras do Firestore: cada pessoa só lê e escreve os seus livros
-- [ ] Testes das regras com o emulador e testes dos schemas
+- [x] Definir o que é um livro (só o título é obrigatório) e os estados: wishlist, tenho, a ler, lido
+- [x] Tipos e schemas `zod`, e a camada de repositório sobre o Firestore
+- [x] Regras do Firestore: cada pessoa só lê e escreve os seus livros
+- [x] Testes das regras com o emulador e testes dos schemas
 
 **Feito quando:** os testes passam e não consegues ler os livros de outra pessoa, mesmo a tentar.
 

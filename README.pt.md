@@ -75,6 +75,7 @@ pnpm storybook         # os componentes, um estado de cada vez
 pnpm lint              # ESLint
 pnpm typecheck         # TypeScript
 pnpm build             # build de produção
+pnpm test:rules        # testes das regras do Firestore e do repositório (arranca o emulador; precisa de JDK)
 pnpm emulators         # emuladores do Firebase (Auth e Firestore)
 ```
 

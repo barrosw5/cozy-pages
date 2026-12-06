@@ -8,11 +8,22 @@ export default defineConfig({
   test: {
     projects: [
       {
-        // Unit tests (code without React): fast, in Node
+        // Unit tests (code without React): fast, in Node, no emulator
         test: {
           name: "unit",
           include: ["src/**/*.test.ts"],
+          exclude: ["src/**/*.rules.test.ts"],
           environment: "node",
+        },
+      },
+      {
+        // Firestore rules and repository, against the emulator (see `pnpm test:rules`)
+        test: {
+          name: "rules",
+          include: ["src/**/*.rules.test.ts"],
+          environment: "node",
+          // One emulator, so the files must not run at the same time
+          fileParallelism: false,
         },
       },
       {

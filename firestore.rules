@@ -1,10 +1,40 @@
 rules_version = '2';
 
-// For now this denies everything. The real rules (each person only reads and writes their own books) come in step 4 of the roadmap.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Each person only reads and writes their own books, at users/{uid}/books/{id}.
+    // Everything else stays closed (including listing all books across people).
+    match /users/{uid}/books/{bookId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidBook(request.resource.data);
+      allow update: if isOwner(uid) && isValidBook(request.resource.data);
+    }
+
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Mirrors the zod schema in src/lib/books.ts: keep both in sync.
+    function isValidBook(book) {
+      return book.keys().hasOnly([
+          'title', 'authors', 'status', 'isbn', 'publisher',
+          'publishedYear', 'pageCount', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && book.keys().hasAll(['title', 'authors', 'status', 'createdAt', 'updatedAt'])
+        && book.title is string && book.title.size() >= 1 && book.title.size() <= 300
+        && book.authors is list && book.authors.size() <= 20
+        && book.status in ['wishlist', 'owned', 'reading', 'read']
+        && book.createdAt is int && book.updatedAt is int
+        && (!('isbn' in book) || (book.isbn is string && book.isbn.matches('^([0-9]{9}[0-9X]|[0-9]{13})$')))
+        && (!('publisher' in book) || (book.publisher is string && book.publisher.size() >= 1 && book.publisher.size() <= 200))
+        && (!('publishedYear' in book) || (book.publishedYear is int && book.publishedYear >= 1 && book.publishedYear <= 9999))
+        && (!('pageCount' in book) || (book.pageCount is int && book.pageCount >= 1 && book.pageCount <= 100000))
+        && (!('notes' in book) || (book.notes is string && book.notes.size() >= 1 && book.notes.size() <= 5000));
     }
   }
 }

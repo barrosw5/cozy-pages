@@ -1,0 +1,235 @@
+import { readFileSync } from "node:fs";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  collectionGroup,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  collection,
+  type Firestore,
+} from "firebase/firestore";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { Book } from "../books";
+import { createFirestoreBookRepository } from "./firestoreBookRepository";
+
+// Run with `pnpm test:rules`, which starts the Firestore emulator.
+let env: RulesTestEnvironment;
+
+const validBook = {
+  title: "Dom Casmurro",
+  authors: ["Machado de Assis"],
+  status: "read",
+  createdAt: 1000,
+  updatedAt: 1000,
+};
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-justread",
+    firestore: { rules: readFileSync("firestore.rules", "utf8") },
+  });
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  // Alice already has one book (written without the rules).
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users/alice/books/b1"), validBook);
+  });
+});
+
+afterAll(async () => {
+  await env.cleanup();
+});
+
+// The test helper is typed with the old (compat) Firestore, but it is the same
+// object the modular functions accept at runtime.
+const as = (uid: string) =>
+  env.authenticatedContext(uid).firestore() as unknown as Firestore;
+const anonymous = () => env.unauthenticatedContext().firestore();
+
+describe("who can touch a book", () => {
+  it("the owner can read, list, create, update and delete", async () => {
+    const db = as("alice");
+    await assertSucceeds(getDoc(doc(db, "users/alice/books/b1")));
+    await assertSucceeds(getDocs(collection(db, "users/alice/books")));
+    await assertSucceeds(setDoc(doc(db, "users/alice/books/b2"), validBook));
+    await assertSucceeds(
+      updateDoc(doc(db, "users/alice/books/b1"), {
+        title: "Other",
+        updatedAt: 2000,
+      }),
+    );
+    await assertSucceeds(deleteDoc(doc(db, "users/alice/books/b1")));
+  });
+
+  it("another person can do none of it", async () => {
+    const db = as("bob");
+    await assertFails(getDoc(doc(db, "users/alice/books/b1")));
+    await assertFails(getDocs(collection(db, "users/alice/books")));
+    await assertFails(setDoc(doc(db, "users/alice/books/b2"), validBook));
+    await assertFails(
+      updateDoc(doc(db, "users/alice/books/b1"), { title: "Hacked" }),
+    );
+    await assertFails(deleteDoc(doc(db, "users/alice/books/b1")));
+  });
+
+  it("nobody signed out can do any of it", async () => {
+    const db = anonymous();
+    await assertFails(getDoc(doc(db, "users/alice/books/b1")));
+    await assertFails(getDocs(collection(db, "users/alice/books")));
+    await assertFails(setDoc(doc(db, "users/alice/books/b2"), validBook));
+    await assertFails(deleteDoc(doc(db, "users/alice/books/b1")));
+  });
+
+  it("nobody can list every person's books at once", async () => {
+    await assertFails(getDocs(query(collectionGroup(as("alice"), "books"))));
+    await assertFails(getDocs(query(collectionGroup(as("bob"), "books"))));
+  });
+
+  it("nothing outside users/{uid}/books is open, not even the user's own document", async () => {
+    const db = as("alice");
+    await assertFails(setDoc(doc(db, "users/alice"), { name: "Alice" }));
+    await assertFails(setDoc(doc(db, "other/x"), { a: 1 }));
+    await assertFails(getDoc(doc(db, "users/alice/notes/n1")));
+  });
+});
+
+describe("what a book may contain", () => {
+  const create = (data: Record<string, unknown>) =>
+    setDoc(doc(as("alice"), "users/alice/books/new"), data);
+
+  it("accepts the optional fields", async () => {
+    await assertSucceeds(
+      create({
+        ...validBook,
+        isbn: "9780306406157",
+        publisher: "Penguin",
+        publishedYear: 1899,
+        pageCount: 256,
+        notes: "Lent to Ana",
+      }),
+    );
+  });
+
+  it("rejects an empty or missing title", async () => {
+    await assertFails(create({ ...validBook, title: "" }));
+    const noTitle = Object.fromEntries(
+      Object.entries(validBook).filter(([key]) => key !== "title"),
+    );
+    await assertFails(create(noTitle));
+  });
+
+  it("rejects a title that is too long", async () => {
+    await assertFails(create({ ...validBook, title: "x".repeat(301) }));
+  });
+
+  it("rejects an unknown status", async () => {
+    await assertFails(create({ ...validBook, status: "lost" }));
+  });
+
+  it("rejects fields that are not part of a book", async () => {
+    await assertFails(create({ ...validBook, admin: true }));
+  });
+
+  it("rejects wrong types and a bad ISBN", async () => {
+    await assertFails(create({ ...validBook, authors: "Machado" }));
+    await assertFails(create({ ...validBook, pageCount: "256" }));
+    await assertFails(create({ ...validBook, isbn: "123" }));
+    await assertFails(create({ ...validBook, createdAt: "today" }));
+  });
+
+  it("rejects an update that breaks the rules", async () => {
+    await assertFails(
+      updateDoc(doc(as("alice"), "users/alice/books/b1"), { status: "lost" }),
+    );
+    await assertFails(
+      updateDoc(doc(as("alice"), "users/alice/books/b1"), { title: "" }),
+    );
+  });
+});
+
+describe("the book repository, against the rules", () => {
+  /**
+   * Waits until the repository reports a list that passes `check`. The first
+   * report can come from the local cache, before the server has answered.
+   */
+  const waitForList = (
+    repo: ReturnType<typeof createFirestoreBookRepository>,
+    check: (books: Book[]) => boolean = () => true,
+  ) =>
+    new Promise<Book[]>((resolve, reject) => {
+      const stop = repo.subscribe((books) => {
+        if (!check(books)) return;
+        stop();
+        resolve(books);
+      }, reject);
+    });
+
+  it("adds, lists, updates and removes a book", async () => {
+    const repo = createFirestoreBookRepository(
+      as("alice"),
+      "alice",
+      () => 5000,
+    );
+
+    const added = repo.add({ title: "Ulysses", isbn: "9780141182803" });
+    await added.synced;
+    let books = await waitForList(repo, (list) => list.length === 2);
+    expect(books.map((b) => b.title).sort()).toEqual([
+      "Dom Casmurro",
+      "Ulysses",
+    ]);
+    expect(books.find((b) => b.id === added.id)).toMatchObject({
+      status: "owned",
+      createdAt: 5000,
+    });
+
+    await repo.update(added.id, { status: "reading", isbn: undefined }).synced;
+    books = await waitForList(repo, (list) =>
+      list.some((b) => b.id === added.id && b.status === "reading"),
+    );
+    const updated = books.find((b) => b.id === added.id);
+    expect(updated).toMatchObject({ status: "reading", updatedAt: 5000 });
+    expect(updated && "isbn" in updated).toBe(false);
+
+    await repo.remove(added.id).synced;
+    books = await waitForList(repo, (list) => list.length === 1);
+    expect(books.map((b) => b.id)).toEqual(["b1"]);
+  });
+
+  it("leaves a damaged document out of the list", async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users/alice/books/bad"), {
+        title: "No dates",
+      });
+    });
+    const repo = createFirestoreBookRepository(as("alice"), "alice");
+    const books = await waitForList(repo, (list) => list.length === 1);
+    expect(books.map((b) => b.id)).toEqual(["b1"]);
+  });
+
+  it("refuses to add a book without a title, before touching the database", () => {
+    const repo = createFirestoreBookRepository(as("alice"), "alice");
+    expect(() => repo.add({ title: " " })).toThrow();
+  });
+
+  it("rejects the sync of a write the rules refuse", async () => {
+    const repo = createFirestoreBookRepository(as("bob"), "alice");
+    await expect(repo.add({ title: "Sneaky" }).synced).rejects.toThrow();
+  });
+
+  it("reports an error when another person tries to follow the books", async () => {
+    const repo = createFirestoreBookRepository(as("bob"), "alice");
+    await expect(waitForList(repo)).rejects.toThrow();
+  });
+});

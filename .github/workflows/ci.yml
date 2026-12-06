@@ -27,11 +27,19 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The Firestore emulator needs Java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       # The story tests run in a real Chromium
       - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # Starts the Firestore emulator and checks the rules and the repository
+      - run: pnpm test:rules
       - run: pnpm build
       - run: pnpm build-storybook
