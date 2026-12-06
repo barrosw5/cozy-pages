@@ -25,7 +25,17 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** you sign in on the PC and the phone, on the real address, and see your `uid`.
 
-## 3. Data and security
+## 3. Light and dark theme
+
+- [ ] Colour tokens (background, text, accent...) as CSS variables in `globals.css`, each with a light and a dark value, used through Tailwind classes
+- [ ] Follow the system theme by default, with a switch (system, light, dark) that is remembered and shows no flash of the wrong theme on load
+- [ ] Every component looks right in both themes
+- [ ] Storybook: a theme switch as a global option in the toolbar (next to the language one), applied to every story
+- [ ] Check contrast in both themes with the Storybook a11y addon
+
+**Done when:** you can switch between light and dark in the app and in Storybook, and no component looks wrong in either.
+
+## 4. Data and security
 
 - [ ] Define what a book is (only the title is required) and the statuses: wishlist, owned, reading, read
 - [ ] Types and `zod` schemas, and a repository layer over Firestore
@@ -34,7 +44,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** the tests pass and you cannot read another person's books, even by trying.
 
-## 4. Library
+## 5. Library
 
 - [ ] Add, view, edit and delete a book by hand
 - [ ] A list with loading, empty and error states, and a quick status change
@@ -43,7 +53,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** she adds, finds and edits a book with no help, and edits made offline are not lost.
 
-## 5. Add by ISBN and by barcode
+## 6. Add by ISBN and by barcode
 
 - [ ] Validate and convert ISBNs (10 ↔ 13)
 - [ ] A route handler that asks Google Books with the key kept on the server, open only to signed-in users
@@ -54,7 +64,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.
 
-## 6. Import and backup
+## 7. Import and backup
 
 - [ ] Export everything to JSON and CSV, and restore from JSON
 - [ ] Import her CSV, with a preview of the errors and duplicate detection
@@ -62,7 +72,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** her books are in the app, the total matches her sheet, and a restore works.
 
-## 7. Shared wishlist
+## 8. Shared wishlist
 
 - [ ] A link with a random id, which she can create and stop sharing
 - [ ] A read-only, real-time page that opens with no account
@@ -70,7 +80,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** a friend opens the link with no account and sees changes as they happen.
 
-## 8. Reading
+## 9. Reading
 
 - [ ] Dates, rating, review, current page and notes
 - [ ] Re-reads and series
@@ -78,7 +88,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** the numbers match a manual count of a small sample.
 
-## 9. PWA that works offline
+## 10. PWA that works offline
 
 - [ ] Manifest, icons and install to the home screen
 - [ ] A service worker that lets the app open with no Internet and says when a new version is ready
@@ -86,7 +96,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** the installed app opens and works offline on her phone and yours.
 
-## 10. Quality and security
+## 11. Quality and security
 
 - [ ] End-to-end tests with Playwright against the emulators
 - [ ] Security review: rules, restricted keys, no secrets in the build
@@ -95,10 +105,10 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** CI is green and you can explain every rule in `firestore.rules`.
 
-## 11. Design and UX
+## 12. Design and UX
 
 - [ ] Pick a tone and write `docs/DESIGN.md`
-- [ ] Design tokens (colours, type, spacing), light and dark theme
+- [ ] Design tokens for type, spacing and corners (the colours and themes are step 3)
 - [ ] Phone first: bottom navigation, a big "add" button, cards with covers
 - [ ] Desktop: side navigation, a grid of covers, keyboard shortcuts
 - [ ] Finished empty, loading and error states, and subtle animations
@@ -106,7 +116,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** she says it is nice to use.
 
-## 12. Launch and real use
+## 13. Launch and real use
 
 - [ ] Install it on her phone and let her use it for a week or two
 - [ ] Fix the 3 biggest problems

@@ -2,6 +2,9 @@
 
 Primeiro rascunho. A direção visual a sério só começa na Fase 13; até lá a app usa HTML simples e os tokens abaixo.
 
+tava a pensar no ecra de mostrar os livros ser tipo prateleiras com varios livros so dando para ver a lombar com o titulo e ao passar o rato por cima ou clicar neles no telemovel eles fazem animação de mostrar a capa e ao lado (no pc) a descrição e ou rating e em baixo (no tele) isso  
+com outra opção para grelha com cards tambem e carrossel horizontal
+
 ## Princípios
 
 - Feita para uma pessoa, a usar numa livraria: leitura rápida, alvos de toque grandes, uma mão.

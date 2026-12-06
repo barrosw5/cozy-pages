@@ -16,7 +16,7 @@ O projeto é **JustRead**, uma app de biblioteca pessoal (PWA, Next.js + TypeScr
 - **Storybook para cada componente.** Cada componente em `src/components/` tem um `.stories.tsx` ao lado, com uma story por estado (normal, a carregar, vazio, erro, desativado...). O `title` da story indica a pasta (`Shared/BookCard` → `shared/BookCard.tsx`). Os dados das stories e dos testes ficam em `components/fixtures/`.
 - O Firestore só é tocado pela camada de repositório (`src/lib/repo/`), para que a base de dados possa ser trocada mais tarde.
 - Chaves e configuração ficam em `.env.local` (e nas definições da Vercel), nunca no Git. Restringe todas as chaves de API no Google Cloud. A chave da Google Books só existe no servidor: nunca começa por `NEXT_PUBLIC_`.
-- O conteúdo da Google Books (capas, sinopses) é mostrado, não copiado, a menos que os termos atuais digam o contrário. Relê-os no passo 5 do roadmap.
+- O conteúdo da Google Books (capas, sinopses) é mostrado, não copiado, a menos que os termos atuais digam o contrário. Relê-os no passo 6 do roadmap.
 - O Excel dela e dados pessoais nunca vão para o Git.
 - **Antes de cada tarefa, lê o `CLAUDE.md` e este roadmap** e confirma que o trabalho cabe nos dois. Quando um passo fica feito, marca-o no `ROADMAP.md` e no `ROADMAP.pt.md` no mesmo PR. Os dois roadmaps (e os dois READMEs) dizem sempre o mesmo: mudar um é mudar o outro.
 - **O `main` está protegido: nunca fazer commit nem push direto para ele.** O trabalho passa por um branch e um pull request, e um PR só entra com as verificações do GitHub Actions a verde. Os merges são **squash**: o título do PR passa a ser a mensagem do commit e segue **Conventional Commits** (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `perf`).
