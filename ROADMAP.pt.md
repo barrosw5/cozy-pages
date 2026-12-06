@@ -50,7 +50,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [ ] Escolher um tom e uma ideia principal que não se pareça com as outras apps (primeira ideia: prateleiras com as lombadas dos livros, onde a lombada abre para mostrar a capa, a sinopse e a avaliação; grelha de cartões e carrossel horizontal como outras vistas)
 - [ ] Explorar direções com uma ferramenta de design (Figma ou outra, com ajuda do Claude) e escolher uma
 - [ ] Escrever o `docs/DESIGN.md` e juntar os tokens de design para tipografia, espaçamento, cantos e movimento (as cores e os temas são o passo 3)
-- [ ] Mudar o nome da app em todo o lado (textos, repositório, Vercel, nome no Firebase)
+- [x] Mudar o nome da app em todo o lado (textos, repositório, Vercel, nome no Firebase)
 
 **Feito quando:** o nome e o aspeto estão escolhidos, escritos no `docs/DESIGN.md` e disponíveis como tokens.
 

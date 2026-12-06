@@ -50,7 +50,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [ ] Pick a tone and a main idea that does not look like every other app (first idea: shelves of book spines, where a spine opens to show the cover, the synopsis and the rating; a grid of cards and a horizontal carousel as other views)
 - [ ] Explore directions with a design tool (Figma or similar, with Claude's help) and pick one
 - [ ] Write `docs/DESIGN.md` and add the design tokens for type, spacing, corners and motion (the colours and themes are step 3)
-- [ ] Rename the app everywhere (texts, repository, Vercel, Firebase display name)
+- [x] Rename the app everywhere (texts, repository, Vercel, Firebase display name)
 
 **Done when:** the name and the look are chosen, written in `docs/DESIGN.md` and available as tokens.
 
