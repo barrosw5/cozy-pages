@@ -6,5 +6,14 @@
   "Home": {
     "title": "JustRead",
     "tagline": "A tua biblioteca pessoal de livros, mesmo sem internet."
+  },
+  "Auth": {
+    "signInTitle": "Entrar na JustRead",
+    "signInWithGoogle": "Entrar com Google",
+    "signInFailed": "Não foi possível entrar. Tenta outra vez.",
+    "loading": "A carregar…",
+    "signedInAs": "Sessão iniciada como {name}",
+    "yourUid": "O teu uid: {uid}",
+    "signOut": "Sair"
   }
 }

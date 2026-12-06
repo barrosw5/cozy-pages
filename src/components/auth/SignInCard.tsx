@@ -1,0 +1,32 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "@/i18n/navigation";
+
+/** The login screen: one button to sign in with Google. If already signed in, it goes to the home page. */
+export function SignInCard() {
+  const t = useTranslations("Auth");
+  const router = useRouter();
+  const { state, signInFailed, signIn } = useAuth();
+
+  useEffect(() => {
+    if (state.status === "signedIn") router.replace("/");
+  }, [state.status, router]);
+
+  return (
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+      <h1 className="text-3xl font-semibold">{t("signInTitle")}</h1>
+      <button
+        type="button"
+        onClick={() => void signIn()}
+        disabled={state.status !== "signedOut"}
+        className="rounded-lg border border-foreground px-4 py-3 disabled:opacity-50"
+      >
+        {state.status === "loading" ? t("loading") : t("signInWithGoogle")}
+      </button>
+      {signInFailed && <p role="alert">{t("signInFailed")}</p>}
+    </main>
+  );
+}

@@ -1,13 +1,13 @@
-# dependências
+# dependencies
 node_modules/
 .pnpm-store/
 
-# segredos e configuração local (só o .env.example vai para o Git)
+# secrets and local config (only .env.example goes into Git)
 .env
 .env.*
 !.env.example
 
-# sobra do protótipo (tem chaves)
+# leftover from the prototype (has keys)
 config.js
 
 # Next.js
@@ -16,7 +16,7 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
-# testes
+# tests
 coverage/
 playwright-report/
 test-results/
@@ -28,12 +28,12 @@ firebase-debug.log*
 firestore-debug.log
 ui-debug.log
 
-# dados pessoais (Excel/CSV dela nunca vão para o Git)
+# personal data (her Excel/CSV files never go into Git)
 *.csv
 *.xlsx
 *.xls
 
-# sistema / editor
+# system / editor
 .DS_Store
 Thumbs.db
 .idea/

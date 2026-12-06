@@ -10,11 +10,11 @@ const messages = { en, pt };
 
 export default definePreview({
   addons: [addonA11y()],
-  // O idioma escolhe-se na barra de ferramentas. As stories nunca o fixam.
+  // The language is picked in the toolbar. Stories never pin it.
   initialGlobals: { locale: routing.defaultLocale },
   globalTypes: {
     locale: {
-      description: "Idioma",
+      description: "Language",
       toolbar: {
         icon: "globe",
         items: routing.locales.map((value) => ({ value, title: value })),
@@ -35,6 +35,8 @@ export default definePreview({
     },
   ],
   parameters: {
+    // The app uses the App Router, so components can call useRouter and friends.
+    nextjs: { appDirectory: true },
     controls: {
       matchers: {
         color: /(background|color)$/i,

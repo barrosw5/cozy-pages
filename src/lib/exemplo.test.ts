@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from "vitest";
 
-describe("exemplo", () => {
-  it("soma", () => {
+describe("example", () => {
+  it("adds", () => {
     expect(1 + 1).toBe(2);
   });
 });

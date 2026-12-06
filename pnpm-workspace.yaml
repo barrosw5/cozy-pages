@@ -4,3 +4,5 @@ allowBuilds:
   esbuild: true
   "@parcel/watcher": false
   "@swc/core": false
+  "@firebase/util": false
+  protobufjs: false

@@ -8,7 +8,7 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
 });
 
-/** Estado normal: título e frase de apresentação, no idioma escolhido na barra. */
+/** Default state: title and tagline, in the language picked in the toolbar. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1 })).toBeVisible();

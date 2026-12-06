@@ -4,6 +4,6 @@ import { routing } from "./i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-  // Tudo menos /api, /_next, /_vercel e ficheiros com extensão (favicon, imagens...)
-  matcher: "/((?!api|_next|_vercel|.*\..*).*)",
+  // Everything except /api, /_next, /_vercel, /__ (Firebase sign-in) and files with an extension (favicon, images...)
+  matcher: "/((?!api|_next|_vercel|__|.*\\..*).*)",
 };
