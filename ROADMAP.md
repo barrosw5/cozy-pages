@@ -37,14 +37,24 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 4. Data and security
 
-- [x] Define what a book is (only the title is required) and the statuses: wishlist, owned, reading, read
-- [x] Types and `zod` schemas, and a repository layer over Firestore
-- [x] Firestore rules: each person only reads and writes their own books
-- [x] Rules tests with the emulator, and schema tests
+- [ ] Define what a book is (only the title is required) and the statuses: wishlist, owned, reading, read
+- [ ] Types and `zod` schemas, and a repository layer over Firestore
+- [ ] Firestore rules: each person only reads and writes their own books
+- [ ] Rules tests with the emulator, and schema tests
 
 **Done when:** the tests pass and you cannot read another person's books, even by trying.
 
-## 5. Library
+## 5. Name and design
+
+- [ ] Choose a new name: JustRead is already used. Look for something about keeping books on a shelf, and check that the name, the domain and the GitHub name are free
+- [ ] Pick a tone and a main idea that does not look like every other app (first idea: shelves of book spines, where a spine opens to show the cover, the synopsis and the rating; a grid of cards and a horizontal carousel as other views)
+- [ ] Explore directions with a design tool (Figma or similar, with Claude's help) and pick one
+- [ ] Write `docs/DESIGN.md` and add the design tokens for type, spacing, corners and motion (the colours and themes are step 3)
+- [ ] Rename the app everywhere (texts, repository, Vercel, Firebase display name)
+
+**Done when:** the name and the look are chosen, written in `docs/DESIGN.md` and available as tokens.
+
+## 6. Library
 
 - [ ] Add, view, edit and delete a book by hand
 - [ ] A list with loading, empty and error states, and a quick status change
@@ -53,7 +63,17 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** she adds, finds and edits a book with no help, and edits made offline are not lost.
 
-## 6. Add by ISBN and by barcode
+## 7. Home page and SEO
+
+- [ ] A public home page that explains what the app is and what it is for, like a product page, with "Try it" and "Sign in"
+- [ ] If she is already signed in, the home page goes straight to her library
+- [ ] Decide what "Try it" means (a demo with sample books and no account, or just the sign-in) and build it
+- [ ] SEO: title and description in each language, `hreflang`, social share image, `sitemap.xml`, `robots.txt` and structured data, working on the Vercel domain
+- [ ] Add the site to Google Search Console and check that it gets indexed
+
+**Done when:** Lighthouse SEO is 100 and Search Console shows the home page indexed.
+
+## 8. Add by ISBN and by barcode
 
 - [ ] Validate and convert ISBNs (10 ↔ 13)
 - [ ] A route handler that asks Google Books with the key kept on the server, open only to signed-in users
@@ -64,7 +84,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.
 
-## 7. Import and backup
+## 9. Import and backup
 
 - [ ] Export everything to JSON and CSV, and restore from JSON
 - [ ] Import her CSV, with a preview of the errors and duplicate detection
@@ -72,7 +92,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** her books are in the app, the total matches her sheet, and a restore works.
 
-## 8. Shared wishlist
+## 10. Shared wishlist
 
 - [ ] A link with a random id, which she can create and stop sharing
 - [ ] A read-only, real-time page that opens with no account
@@ -80,7 +100,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** a friend opens the link with no account and sees changes as they happen.
 
-## 9. Reading
+## 11. Reading
 
 - [ ] Dates, rating, review, current page and notes
 - [ ] Re-reads and series
@@ -88,7 +108,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** the numbers match a manual count of a small sample.
 
-## 10. PWA that works offline
+## 12. PWA that works offline
 
 - [ ] Manifest, icons and install to the home screen
 - [ ] A service worker that lets the app open with no Internet and says when a new version is ready
@@ -96,7 +116,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** the installed app opens and works offline on her phone and yours.
 
-## 11. Quality and security
+## 13. Quality and security
 
 - [ ] End-to-end tests with Playwright against the emulators
 - [ ] Security review: rules, restricted keys, no secrets in the build
@@ -105,10 +125,8 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** CI is green and you can explain every rule in `firestore.rules`.
 
-## 12. Design and UX
+## 14. UX polish
 
-- [ ] Pick a tone and write `docs/DESIGN.md`
-- [ ] Design tokens for type, spacing and corners (the colours and themes are step 3)
 - [ ] Phone first: bottom navigation, a big "add" button, cards with covers
 - [ ] Desktop: side navigation, a grid of covers, keyboard shortcuts
 - [ ] Finished empty, loading and error states, and subtle animations
@@ -116,7 +134,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 **Done when:** she says it is nice to use.
 
-## 13. Launch and real use
+## 15. Launch and real use
 
 - [ ] Install it on her phone and let her use it for a week or two
 - [ ] Fix the 3 biggest problems

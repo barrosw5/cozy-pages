@@ -18,4 +18,4 @@ Alterar um endpoint implica atualizar este ficheiro no mesmo PR.
 
 ## Endpoints
 
-Ainda nenhum. O primeiro aparece na Fase 5 (Google Books através de um route handler, com a chave só no servidor).
+Ainda nenhum. O primeiro aparece na passo 8 do roadmap (Google Books através de um route handler, com a chave só no servidor).
