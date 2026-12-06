@@ -1,9 +1,18 @@
 # Design
 
-Primeiro rascunho. A direção visual a sério só começa no passo 5 do roadmap; até lá a app usa HTML simples e os tokens abaixo.
+## Ideia principal
 
-tava a pensar no ecra de mostrar os livros ser tipo prateleiras com varios livros so dando para ver a lombar com o titulo e ao passar o rato por cima ou clicar neles no telemovel eles fazem animação de mostrar a capa e ao lado (no pc) a descrição e ou rating e em baixo (no tele) isso  
-com outra opção para grelha com cards tambem e carrossel horizontal
+A biblioteca é um **quarto aconchegante em 3D** (Three.js): prateleiras de madeira abertas, presas a uma parede, com os livros de pé lado a lado e alguns encostados uns aos outros, como no desenho de referência. Ao passar o rato (ou com o foco do teclado) o livro avança um pouco, sem sair do sítio. Ao escolhê-lo, a câmara e a estante ficam onde estão: é o livro que vem devagar na nossa direção, roda para mostrar a capa à esquerda, e à direita (em baixo no telemóvel) aparece em fade o cartão com título, autor e notas (sem a capa, que já está no livro). Clicar na parede, ou em "Fechar", volta tudo ao sítio. A grelha de cartões e o carrossel horizontal são vistas alternativas da mesma biblioteca.
+
+Ao abrir, um ecrã de loading ("a abrir a tua biblioteca") cobre a página até tudo estar carregado, e só depois mostra a estante já no sítio. Sem WebGL, os livros aparecem em lista (não há versão 2D da estante).
+
+## Dia e noite
+
+Não há seletor de tema. O site segue o **relógio de quem o abre**: o sol nasce à esquerda às 06:00, está no ponto mais alto às 12:00 e põe-se à direita às 18:00; a lua faz o mesmo caminho de noite e, quando o sol desce, acende-se um candeeiro quente. A luz muda de posição, de cor e de força, e as sombras na parede mexem-se com ela.
+
+- As cores da página (`background`, `surface`, `border`) misturam-se de papel creme a madeira escura com `--tone` (nunca no cinzento do meio: no máximo 0,1 de noite e no mínimo 0,85 de dia). O texto (`foreground`, `muted`, `accent`...) troca uma só vez, com `--ink`, ao mesmo tempo que as superfícies, por isso o contraste fica sempre dentro do pedido. A parede 3D é que mostra a transição suave do pôr do sol.
+- `src/lib/sky.ts` calcula tudo isto a partir da hora. Um script no `<head>` põe `--tone` e `--ink` antes do primeiro desenho (é o código da própria função, por isso não se afasta dela).
+- No Storybook, a barra de ferramentas tem "Time of day" (day, dawn, dusk, night, auto). `dawn` e `dusk` ficam de cada lado do momento em que o texto troca (06:20 e 17:35), para o teste de contraste cobrir os dois lados. O valor por omissão é `day`, para os testes serem estáveis.
 
 ## Princípios
 
@@ -15,16 +24,60 @@ com outra opção para grelha com cards tambem e carrossel horizontal
 
 Vivem em `src/app/globals.css` e usam-se pelas classes do Tailwind, nunca com valores soltos.
 
-Cada cor guarda o valor claro e o escuro com `light-dark()`. Por defeito manda o tema do sistema; o seletor (sistema, claro, escuro) guarda a escolha no `localStorage` e põe `data-theme` no `<html>`, com um script no `<head>` para não piscar o tema errado.
+Cada cor tem um valor de dia e um de noite, misturados com `color-mix()` segundo `--tone` e `--ink` (ver "Dia e noite").
 
-| Token               | Claro     | Escuro    |
-| ------------------- | --------- | --------- |
-| `background`        | `#ffffff` | `#0a0a0a` |
-| `foreground`        | `#171717` | `#ededed` |
-| `muted`             | `#5c5c5c` | `#a3a3a3` |
-| `border`            | `#d4d4d4` | `#333333` |
-| `accent`            | `#2f5d50` | `#7fc4b0` |
-| `accent-foreground` | `#ffffff` | `#0a0a0a` |
-| `danger`            | `#b42318` | `#f97066` |
+| Token               | Dia (papel) | Noite (madeira) |
+| ------------------- | ----------- | --------------- |
+| `background`        | `#f6f0e4`   | `#17120d`       |
+| `surface`           | `#fbf8f1`   | `#221a13`       |
+| `foreground`        | `#1f1a14`   | `#efe6d4`       |
+| `muted`             | `#6b5f50`   | `#b3a58f`       |
+| `border`            | `#d9cdb8`   | `#3b2f23`       |
+| `accent`            | `#2d5a3d`   | `#86b896`       |
+| `accent-foreground` | `#fbf8f1`   | `#17120d`       |
+| `danger`            | `#b42318`   | `#f97066`       |
 
-Por definir: tipografia, espaçamentos, cantos e movimento.
+As lombadas são objetos físicos e têm as mesmas cores nos dois temas: `spine-forest`, `spine-wood`, `spine-ink`, `spine-beige` e `spine-cream`, com `spine-on-dark` e `spine-on-light` para o texto por cima. A cor, a espessura (pelas páginas) e a altura de cada livro saem do título e dos autores (`src/lib/spine.ts`), por isso um livro tem sempre o mesmo aspeto.
+
+### Tipografia
+
+- `font-serif` (Lora): títulos, autores, notas e o texto do corpo.
+- `font-sans` (Geist): texto pequeno de interface.
+- Escala: a do Tailwind (`text-sm`, `text-base`, `text-xl`, `text-2xl`...). Nada de tamanhos soltos.
+
+### Espaçamentos
+
+Escala do Tailwind (`p-4`, `gap-6`...). Alvos de toque com pelo menos `min-h-11`.
+
+### Cantos
+
+`rounded-spine` (quase reto, para lombadas e prateleiras) e `rounded-card` (cartões, botões e capas).
+
+### Movimento
+
+Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a lombada subir e para o livro abrir. Com `prefers-reduced-motion`, a duração passa a 1 ms.
+
+## Estante 3D
+
+- **A espessura segue as páginas.** Um livro de 1000 páginas tem cerca de 3 vezes a espessura de um de 100 (`bookThickness`, com limites). O número de páginas é um campo que se pode pôr à mão. Sem ele, a espessura sai do título. As prateleiras enchem-se pela espessura real dos livros.
+- Cada livro é uma caixa de verdade: duas capas, uma lombada e um bloco de páginas. De pé mostra a lombada, com o título de lado a ler para baixo, como numa lombada real. Quando a prateleira não está cheia, o último livro encosta-se ao anterior.
+- **A cor da lombada vem da capa.** O livro guarda `coverUrl` (a imagem) e `spineColor` (a cor dominante, tirada uma vez por `spineColorFromImage`), por isso a lombada fica certa mesmo sem internet. Sem capa, a lombada usa uma cor da paleta (`spine-*`) escolhida pelo título, e a capa é lisa: cor, título e autor, sem enfeites.
+- Limite do navegador: só se lêem os píxeis de imagens do mesmo domínio ou com CORS. As capas da Google Books não têm CORS, por isso nesse caso a cor tem de ser tirada no servidor (passo 8).
+- A parede, a madeira e os livros são materiais com cor fixa (tokens `wall`, `wood`, `spine-*`): é a luz que os muda.
+- A cena só desenha quando algo muda (`frameloop="demand"`), respeita `prefers-reduced-motion` (os livros vão para o sítio sem animar) e é invisível para leitores de ecrã: cada livro tem um botão real escondido, por isso o teclado funciona igual.
+- Movimento: a abertura é lenta e fluida: primeiro o livro vem para a frente, depois atravessa para o seu lugar e roda; o cartão entra em fade um pouco depois. A vista inclina-se um pouco com o rato e o ecrã de loading desaparece com um fade.
+
+## Carrossel, pesquisa e filtros
+
+- **Carrossel:** fica no meio do ecrã. A roda do rato, as setas do teclado e o deslizar no telemóvel andam um livro de cada vez, com animação suave, e pára sempre com um livro ao centro (maior e a cores; os outros mais pequenos e menos saturados, sem perder contraste).
+- **Pesquisa e filtros:** todas as vistas (estante, grelha e carrossel) têm a mesma barra de pesquisa e os mesmos filtros por estado e por género. A pesquisa ignora maiúsculas e acentos, procura no título, nos autores, nos géneros e na editora, e exige todas as palavras escritas. Os filtros mantêm-se ao mudar de vista. Sem resultados, aparece uma mensagem em vez de um ecrã vazio.
+- **Géneros:** cada livro tem uma lista opcional `genres` (até 10, com as regras do Firestore a validar o tamanho).
+- **Mudar de vista:** a estante 3D, depois de aparecer uma vez, fica escondida em vez de ser destruída, por isso voltar a ela é instantâneo.
+
+## Realismo (3D)
+
+- **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.
+- **Livros de verdade:** cerca de quatro em cada cinco são brochuras (capa fina e mole, lombada de papel impresso com o título inteiro, o autor e a marca da editora, vincos e desgaste) e os outros são de capa dura (tábuas que ultrapassam as páginas, tecido fotografado, letras douradas). O formato sai do livro (`bindingOf`); quando houver edição, será o utilizador a escolher a capa/edição.
+- **Pormenores:** lombada ligeiramente arqueada, páginas com bordas de papel, livros mais finos e afastados, pequenas diferenças de altura e inclinação, e uma sombra de contacto na tábua.
+- **Uma só cena para a estante e o carrossel (Cover Flow):** os livros deslizam de uma disposição para a outra. A grelha continua em 2D (muitos livros, ecrãs fracos) com o efeito magnético ao passar o rato.
+- **Pesquisar e filtrar:** os livros que não correspondem levantam-se e desaparecem, e os restantes deslizam para os lugares novos; na grelha usam-se as View Transitions do navegador.

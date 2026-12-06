@@ -1,0 +1,126 @@
+"use client";
+
+import { useDropdown } from "@/hooks/useDropdown";
+
+/** One choice in a dropdown. */
+export type DropdownOption = {
+  value: string;
+  label: string;
+  /** Whether it is chosen now. */
+  selected: boolean;
+};
+
+/**
+ * A dropdown list in the style of the site. It is a button that opens a list
+ * of options (the "listbox" pattern): the arrow keys, Home and End move
+ * through the options, Enter or Space choose one, Escape or a click outside
+ * closes it. With `multiple`, several options can be chosen and the list stays open.
+ */
+export function Dropdown({
+  label,
+  summary,
+  options,
+  multiple = false,
+  onChoose,
+}: {
+  /** What the dropdown is for (for example "Genre"). Shown on the button and read by screen readers. */
+  label: string;
+  /** What is chosen now, in words (for example "Romance" or "2 chosen"). Empty when nothing is. */
+  summary: string;
+  options: DropdownOption[];
+  multiple?: boolean;
+  /** Called with the value of the option the person chose. */
+  onChoose: (value: string) => void;
+}) {
+  const dropdown = useDropdown(
+    options.length,
+    (index) => {
+      const option = options[index];
+      if (option) onChoose(option.value);
+    },
+    { keepOpen: multiple },
+  );
+
+  return (
+    <div
+      ref={(element) => dropdown.setContainer(element)}
+      className="relative"
+      onKeyDown={dropdown.onKeyDown}
+    >
+      <button
+        ref={(element) => dropdown.setButton(element)}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={dropdown.open}
+        aria-controls={dropdown.open ? dropdown.listId : undefined}
+        onClick={dropdown.toggle}
+        className={`flex min-h-11 items-center gap-2 rounded-card border px-3 font-sans text-sm text-foreground transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
+          summary ? "border-accent" : "border-border"
+        }`}
+      >
+        <span className="text-muted">{label}</span>
+        {summary && <span className="font-medium">{summary}</span>}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`size-4 transition-transform duration-(--duration-open) ease-open motion-reduce:transition-none ${
+            dropdown.open ? "rotate-180" : ""
+          }`}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {dropdown.open && (
+        <ul
+          id={dropdown.listId}
+          role="listbox"
+          aria-label={label}
+          aria-multiselectable={multiple || undefined}
+          aria-activedescendant={dropdown.optionId(dropdown.activeIndex)}
+          tabIndex={-1}
+          ref={(element) => element?.focus({ preventScroll: true })}
+          className="absolute left-0 top-full z-30 mt-2 flex min-w-48 animate-open flex-col gap-1 rounded-card border border-border bg-surface p-1 shadow-xl outline-none motion-reduce:animate-none"
+        >
+          {options.map((option, index) => (
+            <li
+              key={option.value}
+              id={dropdown.optionId(index)}
+              role="option"
+              aria-selected={option.selected}
+              onPointerEnter={() => dropdown.setActiveIndex(index)}
+              onClick={() => dropdown.choose(index)}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-card px-3 font-sans text-sm text-foreground ${
+                index === dropdown.activeIndex ? "bg-background" : ""
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`flex size-5 shrink-0 items-center justify-center ${
+                  multiple ? "rounded-spine border border-border" : ""
+                } ${option.selected ? "text-accent" : "text-transparent"}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-4"
+                >
+                  <path d="m5 12 5 5 9-10" />
+                </svg>
+              </span>
+              {option.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -16,10 +16,45 @@
     "yourUid": "Your uid: {uid}",
     "signOut": "Sign out"
   },
-  "Theme": {
-    "label": "Theme",
-    "system": "System",
-    "light": "Light",
-    "dark": "Dark"
+  "Library": {
+    "shelfLabel": "Your books on a shelf",
+    "gridLabel": "Your books as cards",
+    "carouselLabel": "Your books in a row",
+    "empty": "No books yet. Add the first one to start your shelf.",
+    "openBook": "Open {title}",
+    "closeBook": "Close",
+    "noAuthor": "Unknown author",
+    "details": "Details for {title}",
+    "pages": "{count, plural, one {# page} other {# pages}}",
+    "year": "Published in {year}",
+    "notes": "Notes",
+    "status": {
+      "wishlist": "Wishlist",
+      "owned": "Owned",
+      "reading": "Reading",
+      "read": "Read"
+    },
+    "view": {
+      "label": "View",
+      "shelf": "Shelf",
+      "grid": "Grid",
+      "carousel": "Carousel"
+    },
+    "loading": "Opening your library…",
+    "noWebGL": "This browser cannot draw the 3D shelf. Here are your books as a list.",
+    "sceneFailed": "The shelf could not be drawn. Here are your books as a list.",
+    "name": "Cozypages",
+    "pagesLabel": "Pages",
+    "pagesInvalid": "Enter a whole number from 1 to 100000, or leave it empty.",
+    "search": "Search books",
+    "searchPlaceholder": "Title, author or genre",
+    "statusFilter": "Status",
+    "genreFilter": "Genre",
+    "allGenres": "All genres",
+    "clearFilters": "Clear filters",
+    "noResults": "No books match. Try other words or clear the filters.",
+    "genres": "Genres",
+    "nChosen": "{count} chosen",
+    "demoNote": "These are demo books. Yours will show here once you add some."
   }
 }

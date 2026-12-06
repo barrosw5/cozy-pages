@@ -5,7 +5,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { AuthProvider } from "@/hooks/useAuth";
 import { routing } from "@/i18n/routing";
-import { themeInitScript } from "@/lib/theme";
+import { SkyProvider } from "@/hooks/useSky";
+import { skyInitScript } from "@/lib/sky";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -42,15 +43,17 @@ export default async function RootLayout({
     <html
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      // The head script sets data-theme before React loads.
+      // The head script sets the time-of-day colours before React loads.
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: skyInitScript() }} />
       </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <SkyProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </SkyProvider>
         </NextIntlClientProvider>
       </body>
     </html>

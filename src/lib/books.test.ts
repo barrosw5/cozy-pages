@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bookInputSchema,
+  parsePageCount,
   parseBook,
   parseBookPatch,
   toNewStoredBook,
@@ -128,5 +129,65 @@ describe("parseBookPatch", () => {
 
   it("rejects an invalid field", () => {
     expect(() => parseBookPatch({ title: "" })).toThrow();
+  });
+});
+
+describe("cover fields", () => {
+  it("accepts a cover address and a spine colour", () => {
+    expect(
+      bookInputSchema.parse({
+        title: "Ulysses",
+        coverUrl: "https://example.com/c.jpg",
+        spineColor: "#2d5a3d",
+      }),
+    ).toMatchObject({ spineColor: "#2d5a3d" });
+  });
+
+  it("rejects a cover that is not a web address and a colour that is not hex", () => {
+    expect(() =>
+      bookInputSchema.parse({ title: "Ulysses", coverUrl: "not a url" }),
+    ).toThrow();
+    expect(() =>
+      bookInputSchema.parse({ title: "Ulysses", spineColor: "green" }),
+    ).toThrow();
+  });
+});
+
+describe("parsePageCount", () => {
+  it("reads a whole number", () => {
+    expect(parsePageCount(" 440 ")).toEqual({ ok: true, value: 440 });
+  });
+
+  it("treats empty text as no page count", () => {
+    expect(parsePageCount("  ")).toEqual({ ok: true, value: undefined });
+  });
+
+  it("rejects anything else", () => {
+    for (const text of ["0", "-5", "12.5", "abc", "1e3", "100001"]) {
+      expect(parsePageCount(text)).toEqual({ ok: false });
+    }
+  });
+});
+
+describe("genres", () => {
+  it("accepts a short list of genres", () => {
+    expect(
+      bookInputSchema.parse({
+        title: "Ulysses",
+        genres: ["Novel", "Modernism"],
+      }),
+    ).toMatchObject({ genres: ["Novel", "Modernism"] });
+  });
+
+  it("rejects an empty genre and too many genres", () => {
+    expect(() =>
+      bookInputSchema.parse({ title: "U", genres: [" "] }),
+    ).toThrow();
+    expect(() =>
+      bookInputSchema.parse({
+        title: "U",
+        genres: Array.from({ length: 11 }, (_, i) => `g${i}`),
+      }),
+    ).toThrow();
   });
 });

@@ -1,0 +1,58 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { SRGBColorSpace, TextureLoader, type Texture } from "three";
+import type { Book } from "@/lib/books";
+
+/**
+ * Loads the cover images of some books as 3D textures.
+ *
+ * @param books - The books. A book with no `coverUrl`, or whose image fails to load, just has no texture.
+ * @returns The textures by book id, and `done` once every image has loaded or failed.
+ */
+export function useCovers(books: Book[]): {
+  covers: Record<string, Texture>;
+  done: boolean;
+} {
+  const [state, setState] = useState<{
+    key: string;
+    covers: Record<string, Texture>;
+  } | null>(null);
+  const key = books
+    .map((book) => `${book.id}:${book.coverUrl ?? ""}`)
+    .join("|");
+
+  useEffect(() => {
+    let alive = true;
+    const loader = new TextureLoader();
+    Promise.all(
+      books.map(async (book) => {
+        if (!book.coverUrl) return null;
+        try {
+          const texture = await loader.loadAsync(book.coverUrl);
+          texture.colorSpace = SRGBColorSpace;
+          texture.anisotropy = 8;
+          return [book.id, texture] as const;
+        } catch {
+          // A cover that fails to load leaves the plain cover.
+          return null;
+        }
+      }),
+    ).then((loaded) => {
+      if (!alive) return;
+      const covers: Record<string, Texture> = {};
+      for (const entry of loaded) if (entry) covers[entry[0]] = entry[1];
+      setState({ key, covers });
+    });
+    return () => {
+      alive = false;
+    };
+    // `key` stands for the books' covers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return {
+    covers: state?.key === key ? state.covers : {},
+    done: state?.key === key,
+  };
+}

@@ -47,10 +47,11 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 5. Name and design
 
 - [x] Choose a new name (JustRead is already used): Cozypages, with the name, the domain and the GitHub name free
-- [ ] Pick a tone and a main idea that does not look like every other app (first idea: shelves of book spines, where a spine opens to show the cover, the synopsis and the rating; a grid of cards and a horizontal carousel as other views)
-- [ ] Explore directions with a design tool (Figma or similar, with Claude's help) and pick one
-- [ ] Write `docs/DESIGN.md` and add the design tokens for type, spacing, corners and motion (the colours and themes are step 3)
+- [x] Pick a tone and a main idea that does not look like every other app (first idea: shelves of book spines, where a spine opens to show the cover, the synopsis and the rating; a grid of cards and a horizontal carousel as other views)
+- [x] Write `docs/DESIGN.md` and add the design tokens for type, spacing, corners and motion (the colours and themes are step 3)
 - [x] Rename the app everywhere (texts, repository, Vercel, Firebase display name)
+- [x] Replace the theme switch with a day and night cycle that follows the visitor's clock: the sun, the moon and a lamp light the 3D shelves, and the page colours change with them (this supersedes the switch from step 3)
+- [x] 3D open shelves (Three.js) with a loading screen, books that move a little forward on touch, and the spine colour taken from the cover
 
 **Done when:** the name and the look are chosen, written in `docs/DESIGN.md` and available as tokens.
 

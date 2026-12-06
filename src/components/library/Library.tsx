@@ -1,0 +1,154 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useId, useState, type ReactNode } from "react";
+import {
+  libraryViewSchema,
+  useLibraryView,
+  type LibraryView,
+} from "@/hooks/useLibraryView";
+import { useLibraryFilters } from "@/hooks/useLibraryFilters";
+import { useViewTransition } from "@/hooks/useViewTransition";
+import type { Book, BookPatch } from "@/lib/books";
+import { BookGrid } from "./BookGrid";
+import { LibraryStage } from "./LibraryStage";
+import { LibraryFilters } from "./LibraryFilters";
+import { ViewIcon } from "./ViewIcon";
+
+/** The library with a switch between the shelf, the grid and the carousel. */
+export function Library({
+  books,
+  initialView = "shelf",
+  defaultOpenId,
+  onUpdateBook,
+  notice,
+  trailing,
+}: {
+  books: Book[];
+  /** The book that starts open (for a story or a link). */
+  defaultOpenId?: string | null;
+  /** A short note under the search (for example, that these are demo books). */
+  notice?: string;
+  /** Something to show at the end of the top bar (for example, the sign-out button). */
+  trailing?: ReactNode;
+  onUpdateBook?: (id: string, patch: BookPatch) => void;
+  initialView?: LibraryView;
+}) {
+  const t = useTranslations("Library");
+  const { view, setView } = useLibraryView(initialView);
+  const labelId = useId();
+  const name = useId();
+  const search = useLibraryFilters(books);
+  // The 3D stage is slow to build, so once it has been shown it stays (hidden)
+  // and coming back to it is instant.
+  const [stageBuilt, setStageBuilt] = useState(initialView !== "grid");
+  const [stageView, setStageView] = useState<"shelf" | "carousel">(
+    initialView === "carousel" ? "carousel" : "shelf",
+  );
+  // In the grid, a search glides the cards that stay and fades the others.
+  const transition = useViewTransition(view === "grid");
+  const noMatches = books.length > 0 && search.results.length === 0;
+
+  return (
+    <div className="flex flex-1 flex-col md:h-svh md:overflow-hidden">
+      <div className="flex flex-col gap-4 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
+        <LibraryFilters
+          filters={search.filters}
+          genres={search.genres}
+          active={search.active}
+          onQuery={(query) => transition.run(() => search.setQuery(query))}
+          onToggleStatus={(status) =>
+            transition.run(() => search.toggleStatus(status))
+          }
+          onGenre={(genre) => transition.run(() => search.setGenre(genre))}
+          onClear={() => transition.run(search.clear)}
+        />
+        <div className="flex items-center gap-2 md:items-end">
+          {trailing}
+          <p id={labelId} className="sr-only">
+            {t("view.label")}
+          </p>
+          <div
+            role="radiogroup"
+            aria-labelledby={labelId}
+            className="relative inline-flex rounded-card border border-border bg-surface p-1"
+          >
+            {/* The highlight slides to the chosen view. */}
+            <span
+              aria-hidden="true"
+              className={`absolute left-1 top-1 h-11 w-12 rounded-card bg-accent transition-transform duration-(--duration-open) ease-open motion-reduce:transition-none ${
+                ["translate-x-0", "translate-x-12", "translate-x-24"][
+                  libraryViewSchema.options.indexOf(view)
+                ]
+              }`}
+            />
+            {libraryViewSchema.options.map((option) => (
+              <label
+                key={option}
+                title={t(`view.${option}`)}
+                className="group relative flex h-11 w-12 cursor-pointer items-center justify-center rounded-card text-muted transition-colors has-checked:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none"
+              >
+                <input
+                  type="radio"
+                  name={name}
+                  value={option}
+                  checked={view === option}
+                  onChange={() => {
+                    if (option !== "grid") {
+                      setStageBuilt(true);
+                      setStageView(option);
+                    }
+                    setView(option);
+                  }}
+                  className="sr-only"
+                />
+                <ViewIcon view={option} />
+                <span className="sr-only">{t(`view.${option}`)}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+      {notice && (
+        <p className="px-4 pt-2 font-serif text-sm italic text-muted md:px-6">
+          {notice}
+        </p>
+      )}
+      {noMatches && (
+        <p
+          role="status"
+          className="p-6 text-center font-serif italic text-muted"
+        >
+          {t("noResults")}
+        </p>
+      )}
+      {stageBuilt && (
+        <div
+          hidden={view === "grid"}
+          className="flex flex-1 flex-col md:min-h-0"
+        >
+          <LibraryStage
+            books={books}
+            visibleBooks={search.results}
+            view={stageView}
+            active={view !== "grid"}
+            defaultOpenId={defaultOpenId}
+            onUpdateBook={onUpdateBook}
+          />
+        </div>
+      )}
+      {view === "grid" && !noMatches && (
+        // On a wide screen the grid scrolls inside the page, so the page itself does not.
+        <div
+          // Focusable, so the keyboard can scroll it.
+          tabIndex={0}
+          role="region"
+          aria-label={t("gridLabel")}
+          className="flex-1 focus-visible:outline-2 focus-visible:outline-accent md:min-h-0 md:overflow-y-auto"
+        >
+          <BookGrid books={search.results} />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,44 +1,192 @@
 @import "tailwindcss";
+/* Lora, served from the app itself (no request to Google, works offline). */
+@import "@fontsource-variable/lora/wght.css";
+@import "@fontsource-variable/lora/wght-italic.css";
 
 /*
- * Colour tokens. Each one holds a light and a dark value through light-dark(),
- * which picks by the used color-scheme. By default the system decides; the
- * theme switch (a later step) sets data-theme to force one of them.
+ * The time of day. `--tone` goes from 0 (dark wood) to 1 (cream paper) and
+ * `--ink` is 1 when dark text reads best and 0 when light text does. The page
+ * sets both from the clock (see `src/lib/sky.ts`) and they ease between
+ * values, so the colours below glide as the day goes by.
+ */
+@property --tone {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --ink {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Stories and tests pin the time of day, so nothing may be mid-transition. */
+:root[data-sky="fixed"] {
+  transition: none;
+}
+
+/*
+ * Colour tokens. Surfaces blend from cream paper by day to dark wood by night
+ * with `--tone`. Text colours change once, with `--ink`, so text never sits on
+ * a background of the same grey while the day turns.
  */
 :root {
-  color-scheme: light dark;
-
-  --background: light-dark(#ffffff, #0a0a0a);
-  --foreground: light-dark(#171717, #ededed);
-  --muted: light-dark(#5c5c5c, #a3a3a3);
-  --border: light-dark(#d4d4d4, #333333);
-  --accent: light-dark(#2f5d50, #7fc4b0);
-  --accent-foreground: light-dark(#ffffff, #0a0a0a);
-  --danger: light-dark(#b42318, #f97066);
-}
-
-:root[data-theme="light"] {
   color-scheme: light;
-}
+  transition:
+    --tone 1.5s ease,
+    --ink 0.5s ease;
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+  --background: color-mix(in oklab, #f6f0e4 calc(var(--tone) * 100%), #17120d);
+  --surface: color-mix(in oklab, #fbf8f1 calc(var(--tone) * 100%), #221a13);
+  --border: color-mix(in oklab, #d9cdb8 calc(var(--tone) * 100%), #3b2f23);
+  --foreground: color-mix(in oklab, #1f1a14 calc(var(--ink) * 100%), #efe6d4);
+  --muted: color-mix(in oklab, #5a4f41 calc(var(--ink) * 100%), #b3a58f);
+  --accent: color-mix(in oklab, #2d5a3d calc(var(--ink) * 100%), #86b896);
+  --accent-foreground: color-mix(
+    in oklab,
+    #fbf8f1 calc(var(--ink) * 100%),
+    #17120d
+  );
+  --danger: color-mix(in oklab, #b42318 calc(var(--ink) * 100%), #f97066);
+
+  /* The room: plaster wall, wooden shelves and gold foil. Real materials, so the light changes them, not the tokens. */
+  --wall: #e6dcc8;
+  --wood: #7a5638;
+  --foil: #d9b95f;
+
+  /* Book spines. */
+  --spine-forest: #2d5a3d;
+  --spine-wood: #6b4a2f;
+  --spine-ink: #2a2420;
+  --spine-beige: #d8c7a5;
+  --spine-cream: #efe4cd;
+  --spine-terracotta: #a5452d;
+  --spine-teal: #2f6b70;
+  --spine-mustard: #d6a23e;
+  --spine-navy: #25405e;
+  --spine-sage: #8aa08a;
+  --spine-on-dark: #f6f0e4;
+  --spine-on-light: #1f1a14;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-wall: var(--wall);
+  --color-wood: var(--wood);
+  --color-foil: var(--foil);
+  --color-spine-forest: var(--spine-forest);
+  --color-spine-wood: var(--spine-wood);
+  --color-spine-ink: var(--spine-ink);
+  --color-spine-beige: var(--spine-beige);
+  --color-spine-cream: var(--spine-cream);
+  --color-spine-terracotta: var(--spine-terracotta);
+  --color-spine-teal: var(--spine-teal);
+  --color-spine-mustard: var(--spine-mustard);
+  --color-spine-navy: var(--spine-navy);
+  --color-spine-sage: var(--spine-sage);
+  --color-spine-on-dark: var(--spine-on-dark);
+  --color-spine-on-light: var(--spine-on-light);
+
+  /* Type: Lora (a newspaper serif) for titles and reading, Geist for small UI text. */
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: "Lora Variable", Georgia, "Times New Roman", serif;
+
+  /* Corners: spines are nearly square, cards a little softer. */
+  --radius-spine: 0.125rem;
+  --radius-card: 0.375rem;
+
+  /* Motion: one easing and one duration for opening and lifting books. */
+  --ease-open: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-open: 300ms;
+  --animate-open: open-in var(--duration-open) var(--ease-open);
+  --animate-pop: pop 0.5s var(--ease-open);
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.7) rotate(-12deg);
+    }
+    60% {
+      transform: scale(1.2) rotate(4deg);
+    }
+    100% {
+      transform: scale(1) rotate(0);
+    }
+  }
+  --animate-fade-in: fade-in 0.8s var(--ease-open) 0.8s both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  --animate-stand: stand 1.2s var(--ease-open) infinite alternate;
+
+  @keyframes stand {
+    from {
+      transform: scaleY(0.3);
+      opacity: 0.4;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes open-in {
+    from {
+      transform: translateY(0.5rem);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-open: 1ms;
+  }
+}
+
+/* Text turned a quarter turn, reading downwards, like the title on a book spine. */
+@utility spine-text {
+  writing-mode: vertical-rl;
+}
+
+/* A row that scrolls without showing its scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The magnetic hover of a card (see `useMagneticTilt`): it tilts and moves towards the mouse. */
+@utility magnetic {
+  transform: perspective(700px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0);
+  transition: transform 0.35s var(--ease-open);
+  will-change: transform;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

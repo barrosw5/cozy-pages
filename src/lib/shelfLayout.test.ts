@@ -1,0 +1,234 @@
+import { describe, expect, it } from "vitest";
+import type { Book } from "./books";
+import {
+  bookThickness,
+  cameraDistance,
+  coverFlowPose,
+  openPose,
+  placeBooks,
+  floorY,
+  LEAN_ROOM,
+  planShelves,
+  wallSize,
+} from "./shelfLayout";
+
+function book(id: string, pageCount?: number): Book {
+  return {
+    id,
+    title: `Book ${id}`,
+    authors: [],
+    status: "owned",
+    pageCount,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+}
+
+const many = (count: number, pages = 300) =>
+  Array.from({ length: count }, (_, i) => book(String(i), pages));
+
+describe("bookThickness", () => {
+  it("grows with the page count", () => {
+    expect(bookThickness(book("a", 100))).toBeLessThan(
+      bookThickness(book("a", 300)),
+    );
+    expect(bookThickness(book("a", 300))).toBeLessThan(
+      bookThickness(book("a", 900)),
+    );
+  });
+
+  it("makes a 1000-page book about three times as thick as a 100-page one", () => {
+    const ratio =
+      bookThickness(book("a", 1000)) / bookThickness(book("a", 100));
+    expect(ratio).toBeGreaterThan(2.5);
+    expect(ratio).toBeLessThan(4.5);
+  });
+
+  it("keeps extreme page counts in a sensible range", () => {
+    expect(bookThickness(book("a", 1))).toBeGreaterThanOrEqual(0.09);
+    expect(bookThickness(book("a", 100000))).toBeLessThanOrEqual(0.5);
+  });
+
+  it("still gives a book with no page count a thickness", () => {
+    expect(bookThickness(book("a"))).toBeGreaterThan(0.1);
+  });
+});
+
+describe("planShelves", () => {
+  it("gives longer shelves to wider screens", () => {
+    expect(planShelves(1200, many(4)).shelfWidth).toBeGreaterThan(
+      planShelves(390, many(4)).shelfWidth,
+    );
+  });
+
+  it("starts a new shelf when the next book would not fit, keeping the order", () => {
+    const plan = planShelves(390, many(30));
+    expect(plan.shelfCount).toBeGreaterThan(1);
+    expect(plan.shelves.flatMap((s) => s.books.map((b) => b.id))).toEqual(
+      many(30).map((b) => b.id),
+    );
+  });
+
+  it("fits fewer thick books than thin ones on a shelf", () => {
+    const thin = planShelves(1200, many(20, 120));
+    const thick = planShelves(1200, many(20, 900));
+    expect(thick.shelfCount).toBeGreaterThan(thin.shelfCount);
+  });
+
+  it("never lets the books run past the end of a shelf", () => {
+    const plan = planShelves(390, many(20, 600));
+    const inner = plan.shelfWidth - 1;
+    for (const shelf of plan.shelves) {
+      const used = shelf.books.reduce(
+        (sum, b) => sum + bookThickness(b) + 0.015,
+        0,
+      );
+      expect(shelf.books.length === 1 || used <= inner + 1e-9).toBe(true);
+    }
+  });
+
+  it("lets the last book of a shelf with room to spare lean, and only then", () => {
+    const sparse = planShelves(1200, many(4));
+    expect(sparse.shelves[0]?.leansLast).toBe(true);
+    const total = sparse.shelves[0]!.books.reduce(
+      (s, b) => s + bookThickness(b) + 0.015,
+      0,
+    );
+    expect(sparse.shelfWidth - 1 - total).toBeGreaterThanOrEqual(LEAN_ROOM);
+    // Two books are not enough to lean on each other.
+    expect(planShelves(1200, many(2)).shelves[0]?.leansLast).toBe(false);
+  });
+
+  it("always has a shelf, even with no books", () => {
+    expect(planShelves(1000, [])).toMatchObject({ shelfCount: 1 });
+  });
+});
+
+describe("floorY", () => {
+  it("puts later shelves lower, one pitch apart", () => {
+    const plan = planShelves(390, many(40));
+    expect(floorY(0, plan) - floorY(1, plan)).toBeCloseTo(2.9);
+  });
+
+  it("keeps every shelf inside the wall", () => {
+    const plan = planShelves(390, many(40));
+    const { height } = wallSize(plan);
+    for (let i = 0; i < plan.shelfCount; i++) {
+      expect(floorY(i, plan)).toBeGreaterThan(-height / 2);
+      expect(floorY(i, plan) + 2.3).toBeLessThan(height / 2);
+    }
+  });
+});
+
+describe("placeBooks", () => {
+  it("puts books side by side without overlapping, in order", () => {
+    const placed = placeBooks(planShelves(1200, many(6)));
+    for (let i = 1; i < placed.length; i++) {
+      const before = placed[i - 1]!;
+      const now = placed[i]!;
+      if (now.y === before.y) {
+        expect(now.x).toBeGreaterThanOrEqual(
+          before.x + before.thickness - 1e-9,
+        );
+      }
+    }
+  });
+
+  it("keeps every book, even a leaning one, inside its shelf", () => {
+    for (const width of [390, 700, 1200]) {
+      for (const count of [3, 4, 5, 9, 14]) {
+        const plan = planShelves(width, many(count, 250));
+        const edge = plan.shelfWidth / 2;
+        for (const item of placeBooks(plan)) {
+          expect(item.x).toBeGreaterThanOrEqual(-edge);
+          expect(item.x + item.thickness).toBeLessThanOrEqual(edge);
+        }
+      }
+    }
+  });
+
+  it("makes only the last book of a shelf with room to spare lean", () => {
+    const placed = placeBooks(planShelves(1200, many(4)));
+    expect(placed.filter((p) => p.leaning)).toHaveLength(1);
+    expect(placed.at(-1)?.leaning).toBe(true);
+  });
+});
+
+describe("openPose with a single shelf", () => {
+  // Regression: with one shelf the camera is close, and the open book went behind the other books.
+  it("always brings the open book in front of the shelf and the other books", () => {
+    for (const count of [1, 3, 4, 6]) {
+      const plan = planShelves(1200, many(count, 250));
+      const wall = wallSize(plan);
+      const aspect = wall.width / wall.height;
+      const z = cameraDistance(wall, aspect);
+      for (const wide of [true, false]) {
+        const pose = openPose(z, aspect, 1.85, wide);
+        // In front of the plank's front edge (0.65) plus half a book's depth.
+        expect(pose.z).toBeGreaterThan(0.65 + 0.5);
+        // And not so close to the camera that it is cut off.
+        expect(z - pose.z).toBeGreaterThan(2);
+      }
+    }
+  });
+});
+
+describe("cameraDistance and openPose", () => {
+  const wall = { width: 5, height: 6 };
+
+  it("stands further back for a bigger wall", () => {
+    expect(cameraDistance({ width: 10, height: 12 }, 1)).toBeGreaterThan(
+      cameraDistance(wall, 1),
+    );
+  });
+
+  it("brings an open book between the camera and the shelves", () => {
+    const z = cameraDistance(wall, 1.4);
+    const pose = openPose(z, 1.4, 1.75, true);
+    expect(pose.z).toBeLessThan(z);
+    expect(pose.z).toBeGreaterThan(0.65);
+  });
+
+  it("puts the open book on the left on wide screens and at the top on phones", () => {
+    const wide = openPose(12, 1.5, 1.75, true);
+    const phone = openPose(12, 0.4, 1.75, false);
+    expect(wide.x).toBeLessThan(0);
+    expect(phone.x).toBe(0);
+    expect(phone.y).toBeGreaterThan(0);
+  });
+});
+
+describe("coverFlowPose", () => {
+  it("faces the middle book to the camera, big and in front", () => {
+    const middle = coverFlowPose(0);
+    expect(middle.x).toBe(0);
+    expect(middle.rotY).toBeCloseTo(-Math.PI / 2);
+    expect(middle.z).toBeGreaterThan(0);
+    expect(middle.scale).toBeGreaterThan(coverFlowPose(1).scale);
+  });
+
+  it("lines the other books up on each side, turned towards the middle, further back", () => {
+    const right = coverFlowPose(2);
+    const left = coverFlowPose(-2);
+    expect(right.x).toBeCloseTo(-left.x);
+    expect(right.z).toBeLessThan(coverFlowPose(1).z + 1e-9);
+    expect(coverFlowPose(1).z).toBeLessThan(coverFlowPose(0).z);
+    // Never behind the wall, or the book would disappear into it.
+    for (let d = -12; d <= 12; d += 0.5) {
+      // (half of a turned book's depth still sticks out behind its middle.)
+      expect(coverFlowPose(d).z).toBeGreaterThan(-0.75 + 0.4);
+    }
+    expect(right.rotY).toBeLessThan(-Math.PI / 2);
+    expect(left.rotY).toBeGreaterThan(-Math.PI / 2);
+  });
+
+  it("moves smoothly: a tiny step changes the pose only a tiny bit", () => {
+    for (let d = -4; d <= 4; d += 0.1) {
+      const a = coverFlowPose(d);
+      const b = coverFlowPose(d + 0.01);
+      expect(Math.abs(a.x - b.x)).toBeLessThan(0.05);
+      expect(Math.abs(a.rotY - b.rotY)).toBeLessThan(0.05);
+      expect(Math.abs(a.scale - b.scale)).toBeLessThan(0.02);
+    }
+  });
+});
