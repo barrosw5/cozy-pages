@@ -1,0 +1,10 @@
+{
+  "Metadata": {
+    "title": "JustRead",
+    "description": "Your personal book library."
+  },
+  "Home": {
+    "title": "JustRead",
+    "tagline": "Your personal book library, even without internet."
+  }
+}

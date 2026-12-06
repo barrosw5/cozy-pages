@@ -166,7 +166,7 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 - [x] Criar as pastas vazias `src/components/{layout,shared,ui,fixtures}` e `src/hooks/`, e escrever as regras das camadas (página → componente → hook → `lib/`) em `docs/decisoes.md`
 - [x] Criar o `CLAUDE.md` com as regras do projeto acima (começa por "lê este ficheiro e o ROADMAP.md primeiro") e manter o `AGENTS.md` como o Next.js o gerou
 - [x] Criar `.env.example`, `docs/API.md` e um primeiro `docs/DESIGN.md` (mesmo que com poucas linhas), e fixar o Node e o pnpm (`engines.node`, `.node-version`, `packageManager`)
-- [ ] Decidir se a app é bilingue (`en` e `pt`). Se sim, configurar já o **next-intl**: `src/i18n/messages/{en,pt}.json` e um teste que confirma que ambos têm as mesmas chaves. É muito mais barato agora do que depois de haver ecrãs
+- [x] Decidir se a app é bilingue (`en` e `pt`). Se sim, configurar já o **next-intl**: `src/i18n/messages/{en,pt}.json` e um teste que confirma que ambos têm as mesmas chaves. É muito mais barato agora do que depois de haver ecrãs
 - [ ] Proteger o `main` no GitHub (exigir PR e verificações a verde) e juntar `.github/workflows/ci.yml` (lint, tipos, testes, build, `build-storybook`) e `pr-title.yml` (o título do PR tem de ser um Conventional Commit). A partir daqui, o trabalho passa por branches e PRs
 - [x] Deixar o `next.config.ts` como está por agora (sem exportação estática: a app corre na Vercel). Mais tarde ganha um rewrite para o login (Fase 2)
 - [x] Configurar o `.gitignore` (mantendo `.env*.local`, `.vercel/`, `.firebase/`, `node_modules/`)

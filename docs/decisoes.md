@@ -52,3 +52,13 @@ page.tsx (src/app/)  →  componente (src/components/)  →  hook (src/hooks/)  
 Pastas de `src/components/`: uma por funcionalidade (por exemplo `library/`), mais `layout/` (estrutura da app e navegação), `shared/` (peças reutilizadas entre funcionalidades), `ui/` (primitivas como botões e inputs) e `fixtures/` (dados para stories e testes).
 
 Nunca criar `src/pages/`: ligaria o antigo Pages Router.
+
+## A app é bilingue (`pt` e `en`)
+
+**Decisão:** sim. Usa-se o `next-intl`, com o português de Portugal como idioma por omissão.
+
+- **Rotas com prefixo sempre:** `/pt/...` e `/en/...`. O `/` redireciona para o idioma do browser (`Accept-Language`) e cai em `pt` se for outro. O `src/proxy.ts` faz esse redirecionamento (no Next 16 o `middleware.ts` chama-se `proxy.ts`).
+- **Porquê prefixos e não cookie:** páginas estáticas por idioma (`generateStaticParams`), que funcionam com `cacheComponents` e com a cache offline da PWA.
+- **Mensagens** em `src/i18n/messages/{pt,en}.json`. Um teste (`messages.test.ts`) falha se as chaves não forem as mesmas nos dois.
+- **Textos:** nunca escritos nos componentes. Tudo passa por `t('chave')`. Datas, números e preços formatam-se com `Intl`.
+- **Custo de mudar:** é barato agora e caro depois de haver ecrãs, por isso ficou decidido na Fase 0.
