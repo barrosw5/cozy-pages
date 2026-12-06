@@ -13,6 +13,7 @@ import { useCovers } from "@/hooks/useCovers";
 import { useElementSize } from "@/hooks/useElementSize";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSky } from "@/hooks/useSky";
+import { useTouchScreen } from "@/hooks/useTouchScreen";
 import { usePhotoTextures, type PhotoTextures } from "@/hooks/usePhotoTextures";
 import { useTokenColors } from "@/hooks/useTokenColors";
 import {
@@ -114,7 +115,16 @@ function RoomLight({ daylight }: { daylight: number }) {
 }
 
 /** The sun or the moon, and a warm lamp for the evening. */
-function Lights({ sky, size }: { sky: Sky; size: number }) {
+function Lights({
+  sky,
+  size,
+  shadowSize,
+}: {
+  sky: Sky;
+  size: number;
+  /** The sharpness of the shadows (px); smaller on phones, which have less graphics memory. */
+  shadowSize: number;
+}) {
   return (
     <>
       <ambientLight
@@ -126,7 +136,7 @@ function Lights({ sky, size }: { sky: Sky; size: number }) {
         position={sky.lightPosition}
         color={sky.lightColor}
         intensity={sky.lightIntensity * 1.5}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[shadowSize, shadowSize]}
         shadow-camera-left={-size}
         shadow-camera-right={size}
         shadow-camera-top={size}
@@ -161,6 +171,7 @@ type SceneProps = {
   width: number;
   aspect: number;
   still: boolean;
+  touch: boolean;
   sky: Sky;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -181,6 +192,7 @@ function SceneContents({
   width,
   aspect,
   still,
+  touch,
   sky,
   onSelect,
   onHover,
@@ -237,7 +249,11 @@ function SceneContents({
     <>
       <CameraRig distance={distance} still={still} />
       <RoomLight daylight={sky.daylight} />
-      <Lights sky={sky} size={Math.max(wall.width, wall.height)} />
+      <Lights
+        sky={sky}
+        size={Math.max(wall.width, wall.height)}
+        shadowSize={touch ? 1024 : 2048}
+      />
       <Room3D
         colors={colors}
         photos={photos}
@@ -316,6 +332,7 @@ export default function LibraryScene({
   const colors = useTokenColors(SCENE_TOKENS);
   const photos = usePhotoTextures();
   const still = useReducedMotion();
+  const touch = useTouchScreen();
   const sky = useSky();
   const { covers, done: coversDone } = useCovers(books);
   const [fontReady, setFontReady] = useState(false);
@@ -367,7 +384,8 @@ export default function LibraryScene({
             aria-hidden="true"
             frameloop="demand"
             shadows={{ type: PCFShadowMap }}
-            dpr={[1, 2]}
+            // Phones draw fewer pixels, to save graphics memory and battery.
+            dpr={touch ? [1, 1.5] : [1, 2]}
             camera={{ fov: FOV, near: 0.1, far: 80 }}
             gl={{
               antialias: true,
@@ -389,6 +407,7 @@ export default function LibraryScene({
               width={width}
               aspect={aspect}
               still={still}
+              touch={touch}
               sky={sky}
               onSelect={onSelect}
               onHover={onHover}
