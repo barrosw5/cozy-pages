@@ -4,7 +4,7 @@
 
 @AGENTS.md
 
-O projeto é **JustRead**, uma app de biblioteca pessoal (PWA, Next.js + TypeScript + Firebase). A app é **bilingue (`en` e `pt`)**, com `next-intl`.
+O projeto é **Spinenook**, uma app de biblioteca pessoal (PWA, Next.js + TypeScript + Firebase). A app é **bilingue (`en` e `pt`)**, com `next-intl`.
 
 ## Regras do projeto
 

@@ -1,14 +1,14 @@
 {
   "Metadata": {
-    "title": "JustRead",
+    "title": "Spinenook",
     "description": "A tua biblioteca pessoal de livros."
   },
   "Home": {
-    "title": "JustRead",
+    "title": "Spinenook",
     "tagline": "A tua biblioteca pessoal de livros, mesmo sem internet."
   },
   "Auth": {
-    "signInTitle": "Entrar na JustRead",
+    "signInTitle": "Entrar no Spinenook",
     "signInWithGoogle": "Entrar com Google",
     "signInFailed": "Não foi possível entrar. Tenta outra vez.",
     "loading": "A carregar…",

@@ -34,7 +34,7 @@ const validBook = {
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-justread",
+    projectId: "demo-spinenook",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
