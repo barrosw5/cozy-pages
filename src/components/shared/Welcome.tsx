@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-/** Boas-vindas da página inicial: o título da app e a frase de apresentação. */
+/** The home page welcome: the app title and its tagline. */
 export function Welcome() {
   const t = useTranslations("Home");
 

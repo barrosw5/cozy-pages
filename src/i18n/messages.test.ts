@@ -4,7 +4,7 @@ import pt from "./messages/pt.json";
 
 type Messages = { [key: string]: string | Messages };
 
-/** Lista as chaves de um objeto de mensagens como caminhos (`Home.title`). */
+/** Lists the keys of a messages object as paths (`Home.title`). */
 function flattenKeys(messages: Messages, prefix = ""): string[] {
   return Object.entries(messages).flatMap(([key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key;
@@ -12,19 +12,19 @@ function flattenKeys(messages: Messages, prefix = ""): string[] {
   });
 }
 
-describe("mensagens", () => {
+describe("messages", () => {
   const enKeys = flattenKeys(en);
   const ptKeys = flattenKeys(pt);
 
-  it("todas as chaves de en existem em pt", () => {
+  it("every key in en exists in pt", () => {
     expect(enKeys.filter((key) => !ptKeys.includes(key))).toEqual([]);
   });
 
-  it("todas as chaves de pt existem em en", () => {
+  it("every key in pt exists in en", () => {
     expect(ptKeys.filter((key) => !enKeys.includes(key))).toEqual([]);
   });
 
-  it("nenhuma mensagem está vazia", () => {
+  it("no message is empty", () => {
     const empty = (messages: Messages, prefix = ""): string[] =>
       Object.entries(messages).flatMap(([key, value]) => {
         const path = prefix ? `${prefix}.${key}` : key;

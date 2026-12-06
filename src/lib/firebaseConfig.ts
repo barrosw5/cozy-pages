@@ -9,7 +9,7 @@ const firebaseConfigSchema = z.object({
 
 export type FirebaseConfig = z.infer<typeof firebaseConfigSchema>;
 
-/** Variáveis de ambiente que o Next injeta no browser (têm de ser lidas por nome). */
+/** Environment variables that Next injects in the browser (they must be read by name). */
 export type FirebaseEnv = {
   NEXT_PUBLIC_FIREBASE_API_KEY?: string | undefined;
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?: string | undefined;
@@ -18,11 +18,11 @@ export type FirebaseEnv = {
 };
 
 /**
- * Valida a configuração do Firebase que vem das variáveis de ambiente.
+ * Validates the Firebase config that comes from the environment variables.
  *
- * @param env - As variáveis `NEXT_PUBLIC_FIREBASE_*`.
- * @returns A configuração pronta para `initializeApp`.
- * @throws Error se faltar alguma variável, a dizer qual.
+ * @param env - The `NEXT_PUBLIC_FIREBASE_*` variables.
+ * @returns The config, ready for `initializeApp`.
+ * @throws Error if any variable is missing, naming which one.
  */
 export function parseFirebaseConfig(env: FirebaseEnv): FirebaseConfig {
   const result = firebaseConfigSchema.safeParse({
@@ -35,7 +35,7 @@ export function parseFirebaseConfig(env: FirebaseEnv): FirebaseConfig {
   if (!result.success) {
     const missing = result.error.issues.map((issue) => issue.path.join("."));
     throw new Error(
-      `Configuração do Firebase em falta ou inválida: ${missing.join(", ")}. Vê o .env.example.`,
+      `Firebase config missing or invalid: ${missing.join(", ")}. See .env.example.`,
     );
   }
 

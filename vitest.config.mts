@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     projects: [
       {
-        // Testes unitários (código sem React): rápidos, em Node
+        // Unit tests (code without React): fast, in Node
         test: {
           name: "unit",
           include: ["src/**/*.test.ts"],
@@ -16,7 +16,7 @@ export default defineConfig({
         },
       },
       {
-        // Cada story corre como teste, num browser real
+        // Each story runs as a test, in a real browser
         extends: true,
         plugins: [
           storybookTest({

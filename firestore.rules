@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Por agora nega tudo. As regras a sério (cada pessoa só lê e escreve os seus livros) vêm no passo 3 do roadmap.
+// For now this denies everything. The real rules (each person only reads and writes their own books) come in step 3 of the roadmap.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {

@@ -7,7 +7,7 @@ export default defineMain({
   framework: "@storybook/nextjs-vite",
   staticDirs: ["../public"],
   core: { disableTelemetry: true },
-  // O Next usa o Tailwind através do Turbopack; o Storybook (Vite) precisa do plugin do Vite.
+  // Next uses Tailwind through Turbopack; Storybook (Vite) needs the Vite plugin.
   viteFinal: (config) => {
     config.plugins = [...(config.plugins ?? []), tailwindcss()];
     return config;

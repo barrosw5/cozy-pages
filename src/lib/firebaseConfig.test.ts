@@ -9,7 +9,7 @@ const validEnv = {
 };
 
 describe("parseFirebaseConfig", () => {
-  it("devolve a configuração quando está tudo preenchido", () => {
+  it("returns the config when everything is filled in", () => {
     expect(parseFirebaseConfig(validEnv)).toEqual({
       apiKey: "key",
       authDomain: "example.firebaseapp.com",
@@ -18,13 +18,13 @@ describe("parseFirebaseConfig", () => {
     });
   });
 
-  it("diz qual variável falta", () => {
+  it("names the missing variable", () => {
     expect(() =>
       parseFirebaseConfig({ ...validEnv, NEXT_PUBLIC_FIREBASE_APP_ID: "" }),
     ).toThrow("appId");
   });
 
-  it("falha quando uma variável nem existe", () => {
+  it("fails when a variable is not even defined", () => {
     expect(() =>
       parseFirebaseConfig({
         ...validEnv,
