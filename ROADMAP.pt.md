@@ -21,17 +21,17 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Ligar o Firebase à app, com o Firestore a guardar offline
 - [x] Emuladores de Auth e Firestore para desenvolver
 - [x] Entrar com Google e sair, com as páginas protegidas
-- [ ] Fazer o login funcionar no domínio da Vercel e no iPhone
+- [x] Fazer o login funcionar no domínio da Vercel e no iPhone
 
 **Feito quando:** entras no PC e no telemóvel, no endereço real, e vês o teu `uid`.
 
 ## 3. Tema claro e escuro
 
 - [x] Tokens de cor (fundo, texto, destaque...) como variáveis CSS em `globals.css`, cada uma com um valor claro e um escuro, usadas pelas classes do Tailwind
-- [ ] Seguir o tema do sistema por omissão, com um seletor (sistema, claro, escuro) que fica guardado e não pisca o tema errado ao carregar
-- [ ] Todos os componentes ficam bem nos dois temas
-- [ ] Storybook: um seletor de tema como opção global na barra de ferramentas (ao lado do idioma), aplicado a todas as stories
-- [ ] Verificar o contraste nos dois temas com o addon a11y do Storybook
+- [x] Seguir o tema do sistema por omissão, com um seletor (sistema, claro, escuro) que fica guardado e não pisca o tema errado ao carregar
+- [x] Todos os componentes ficam bem nos dois temas
+- [x] Storybook: um seletor de tema como opção global na barra de ferramentas (ao lado do idioma), aplicado a todas as stories
+- [x] Verificar o contraste nos dois temas com o addon a11y do Storybook
 
 **Feito quando:** consegues alternar entre claro e escuro na app e no Storybook, e nenhum componente fica mal em nenhum deles.
 

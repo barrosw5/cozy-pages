@@ -25,3 +25,12 @@ export const SignedIn = meta.story({
     await expect(canvas.getByTestId("private")).toBeVisible();
   },
 });
+
+/** Checking the session, in the dark theme. */
+export const Dark = meta.story({
+  globals: { theme: "dark" },
+  decorators: [withAuth({ status: "loading" })],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toBeVisible();
+  },
+});

@@ -21,17 +21,17 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] Connect Firebase to the app, with Firestore saving offline
 - [x] Auth and Firestore emulators for development
 - [x] Sign in with Google and sign out, with protected pages
-- [ ] Make the sign-in work on the Vercel domain and on iPhone
+- [x] Make the sign-in work on the Vercel domain and on iPhone
 
 **Done when:** you sign in on the PC and the phone, on the real address, and see your `uid`.
 
 ## 3. Light and dark theme
 
 - [x] Colour tokens (background, text, accent...) as CSS variables in `globals.css`, each with a light and a dark value, used through Tailwind classes
-- [ ] Follow the system theme by default, with a switch (system, light, dark) that is remembered and shows no flash of the wrong theme on load
-- [ ] Every component looks right in both themes
-- [ ] Storybook: a theme switch as a global option in the toolbar (next to the language one), applied to every story
-- [ ] Check contrast in both themes with the Storybook a11y addon
+- [x] Follow the system theme by default, with a switch (system, light, dark) that is remembered and shows no flash of the wrong theme on load
+- [x] Every component looks right in both themes
+- [x] Storybook: a theme switch as a global option in the toolbar (next to the language one), applied to every story
+- [x] Check contrast in both themes with the Storybook a11y addon
 
 **Done when:** you can switch between light and dark in the app and in Storybook, and no component looks wrong in either.
 

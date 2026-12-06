@@ -15,5 +15,11 @@
     "signedInAs": "Signed in as {name}",
     "yourUid": "Your uid: {uid}",
     "signOut": "Sign out"
+  },
+  "Theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

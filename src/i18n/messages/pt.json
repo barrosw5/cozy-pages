@@ -15,5 +15,11 @@
     "signedInAs": "Sessão iniciada como {name}",
     "yourUid": "O teu uid: {uid}",
     "signOut": "Sair"
+  },
+  "Theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
   }
 }

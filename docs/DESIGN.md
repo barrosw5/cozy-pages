@@ -15,7 +15,7 @@ com outra opção para grelha com cards tambem e carrossel horizontal
 
 Vivem em `src/app/globals.css` e usam-se pelas classes do Tailwind, nunca com valores soltos.
 
-Cada cor guarda o valor claro e o escuro com `light-dark()`. Por defeito manda o tema do sistema; o `data-theme` no `<html>` força um dos dois.
+Cada cor guarda o valor claro e o escuro com `light-dark()`. Por defeito manda o tema do sistema; o seletor (sistema, claro, escuro) guarda a escolha no `localStorage` e põe `data-theme` no `<html>`, com um script no `<head>` para não piscar o tema errado.
 
 | Token               | Claro     | Escuro    |
 | ------------------- | --------- | --------- |
