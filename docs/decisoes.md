@@ -62,3 +62,11 @@ Nunca criar `src/pages/`: ligaria o antigo Pages Router.
 - **Mensagens** em `src/i18n/messages/{pt,en}.json`. Um teste (`messages.test.ts`) falha se as chaves não forem as mesmas nos dois.
 - **Textos:** nunca escritos nos componentes. Tudo passa por `t('chave')`. Datas, números e preços formatam-se com `Intl`.
 - **Custo de mudar:** é barato agora e caro depois de haver ecrãs, por isso ficou decidido na Fase 0.
+
+## Storybook e testes
+
+- **Storybook** com `@storybook/nextjs-vite` e os addons `addon-vitest` e `addon-a11y`. O Chromatic ficou de fora (serviço externo que não usamos).
+- **Vitest** tem dois projetos: `unit` (código sem React, em Node) e `storybook` (cada story corre como teste num Chromium real, com o Playwright). `pnpm test` corre os dois.
+- O Tailwind no Storybook usa `@tailwindcss/vite`; no Next continua a usar o Turbopack.
+- O idioma das stories escolhe-se na barra de ferramentas e nenhuma story o fixa.
+- Antes de correr os testes das stories pela primeira vez numa máquina nova: `npx playwright install chromium`.
