@@ -37,10 +37,10 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 4. Data and security
 
-- [ ] Define what a book is (only the title is required) and the statuses: wishlist, owned, reading, read
-- [ ] Types and `zod` schemas, and a repository layer over Firestore
-- [ ] Firestore rules: each person only reads and writes their own books
-- [ ] Rules tests with the emulator, and schema tests
+- [x] Define what a book is (only the title is required) and the statuses: wishlist, owned, reading, read
+- [x] Types and `zod` schemas, and a repository layer over Firestore
+- [x] Firestore rules: each person only reads and writes their own books
+- [x] Rules tests with the emulator, and schema tests
 
 **Done when:** the tests pass and you cannot read another person's books, even by trying.
 
