@@ -20,7 +20,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 - [x] Connect Firebase to the app, with Firestore saving offline
 - [x] Auth and Firestore emulators for development
-- [ ] Sign in with Google and sign out, with protected pages
+- [x] Sign in with Google and sign out, with protected pages
 - [ ] Make the sign-in work on the Vercel domain and on iPhone
 
 **Done when:** you sign in on the PC and the phone, on the real address, and see your `uid`.

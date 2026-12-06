@@ -20,7 +20,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Ligar o Firebase à app, com o Firestore a guardar offline
 - [x] Emuladores de Auth e Firestore para desenvolver
-- [ ] Entrar com Google e sair, com as páginas protegidas
+- [x] Entrar com Google e sair, com as páginas protegidas
 - [ ] Fazer o login funcionar no domínio da Vercel e no iPhone
 
 **Feito quando:** entras no PC e no telemóvel, no endereço real, e vês o teu `uid`.
