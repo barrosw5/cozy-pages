@@ -163,7 +163,7 @@ O protótipo esteve num site público só porque tinha de ser testado num telem�
 - [x] Juntar o Prettier e um script `format`
 - [x] Juntar o **Vitest** para testes unitários e correr um teste de exemplo
 - [ ] Juntar o **Storybook** (`pnpm dlx storybook@latest init`) com o addon do Vitest, para as stories correrem também como testes, e o addon de a11y. Juntar os scripts `storybook` e `build-storybook` e escrever uma story de exemplo
-- [ ] Criar as pastas vazias `src/components/{layout,shared,ui,fixtures}` e `src/hooks/`, e escrever as regras das camadas (página → componente → hook → `lib/`) em `docs/decisoes.md`
+- [x] Criar as pastas vazias `src/components/{layout,shared,ui,fixtures}` e `src/hooks/`, e escrever as regras das camadas (página → componente → hook → `lib/`) em `docs/decisoes.md`
 - [x] Criar o `CLAUDE.md` com as regras do projeto acima (começa por "lê este ficheiro e o ROADMAP.md primeiro") e manter o `AGENTS.md` como o Next.js o gerou
 - [x] Criar `.env.example`, `docs/API.md` e um primeiro `docs/DESIGN.md` (mesmo que com poucas linhas), e fixar o Node e o pnpm (`engines.node`, `.node-version`, `packageManager`)
 - [ ] Decidir se a app é bilingue (`en` e `pt`). Se sim, configurar já o **next-intl**: `src/i18n/messages/{en,pt}.json` e um teste que confirma que ambos têm as mesmas chaves. É muito mais barato agora do que depois de haver ecrãs

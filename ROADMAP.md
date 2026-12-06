@@ -163,7 +163,7 @@ The prototype ran on a public site only because it had to be tested on a real ph
 - [x] Add Prettier and a `format` script
 - [x] Add **Vitest** for unit tests and run one dummy test
 - [ ] Add **Storybook** (`pnpm dlx storybook@latest init`) with the Vitest addon, so stories also run as tests, and the a11y addon. Add `storybook` and `build-storybook` scripts and write one example story
-- [ ] Create the empty folders `src/components/{layout,shared,ui,fixtures}` and `src/hooks/`, and write the layer rules (page → component → hook → `lib/`) in `docs/decisions.md`
+- [x] Create the empty folders `src/components/{layout,shared,ui,fixtures}` and `src/hooks/`, and write the layer rules (page → component → hook → `lib/`) in `docs/decisions.md`
 - [x] Create `CLAUDE.md` with the project rules above (it starts with "read this file and ROADMAP.md first"), and keep `AGENTS.md` as Next.js generated it
 - [x] Create `.env.example`, `docs/API.md` and a first `docs/DESIGN.md` (even a few lines), and pin Node and pnpm (`engines.node`, `.node-version`, `packageManager`)
 - [ ] Decide whether the app is bilingual (`en` and `pt`). If yes, set up **next-intl** now: `src/i18n/messages/{en,pt}.json` and a test that both have the same keys. It is much cheaper now than after the screens exist

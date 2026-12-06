@@ -33,3 +33,22 @@ Porquê: os route handlers dão-nos código de servidor sem custo, por isso a ch
 O custo: um segundo serviço e conta, o plano Hobby é para uso não comercial (serve numa app pessoal, revê se algum dia render dinheiro), e o login do Firebase precisa de configuração extra num domínio que não é do Firebase.
 
 Os dados e o login continuam no browser através do Firestore. O código de servidor serve só para APIs externas, por isso não há Firebase Admin SDK nem segredos do Firebase na Vercel.
+
+## Camadas do código
+
+O código está em camadas. Cada uma só fala com a que está logo abaixo, nunca com as de cima.
+
+```
+page.tsx (src/app/)  →  componente (src/components/)  →  hook (src/hooks/)  →  src/lib/
+```
+
+| Camada                         | O que faz                                                                          | O que não faz                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `page.tsx`                     | Casca vazia: só junta componentes                                                  | Sem estado, sem lógica, sem chamadas a dados                  |
+| Componente (`src/components/`) | Mostra dados e envia eventos. Chama o seu próprio hook                             | Sem regras de negócio nem acesso direto ao Firebase           |
+| Hook (`src/hooks/`)            | Estado e lógica de um componente. Chama o `lib/`                                   | Não desenha UI                                                |
+| `src/lib/`                     | Regras, tipos, schemas zod, repositório (`lib/repo/`), fontes externas, ISBN e CSV | Não sabe nada de React. É o único sítio que toca no Firestore |
+
+Pastas de `src/components/`: uma por funcionalidade (por exemplo `library/`), mais `layout/` (estrutura da app e navegação), `shared/` (peças reutilizadas entre funcionalidades), `ui/` (primitivas como botões e inputs) e `fixtures/` (dados para stories e testes).
+
+Nunca criar `src/pages/`: ligaria o antigo Pages Router.
