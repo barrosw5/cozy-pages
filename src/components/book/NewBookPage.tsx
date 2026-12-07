@@ -15,7 +15,7 @@ export function NewBookPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
       <Link
-        href="/"
+        href="/library"
         className="w-fit rounded-card font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
       >
         {t("back")}
@@ -30,7 +30,7 @@ export function NewBookPage() {
           const id = add({ ...value, title: value.title ?? "" });
           if (id) router.push(`/books/${encodeURIComponent(id)}`);
         }}
-        onCancel={() => router.push("/")}
+        onCancel={() => router.push("/library")}
       />
     </main>
   );

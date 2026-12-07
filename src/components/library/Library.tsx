@@ -28,6 +28,7 @@ export function Library({
   onUpdateBook,
   onMoveBook,
   pendingIds,
+  detailsHref,
   notice,
   trailing,
 }: {
@@ -43,6 +44,8 @@ export function Library({
   onMoveBook?: (id: string, toIndex: number) => void;
   /** The books with a change the server has not accepted yet. */
   pendingIds?: ReadonlySet<string>;
+  /** Where "See details" goes in a book's card. Defaults to the book's own page; `null` hides it (the demo has no pages). */
+  detailsHref?: string | null;
   initialView?: LibraryView;
 }) {
   const t = useTranslations("Library");
@@ -68,6 +71,7 @@ export function Library({
   const detailProps = (book: Book) => ({
     book,
     pending: pendingIds?.has(book.id),
+    detailsHref,
     onStatus:
       onUpdateBook &&
       ((status: Book["status"]) => onUpdateBook(book.id, { status })),

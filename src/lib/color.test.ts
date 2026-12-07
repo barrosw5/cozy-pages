@@ -50,4 +50,8 @@ describe("readableTextOn", () => {
     expect(readableTextOn("#2d5a3d")).toBe("light");
     expect(readableTextOn("#d8c7a5")).toBe("dark");
   });
+
+  it("gives mid-tone colours the text with the better contrast (regression: mustard got light text at 2.9 to 1)", () => {
+    expect(readableTextOn("#b8862f")).toBe("dark");
+  });
 });

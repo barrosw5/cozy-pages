@@ -17,6 +17,29 @@ const FALLBACK_COLORS: Record<SpineColor, string> = {
 };
 
 /**
+ * The colours of a book's cover and spine: the colour taken from its cover
+ * image when it has one, otherwise one from the palette.
+ *
+ * @param book - The book.
+ * @returns Classes for the background and the text on it, and an inline
+ *   background when the colour comes from the cover.
+ */
+export function coverTone(
+  book: Pick<Book, "title" | "authors" | "pageCount" | "spineColor">,
+): { className: string; style?: { backgroundColor: string } } {
+  if (book.spineColor) {
+    return {
+      className:
+        readableTextOn(book.spineColor) === "light"
+          ? "text-spine-on-dark"
+          : "text-spine-on-light",
+      style: { backgroundColor: book.spineColor },
+    };
+  }
+  return { className: FALLBACK_COLORS[spineLook(book).color] };
+}
+
+/**
  * A book's cover: the cover image when there is one. Without it, a plain
  * cover in the book's colour with the title and the author, and nothing else.
  * The cover is decoration (the title is read elsewhere), so it is hidden from
@@ -24,11 +47,14 @@ const FALLBACK_COLORS: Record<SpineColor, string> = {
  */
 export function BookCover({
   book,
+  small = false,
 }: {
   book: Pick<
     Book,
     "title" | "authors" | "pageCount" | "coverUrl" | "spineColor"
   >;
+  /** A cover shown small (a few in a row): the text and the padding shrink with it. */
+  small?: boolean;
 }) {
   const frame =
     "relative aspect-2/3 w-full overflow-hidden rounded-card shadow-lg";
@@ -46,23 +72,21 @@ export function BookCover({
     );
   }
 
-  const text = book.spineColor
-    ? readableTextOn(book.spineColor) === "light"
-      ? "text-spine-on-dark"
-      : "text-spine-on-light"
-    : FALLBACK_COLORS[spineLook(book).color];
+  const tone = coverTone(book);
   return (
     <div
       aria-hidden="true"
-      style={book.spineColor ? { backgroundColor: book.spineColor } : undefined}
-      className={`${frame} flex flex-col justify-between p-4 ${text} ${
-        book.spineColor ? "" : FALLBACK_COLORS[spineLook(book).color]
-      }`}
+      style={tone.style}
+      className={`${frame} flex flex-col justify-between ${small ? "p-2" : "p-4"} ${tone.className}`}
     >
-      <span className="line-clamp-5 font-serif text-lg font-bold leading-tight">
+      <span
+        className={`line-clamp-5 font-serif font-bold leading-tight ${small ? "text-xs" : "text-lg"}`}
+      >
         {book.title}
       </span>
-      <span className="line-clamp-2 font-serif text-sm italic">
+      <span
+        className={`line-clamp-2 font-serif italic ${small ? "text-xs" : "text-sm"}`}
+      >
         {book.authors.join(", ")}
       </span>
     </div>

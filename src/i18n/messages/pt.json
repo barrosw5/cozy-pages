@@ -1,11 +1,99 @@
 {
   "Metadata": {
-    "title": "Cozypages",
-    "description": "A tua biblioteca pessoal de livros."
+    "title": "Cozypages: a tua biblioteca pessoal",
+    "description": "Uma biblioteca pessoal com uma estante de madeira em 3D que segue a hora do dia. Junta o que tens, lês e queres, pesquisa, põe pela tua ordem e continua a editar sem internet."
   },
   "Home": {
     "title": "Cozypages",
-    "tagline": "A tua biblioteca pessoal de livros, mesmo sem internet."
+    "tagline": "A tua biblioteca pessoal de livros, mesmo sem internet.",
+    "nav": {
+      "label": "Principal",
+      "features": "Funcionalidades",
+      "signIn": "Entrar",
+      "tryIt": "Experimentar",
+      "language": "Idioma",
+      "skip": "Saltar para o conteúdo",
+      "home": "Cozypages, página inicial",
+      "languageNames": {
+        "en": "English",
+        "pt": "Português"
+      }
+    },
+    "hero": {
+      "title": "Os teus livros, numa estante só tua",
+      "text": "A Cozypages é uma biblioteca pessoal com ar de coisa verdadeira. Brochuras e capas duras ficam numa estante de madeira, iluminada pela hora do dia, e cada livro que tens, lês ou queres fica onde o puseres.",
+      "note": "Não precisas de conta. O que mudares na demonstração não fica guardado.",
+      "sceneLabel": "Uma estante de madeira com livros de exemplo",
+      "sceneHint": "Passa o rato num livro para o puxar, clica para o abrir",
+      "noWebGL": "O teu navegador não consegue desenhar a estante 3D, mas a biblioteca funciona na mesma."
+    },
+    "features": {
+      "title": "Feita para quem gosta dos seus livros"
+    },
+    "objects": {
+      "eyebrow": "Na estante",
+      "title": "Cada livro passa a ser um objeto",
+      "text": "A lombada tem a cor da capa e a espessura do número de páginas, por isso um romance de 730 páginas fica mais largo ao lado de um poema de 96. A maioria são brochuras, alguns são capas duras, e não há dois iguais.",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "figure": "Três capas e as lombadas em que se transformam"
+    },
+    "sky": {
+      "eyebrow": "A sala",
+      "title": "Uma sala que segue o teu relógio",
+      "text": "Luz do sol de manhã, um candeeiro quente ao fim do dia, luar à noite. A estante e a página inteira mudam com a hora. Escolhe uma e vê esta página.",
+      "label": "Pré-visualizar a hora",
+      "now": "Agora",
+      "morning": "Manhã",
+      "afternoon": "Tarde",
+      "evening": "Fim do dia",
+      "night": "Noite",
+      "dial": "O sol ou a lua a atravessar o céu"
+    },
+    "search": {
+      "eyebrow": "Encontrar",
+      "title": "Encontra qualquer livro num instante",
+      "text": "Pesquisa por título, autor ou género, sem acentos nem maiúsculas. Filtra por estado ou género, ordena por título, autor, ano ou avaliação, ou mantém a tua ordem.",
+      "label": "Pesquisar nos livros de exemplo",
+      "placeholder": "Experimenta “eca” ou “jane”",
+      "none": "Nenhum livro encontrado. Experimenta outras palavras.",
+      "results": "{count, plural, one {# livro} other {# livros}}"
+    },
+    "reorder": {
+      "eyebrow": "A tua ordem",
+      "title": "Põe-nos pela tua ordem",
+      "text": "Arrasta um livro para outro sítio, na estante ou na grelha, e ele fica lá. Com o teclado, usa Alt e as setas.",
+      "label": "Livros de exemplo que podes arrastar",
+      "hint": "Arrasta um livro para cima de outro"
+    },
+    "card": {
+      "eyebrow": "As tuas notas",
+      "title": "Avaliações, sinopses e notas",
+      "text": "Dá a cada livro estrelas, uma sinopse e notas tuas, e muda o estado com um toque: lista de desejos, tenho, a ler ou lido. Cada livro tem a sua página, onde se edita tudo.",
+      "sampleNote": "Voltar a ler todos os invernos."
+    },
+    "offline": {
+      "eyebrow": "Em qualquer lado",
+      "title": "Edita sem internet",
+      "text": "As alterações ficam guardadas no aparelho logo e seguem quando voltares a ter ligação. Um livro que ainda não sincronizou fica marcado, para saberes sempre.",
+      "offline": "Sem ligação",
+      "list": "Livros e o estado da sincronização",
+      "synced": "Sincronizado"
+    },
+    "closing": {
+      "title": "Começa a tua estante",
+      "text": "Experimenta com livros de exemplo, ou entra para guardar os teus. A Cozypages fala português e inglês."
+    },
+    "footer": {
+      "tagline": "Uma biblioteca pessoal para um só leitor",
+      "language": "Idioma"
+    },
+    "demo": {
+      "notice": "Isto é uma demonstração com livros de exemplo. O que mudares não fica guardado.",
+      "back": "Voltar à página inicial"
+    },
+    "structured": {
+      "description": "Uma biblioteca pessoal de livros com uma estante de madeira em 3D que segue a hora do dia."
+    }
   },
   "Auth": {
     "signInTitle": "Entrar no Cozypages",

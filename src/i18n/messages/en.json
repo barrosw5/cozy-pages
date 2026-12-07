@@ -1,11 +1,99 @@
 {
   "Metadata": {
-    "title": "Cozypages",
-    "description": "Your personal book library."
+    "title": "Cozypages: your personal book library",
+    "description": "A personal library with a 3D wooden shelf that follows the time of day. Add what you own, read and want, search it, put it in your order, and keep editing without internet."
   },
   "Home": {
     "title": "Cozypages",
-    "tagline": "Your personal book library, even without internet."
+    "tagline": "Your personal book library, even without internet.",
+    "nav": {
+      "label": "Main",
+      "features": "Features",
+      "signIn": "Sign in",
+      "tryIt": "Try it",
+      "language": "Language",
+      "skip": "Skip to the content",
+      "home": "Cozypages, home",
+      "languageNames": {
+        "en": "English",
+        "pt": "Português"
+      }
+    },
+    "hero": {
+      "title": "Your books, on a shelf of your own",
+      "text": "Cozypages is a personal library that looks like the real thing. Paperbacks and hardcovers stand on a wooden shelf, lit by the hour of the day, and every book you own, read or want sits where you put it.",
+      "note": "No account needed. Nothing you change in the demo is saved.",
+      "sceneLabel": "A wooden shelf with sample books",
+      "sceneHint": "Hover a book to pull it out, click to open it",
+      "noWebGL": "Your browser cannot draw the 3D shelf, but the library works the same."
+    },
+    "features": {
+      "title": "Made for people who love their books"
+    },
+    "objects": {
+      "eyebrow": "On the shelf",
+      "title": "Every book becomes an object",
+      "text": "The spine takes its colour from the cover and its thickness from the number of pages, so a 730-page novel stands wider beside a 96-page poem. Most are paperbacks, some are hardcovers, and no two look alike.",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "figure": "Three covers and the spines they become"
+    },
+    "sky": {
+      "eyebrow": "The room",
+      "title": "A room that follows your clock",
+      "text": "Sunlight in the morning, a warm lamp in the evening, moonlight at night. The shelf and the whole page change with the hour. Pick one and watch this page.",
+      "label": "Preview the hour",
+      "now": "Now",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night",
+      "dial": "The sun or the moon crossing the sky"
+    },
+    "search": {
+      "eyebrow": "Finding",
+      "title": "Find any book in a moment",
+      "text": "Search by title, author or genre, ignoring accents and capitals. Filter by status or genre, sort by title, author, year or rating, or keep your own order.",
+      "label": "Search the sample books",
+      "placeholder": "Try “eca” or “jane”",
+      "none": "No book matches. Try other words.",
+      "results": "{count, plural, one {# book} other {# books}}"
+    },
+    "reorder": {
+      "eyebrow": "Your order",
+      "title": "Put them in your order",
+      "text": "Drag a book to a new place, on the shelf or in the grid, and it stays there. With the keyboard, use Alt and the arrow keys.",
+      "label": "Sample books you can drag",
+      "hint": "Drag a book onto another"
+    },
+    "card": {
+      "eyebrow": "Your notes",
+      "title": "Ratings, synopses and notes",
+      "text": "Give each book stars, a synopsis and notes of your own, and change its status in one tap: wishlist, owned, reading or read. Every book has its own page where you can edit everything.",
+      "sampleNote": "Read it again every winter."
+    },
+    "offline": {
+      "eyebrow": "Anywhere",
+      "title": "Edit without internet",
+      "text": "Changes are saved on your device at once and sent when you are back online. A book that has not synced yet is marked, so you always know.",
+      "offline": "Offline",
+      "list": "Books and their sync state",
+      "synced": "Synced"
+    },
+    "closing": {
+      "title": "Start your shelf",
+      "text": "Try it with sample books, or sign in to keep your own. Cozypages speaks Portuguese and English."
+    },
+    "footer": {
+      "tagline": "A personal library for one reader",
+      "language": "Language"
+    },
+    "demo": {
+      "notice": "This is a demo with sample books. Nothing you change is saved.",
+      "back": "Back to the home page"
+    },
+    "structured": {
+      "description": "A personal book library with a 3D wooden shelf that follows the time of day."
+    }
   },
   "Auth": {
     "signInTitle": "Sign in to Cozypages",

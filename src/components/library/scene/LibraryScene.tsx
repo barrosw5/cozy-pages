@@ -356,6 +356,7 @@ export default function LibraryScene({
   onHover,
   canReorder,
   onMove,
+  intro = true,
 }: {
   books: Book[];
   /** The books that match the search and filters; the others are put aside. */
@@ -376,6 +377,8 @@ export default function LibraryScene({
   canReorder: boolean;
   /** Called with a book and the index it was dropped on. */
   onMove: (id: string, index: number) => void;
+  /** Whether the full-screen loading screen shows the first time (the app does; the home page does not). */
+  intro?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(container);
@@ -386,8 +389,8 @@ export default function LibraryScene({
   const sky = useSky();
   const { covers, done: coversDone } = useCovers(books);
   const [fontReady, setFontReady] = useState(false);
-  const [minElapsed, setMinElapsed] = useState(introPlayed);
-  const [gone, setGone] = useState(introPlayed);
+  const [minElapsed, setMinElapsed] = useState(introPlayed || !intro);
+  const [gone, setGone] = useState(introPlayed || !intro);
 
   useEffect(() => {
     let alive = true;

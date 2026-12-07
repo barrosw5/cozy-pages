@@ -30,14 +30,22 @@ function luminance({ r, g, b }: Rgb): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
+/** The light and the dark text colours of the spines (`--spine-on-dark` and `--spine-on-light` in globals.css). */
+const LIGHT_TEXT = "#f6f0e4";
+const DARK_TEXT = "#1f1a14";
+
 /**
- * Says whether light or dark text reads better on a colour.
+ * Says whether light or dark text reads better on a colour: the one with the
+ * higher contrast ratio (WCAG), so mid-tone colours such as mustard get dark text.
  *
  * @param hex - The background colour, as `#rrggbb`.
  * @returns `"light"` for dark backgrounds, `"dark"` for light ones.
  */
 export function readableTextOn(hex: string): "light" | "dark" {
-  return luminance(hexToRgb(hex)) > 0.3 ? "dark" : "light";
+  const background = luminance(hexToRgb(hex)) + 0.05;
+  const light = (luminance(hexToRgb(LIGHT_TEXT)) + 0.05) / background;
+  const dark = background / (luminance(hexToRgb(DARK_TEXT)) + 0.05);
+  return light >= dark ? "light" : "dark";
 }
 
 /**

@@ -81,3 +81,14 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Pormenores:** lombada ligeiramente arqueada, páginas com bordas de papel, livros mais finos e afastados, pequenas diferenças de altura e inclinação, e uma sombra de contacto na tábua.
 - **Uma só cena para a estante e o carrossel (Cover Flow):** os livros deslizam de uma disposição para a outra. A grelha continua em 2D (muitos livros, ecrãs fracos) com o efeito magnético ao passar o rato.
 - **Pesquisar e filtrar:** os livros que não correspondem levantam-se e desaparecem, e os restantes deslizam para os lugares novos; na grelha usam-se as View Transitions do navegador.
+
+## Página inicial (pública)
+
+- **Ideia:** a própria estante é a imagem da página. O herói mostra a cena 3D verdadeira com livros de exemplo (passa o rato para puxar um livro, clica para o abrir), por isso o que se vê é o que se obtém. Sem WebGL, as lombadas aparecem em HTML (`SpineRow`).
+- **Assinatura:** as duas linhas douradas finas, como as faixas de folha de ouro de uma lombada (`foil-rule`), separam as secções. O logótipo são quatro livros numa prateleira, um deles inclinado, e o nome em Lora.
+- **Funcionalidades com exemplos vivos, não ilustrações:** cada uma mostra uma peça real da app (a pesquisa verdadeira, os cartões arrastáveis, o cartão do livro, a cena). A secção "A sala" muda de verdade a hora de toda a página (`useSkyPreview`) e a luz da estante 3D; sair da página volta à hora real.
+- **Ritmo:** secções alternadas (texto à esquerda, depois à direita) com exemplos de tamanhos diferentes. Texto de leitura em Lora; texto pequeno de interface em Geist.
+- **Cores:** só tokens. A página acompanha o relógio como a app (creme de dia, madeira escura à noite). A lombada com texto claro ou escuro escolhe o que tem maior contraste (`readableTextOn`).
+- **Cursor:** tudo o que se carrega mostra a mãozinha (regra global em `globals.css`) e o que está desativado mostra o cursor de "não permitido".
+- **"Experimentar":** `/try` abre a biblioteca verdadeira com livros de exemplo, sem conta; o que se muda não fica guardado.
+- **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).

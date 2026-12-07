@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { AuthProvider } from "@/hooks/useAuth";
 import { routing } from "@/i18n/routing";
 import { SkyProvider } from "@/hooks/useSky";
+import { siteUrl } from "@/lib/site";
 import { skyInitScript } from "@/lib/sky";
 import "../globals.css";
 
@@ -28,7 +29,11 @@ export async function generateMetadata({
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return { title: t("title"), description: t("description") };
+  return {
+    metadataBase: new URL(siteUrl),
+    title: t("title"),
+    description: t("description"),
+  };
 }
 
 export default async function RootLayout({

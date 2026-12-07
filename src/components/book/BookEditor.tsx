@@ -35,7 +35,7 @@ export function BookEditor({
 
   const back = (
     <Link
-      href="/"
+      href="/library"
       className="w-fit rounded-card font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
     >
       {t("back")}

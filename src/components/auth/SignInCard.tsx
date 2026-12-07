@@ -5,14 +5,14 @@ import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "@/i18n/navigation";
 
-/** The login screen: one button to sign in with Google. If already signed in, it goes to the home page. */
+/** The login screen: one button to sign in with Google. If already signed in, it goes to the library. */
 export function SignInCard() {
   const t = useTranslations("Auth");
   const router = useRouter();
   const { state, signInFailed, signIn } = useAuth();
 
   useEffect(() => {
-    if (state.status === "signedIn") router.replace("/");
+    if (state.status === "signedIn") router.replace("/library");
   }, [state.status, router]);
 
   return (
