@@ -77,7 +77,7 @@ export function BookGrid({
             <BookCard
               book={book}
               pending={pendingIds?.has(book.id)}
-              onOpen={() => onOpen?.(book.id)}
+              onOpen={onOpen && (() => onOpen(book.id))}
             />
           </li>
         ))}

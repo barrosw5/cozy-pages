@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { bookInputSchema } from "./books";
 import { demoBooks } from "./demoBooks";
 import {
   bookToFormValues,
   EMPTY_BOOK_FORM,
   fillEmpty,
   lookupToFormValues,
+  lookupToWishlistBook,
   parseBookForm,
 } from "./bookForm";
 
@@ -179,6 +181,103 @@ describe("genres in the form", () => {
     ).toEqual({
       ok: false,
       errors: { genres: true },
+    });
+  });
+});
+
+describe("lookupToWishlistBook", () => {
+  it("makes a wishlist book out of what a search found, leaving out what it did not find", () => {
+    expect(
+      lookupToWishlistBook({
+        isbn: "",
+        title: "Dom Casmurro",
+        authors: ["Machado de Assis"],
+        publishedYear: 1899,
+        genres: ["Fiction / Classics"],
+        covers: [{ source: "openlibrary", url: "https://c/1.jpg" }],
+      }),
+    ).toEqual({
+      title: "Dom Casmurro",
+      authors: ["Machado de Assis"],
+      status: "wishlist",
+      isbn: undefined,
+      publisher: undefined,
+      publishedYear: 1899,
+      pageCount: undefined,
+      genres: ["classic"],
+      coverUrl: "https://c/1.jpg",
+    });
+  });
+
+  it("gives a book the rules accept", () => {
+    const input = lookupToWishlistBook({
+      isbn: "9780141439518",
+      title: "Pride and Prejudice",
+      authors: [],
+      covers: [],
+    });
+    expect(bookInputSchema.parse(input).isbn).toBe("9780141439518");
+  });
+});
+
+describe("reading fields in the form", () => {
+  it("round-trips series, volume, dates, page and review", () => {
+    const values = {
+      ...filled,
+      series: "Dune",
+      volume: "2",
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: "120",
+      review: "Great end.",
+    };
+    const parsed = parseBookForm(values);
+    if (!parsed.ok) throw new Error("not valid");
+    expect(parsed.value).toMatchObject({
+      series: "Dune",
+      volume: 2,
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: 120,
+      review: "Great end.",
+    });
+    expect(
+      bookToFormValues({
+        id: "1",
+        title: "Dune",
+        authors: [],
+        status: "reading",
+        series: "Dune",
+        volume: 2,
+        startedAt: "2026-01-05",
+        currentPage: 120,
+        createdAt: 1,
+        updatedAt: 1,
+      }),
+    ).toMatchObject({
+      series: "Dune",
+      volume: "2",
+      startedAt: "2026-01-05",
+      currentPage: "120",
+    });
+  });
+
+  it("removes a date she cleared when editing", () => {
+    const parsed = parseBookForm({ ...filled, startedAt: "" });
+    expect(parsed.ok && "startedAt" in parsed.value).toBe(true);
+  });
+
+  it("refuses a reading that ends before it starts, and a volume that is not a number", () => {
+    expect(
+      parseBookForm({
+        ...filled,
+        startedAt: "2026-02-10",
+        finishedAt: "2026-01-05",
+      }),
+    ).toEqual({ ok: false, errors: { finishedAt: true } });
+    expect(parseBookForm({ ...filled, volume: "two" })).toMatchObject({
+      ok: false,
+      errors: { volume: true },
     });
   });
 });

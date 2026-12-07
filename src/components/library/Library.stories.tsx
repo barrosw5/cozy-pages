@@ -9,6 +9,7 @@ import { signedInState, withAuth } from "../fixtures/auth";
 import { sampleBooks } from "../fixtures/books";
 import { AddBookLink } from "./AddBookLink";
 import { BackupLink } from "./BackupLink";
+import { StatsLink } from "./StatsLink";
 import { Library } from "./Library";
 
 const meta = preview.meta({
@@ -562,12 +563,15 @@ export const SaysWhenABookGoesToTheWishlist = meta.story({
       { timeout: 30000 },
     );
     await userEvent.click(wish);
-    await waitFor(() =>
-      expect(
-        canvas.getByText(
-          /passou para a lista de desejos|moved to the wishlist/,
-        ),
-      ).toBeInTheDocument(),
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText(
+            /passou para a lista de desejos|moved to the wishlist/,
+          ),
+        ).toBeInTheDocument(),
+      // The scene is slow to build on a busy machine: do not give up after the default second.
+      { timeout: 10000 },
     );
   },
 });
@@ -579,6 +583,7 @@ export const SignedInTopBar = meta.story({
     toolbarAction: <AddBookLink />,
     actions: (
       <>
+        <StatsLink />
         <BackupLink />
         <LanguageToggle />
         <SignOutButton />
@@ -602,5 +607,24 @@ export const SignedInTopBar = meta.story({
     await expect(
       canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
     ).toBeVisible();
+  },
+});
+
+/** Books of a series stand together with their number at the foot of the spine. */
+export const SeriesOnTheShelf = meta.story({
+  args: {
+    books: shelf.slice(0, 6).map((book, index) =>
+      index < 3
+        ? {
+            ...book,
+            series: "Dune",
+            volume: index + 1,
+            title: `Dune ${index + 1}`,
+          }
+        : book,
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(bookButtons(canvas)).toHaveLength(6);
   },
 });

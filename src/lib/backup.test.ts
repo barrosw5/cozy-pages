@@ -32,6 +32,13 @@ const books = [
     coverImage: "data:image/jpeg;base64,AAAA",
     spineColor: "#aabbcc",
     position: 5,
+    series: "Dune",
+    volume: 2,
+    startedAt: "2026-01-05",
+    finishedAt: "2026-02-10",
+    currentPage: 120,
+    review: "Great end.",
+    previousReadings: [{ finishedAt: "2020-02-01", rating: 4 }],
   }),
   book("1", { status: "wishlist" }),
 ];
@@ -59,6 +66,13 @@ describe("exportBackup and readBackup", () => {
       spineColor: "#aabbcc",
       position: 5,
       createdAt: 2,
+      series: "Dune",
+      volume: 2,
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: 120,
+      review: "Great end.",
+      previousReadings: [{ finishedAt: "2020-02-01", rating: 4 }],
     });
   });
 
@@ -118,6 +132,12 @@ describe("exportCsv", () => {
       "Uma cidade cega.",
       "Line 1\nLine 2",
       "",
+      "Dune",
+      "2",
+      "2026-01-05",
+      "2026-02-10",
+      "120",
+      "Great end.",
     ]);
   });
 

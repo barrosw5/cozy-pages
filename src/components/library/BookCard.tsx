@@ -18,7 +18,7 @@ export function BookCard({
   book: Book;
   /** Whether a change to this book has not reached the server yet. */
   pending?: boolean;
-  /** Called when the card is chosen. */
+  /** Called when the card is chosen. Without it the card is only shown, not a button. */
   onOpen?: () => void;
 }) {
   const t = useTranslations("Library");
@@ -35,13 +35,18 @@ export function BookCard({
         <BookCover book={book} />
       </div>
       <h3 className="font-serif text-base font-bold leading-tight">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="rounded-card text-left focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {book.title}
-        </button>
+        {onOpen ? (
+          <button
+            type="button"
+            onClick={onOpen}
+            className="rounded-card text-left focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {book.title}
+          </button>
+        ) : (
+          // A card that cannot be opened (a friend's view of the wishlist) is just text.
+          book.title
+        )}
       </h3>
       <p className="font-serif text-sm italic text-muted">
         {book.authors.length > 0 ? book.authors.join(", ") : t("noAuthor")}

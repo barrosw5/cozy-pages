@@ -11,6 +11,7 @@ import { useGridDrag } from "@/hooks/useGridDrag";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
+import { statusChangePatch, todayIso } from "@/lib/reading";
 import { Wordmark } from "@/components/shared/Wordmark";
 import { Link } from "@/i18n/navigation";
 import { BookDialog } from "./BookDialog";
@@ -35,6 +36,7 @@ export function Library({
   notice,
   actions,
   toolbarAction,
+  shareHref,
   homeHref,
 }: {
   books: Book[];
@@ -44,6 +46,8 @@ export function Library({
   notice?: string;
   /** Where the name in the top bar goes (the product page). Without it, the name is not a link. */
   homeHref?: string;
+  /** Where "Share the wishlist" goes. It shows while the wishlist is on screen; without it there is no such link. */
+  shareHref?: string;
   /** The main action, beside the filters (add a book). */
   toolbarAction?: ReactNode;
   /** The buttons at the end of the top bar (backup, language, sign out...). Without them there is no top bar. */
@@ -92,7 +96,7 @@ export function Library({
     onStatus:
       onUpdateBook &&
       ((status: Book["status"]) => {
-        onUpdateBook(book.id, { status });
+        onUpdateBook(book.id, statusChangePatch(book, status, todayIso()));
         // The book leaves the shelf for the wishlist: say so, or it would just vanish.
         if (
           status === "wishlist" &&
@@ -146,10 +150,10 @@ export function Library({
               href={homeHref}
               className="rounded-card focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Wordmark />
+              <Wordmark nameClassName="max-sm:sr-only" />
             </Link>
           ) : (
-            <Wordmark />
+            <Wordmark nameClassName="max-sm:sr-only" />
           )}
           <div className="flex items-center gap-1 sm:gap-2">{actions}</div>
         </header>
@@ -218,6 +222,16 @@ export function Library({
       {notice && (
         <p className="px-4 pt-2 font-serif text-sm italic text-muted md:px-6">
           {notice}
+        </p>
+      )}
+      {shareHref && search.filters.statuses.includes("wishlist") && (
+        <p className="px-4 pt-2 font-sans text-sm md:px-6">
+          <Link
+            href={shareHref}
+            className="rounded-card underline hover:text-muted focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t("shareWishlist")}
+          </Link>
         </p>
       )}
       {canReorder && (

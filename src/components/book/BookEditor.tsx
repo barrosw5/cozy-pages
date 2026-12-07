@@ -8,6 +8,7 @@ import { bookToFormValues } from "@/lib/bookForm";
 import type { Book, BookPatch } from "@/lib/books";
 import { BookForm } from "./BookForm";
 import { DeleteBook } from "./DeleteBook";
+import { ReadingHistory } from "./ReadingHistory";
 
 /**
  * What the page of one book shows: its cover and a form with every field, a
@@ -20,6 +21,7 @@ export function BookEditor({
   saved,
   onSave,
   onDelete,
+  onReread,
   onCancel,
 }: {
   state: "loading" | "failed" | "ready";
@@ -29,6 +31,8 @@ export function BookEditor({
   saved: boolean;
   onSave: (patch: BookPatch) => void;
   onDelete: () => void;
+  /** Called when she starts reading the book again. */
+  onReread: () => void;
   onCancel: () => void;
 }) {
   const t = useTranslations("Book");
@@ -81,6 +85,7 @@ export function BookEditor({
           {t("saved")}
         </p>
       )}
+      <ReadingHistory book={book} onReread={onReread} />
       <DeleteBook title={book.title} onDelete={onDelete} />
     </main>
   );

@@ -90,6 +90,29 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Ordem:** os livros importados ficam no fim da biblioteca, pela ordem do ficheiro (ou pela ordem que o JSON guardava). São escritos em lotes (400 livros ou 2 milhões de caracteres), validados todos antes do primeiro.
 - **Capas:** depois de importar uma folha, procura-se a capa de cada livro sem capa, devagar, pelo título e autor (`/api/books/search`). Só entra uma correspondência certa, e a lombada ganha a cor dessa capa. Para sozinha se ficar sem internet, e pode ser parada. As sinopses não se importam (ver `docs/API.md`).
 
+## Lista de desejos partilhada
+
+- **Como se usa:** com o filtro de estado em "Lista de desejos", aparece "Partilhar a lista de desejos" (`/library/share`). Cria-se um link, copia-se e envia-se; quem o abre (`/w/<id>`) vê a lista sem conta, em tempo real, só para ler (cartões sem botões). Deixar de partilhar fecha o link de imediato; partilhar outra vez dá um link novo.
+- **O que se vê:** só factos (título, autores, ISBN, editora, ano, páginas, géneros, endereço da capa e cor da lombada). Nunca notas, avaliação, sinopse, nem a imagem que ela escolheu no aparelho (é grande, e o endereço da capa chega). Os livros que já tem também não aparecem.
+- **Como funciona:** o segredo é o id do link (22 caracteres, 128 bits aleatórios do `crypto`). `shares/{id}` guarda só `{ ownerUid, createdAt }`; as cópias públicas dos livros ficam em `users/{uid}/shares/{id}/books/{bookId}`, debaixo da dona, por isso as escritas dela não precisam de `get()` nas regras (o Firestore limita-os a 20 por lote). Qualquer pessoa lê uma partilha e as cópias dela _enquanto a partilha existe e é dessa dona_; ninguém lista as partilhas (só a dona procura as suas); só a dona escreve; uma partilha nunca muda de dona.
+- **Manter as cópias certas** (`useWishlistSync`, dentro de `useLibraryBooks`, por isso corre em todas as páginas com sessão): ouve as cópias que existem de verdade e escreve só a diferença para o que a lista de desejos devia mostrar (`diffCopies`). Assim todos os caminhos (cartão, formulário, importação, apagar, edições feitas sem internet) ficam cobertos e dois separadores ou aparelhos concordam em vez de lutarem. Os livros de demonstração nunca se partilham.
+- **Regras para publicar:** o `firestore.rules` muda neste passo e o CI não o publica: é preciso `firebase deploy --only firestore:rules`, senão a partilha não funciona em produção.
+
+## Leitura, séries e estatísticas
+
+- **O que se regista de uma leitura:** no formulário, em "A tua leitura": quando começou e quando acabou (datas), a página em que vai e a opinião; a avaliação e as notas já existiam. As datas são texto `YYYY-MM-DD` (validado nas regras e no zod) e escrevem-se com `Intl` em UTC, por isso nunca andam um dia para trás ou para a frente com o fuso horário. Acabar antes de começar é erro. Passar um livro para "A ler" no cartão preenche o início com hoje, e para "Lido" preenche o fim com hoje, mas só se estiverem vazios: o que ela escreveu nunca é substituído. No cartão do livro aparecem o progresso ("Página 120 de 300", com barra), as datas e a opinião.
+- **Reler:** "Ler outra vez" (na página do livro, só num livro lido) guarda a leitura atual (datas, avaliação e opinião) em `previousReadings` (a mais antiga primeiro, até 50) e começa uma nova hoje, com o estado "A ler". As notas ficam, porque são sobre o livro. As regras do Firestore só verificam que `previousReadings` é uma lista de até 50; cada leitura é validada pelo zod (as regras não vão dentro de listas).
+- **Séries:** `series` (nome) e `volume` (número inteiro de 1 a 999). O número aparece em baixo na lombada, direito (na estante 3D, dentro do anel da marca da editora nas brochuras e entre o título e as faixas douradas nas capas duras; na lombada em HTML e na pré-visualização do formulário também).
+- **Cópia de segurança e CSV:** o JSON leva tudo (incluindo as leituras anteriores e a data em que cada livro foi juntado); o CSV leva série, número, datas, página e opinião, mas não as leituras anteriores. A importação reconhece datas `2026-02-10`, `10/02/2026`, `10-02-2026` e `10.02.2026` (dia primeiro, como em Portugal) e avisa das que não são datas.
+- **Estatísticas** (`/library/stats`, `src/lib/stats.ts`, uma barra de topo com o ícone de barras). As regras de contagem, escritas para a conta bater com a de quem conta à mão:
+  - Uma leitura conta quando tem data de fim. A leitura atual de um livro só conta com o estado "Lido"; as leituras anteriores contam sempre.
+  - Conta no ano da data de fim. Reler conta outra vez (outro livro lido nesse ano). Lista de desejos, "Tenho" e "A ler" não contam.
+  - Páginas: a soma das páginas dos livros acabados nesse ano; os que não têm número de páginas ficam de fora e o cartão diz quantos.
+  - A avaliação média é a média das leituras avaliadas do ano, com uma casa decimal. Por género, um livro com dois géneros conta nos dois.
+  - Os livros lidos sem data de fim não têm ano: não entram, mas a página diz quantos são, para ela poder acertar a conta.
+  - Os livros de demonstração não contam.
+  - O desenho segue o `dataviz`: uma só série, por isso um só tom (o do tema, `accent`), números escritos em cada barra (nada de legenda nem de adivinhar), barras finas com o fim arredondado, listas semânticas para os leitores de ecrã.
+
 ## Realismo (3D)
 
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.
@@ -113,7 +136,8 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 ## Formulário do livro (adicionar e editar)
 
 - **Ideia:** o livro aparece enquanto o preenches. À esquerda, a capa e a lombada lado a lado, em cima de uma tábua, como vão ficar na estante: o título e o autor entram na capa e na lombada, as páginas engrossam a lombada e a cor da lombada vem da capa (`BookPreview`, `Spine`). No telemóvel a pré-visualização vem primeiro.
-- **Ordem:** procurar por ISBN ou câmara (só ao adicionar), depois "O livro" (título, autores, ano, páginas, editora, ISBN, géneros) e "Na tua estante" (estado, avaliação, sinopse, notas). Os campos curtos ficam lado a lado; cada grupo tem um título e um traço fino.
+- **Procurar o livro (só ao adicionar):** um interruptor "Pelo nome | Pelo ISBN ou código de barras" (`BookFinder`), com o nome primeiro. Pelo nome, escreve-se o título (e o autor) e envia-se o formulário (nunca a cada tecla, por causa dos limites dos serviços); aparece uma lista com capa, título, autores e ano, e cada livro tem "Escolher" (preenche o formulário sem substituir o que já escreveste) e "Para a lista de desejos" (junta-o logo como desejado, sem o possuir, e avisa se já o tinha).
+- **Ordem:** procurar (ver acima), depois "O livro" (título, autores, ano, páginas, editora, ISBN, géneros) e "Na tua estante" (estado, avaliação, sinopse, notas). Os campos curtos ficam lado a lado; cada grupo tem um título e um traço fino.
 - **Escolhas em vez de listas:** o estado são quatro botões (os mesmos do cartão do livro: `StatusChips`) e a avaliação são cinco estrelas que se carregam (`RatingInput`), ambos grupos de rádio acessíveis pelo teclado.
 - **Capa:** o botão "Escolher uma imagem" fica logo abaixo da pré-visualização; o endereço de uma imagem fica escondido atrás de "Usar o endereço de uma imagem", e abre sozinho quando já há um endereço.
 - **Guardar sempre à mão:** a barra com "Guardar" e "Cancelar" fica colada ao fundo do ecrã, por isso não é preciso descer o formulário todo. Se houver campos errados, diz que estão assinalados.

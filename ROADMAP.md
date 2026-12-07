@@ -84,6 +84,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] Covers (her own, Google, Open Library); the spine colour is taken once through our server
 - [x] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
 - [x] A barcode scanner using the camera, with typing the ISBN as a fallback
+- [x] Find a book by its name, and send it straight to the wishlist
 - [ ] Test on Android and iPhone
 
 **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.
@@ -97,17 +98,17 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 10. Shared wishlist
 
-- [ ] A link with a random id, which she can create and stop sharing
-- [ ] A read-only, real-time page that opens with no account
-- [ ] Rules and tests: anyone with the link can view, nobody can list, only the owner can write
+- [x] A link with a random id, which she can create and stop sharing
+- [x] A read-only, real-time page that opens with no account
+- [x] Rules and tests: anyone with the link can view, nobody can list, only the owner can write
 
 **Done when:** a friend opens the link with no account and sees changes as they happen.
 
 ## 11. Reading
 
-- [ ] Dates, rating, review, current page and notes
-- [ ] Re-reads and series
-- [ ] Statistics (books per year and per genre, pages read) and a yearly summary
+- [x] Dates, rating, review, current page and notes
+- [x] Re-reads and series (a series number shows at the foot of the spine)
+- [x] Statistics (books per year and per genre, pages read) and a yearly summary
 
 **Done when:** the numbers match a manual count of a small sample.
 

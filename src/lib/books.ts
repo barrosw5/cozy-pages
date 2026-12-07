@@ -28,7 +28,43 @@ export const BOOK_LIMITS = {
   genres: 10,
   pageCount: 100000,
   publishedYear: 9999,
+  review: 5000,
+  series: 200,
+  volume: 999,
+  /** How many earlier readings of a book are kept. */
+  readings: 50,
 } as const;
+
+/** A calendar day as `YYYY-MM-DD`: kept as text, so it never shifts by a day with the time zone. */
+export const dateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((text) => {
+    const [year, month, day] = text.split("-").map(Number) as [
+      number,
+      number,
+      number,
+    ];
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
+  });
+
+/**
+ * One earlier reading of a book (she read it again later): when it started and
+ * ended, how she rated it and what she thought. The rules only check that the
+ * list is a list of at most `BOOK_LIMITS.readings`; each reading is checked here.
+ */
+export const readingSchema = z.object({
+  startedAt: dateSchema.optional(),
+  finishedAt: dateSchema.optional(),
+  rating: z.number().int().min(1).max(BOOK_LIMITS.rating).optional(),
+  review: z.string().trim().min(1).max(BOOK_LIMITS.review).optional(),
+});
+export type Reading = z.infer<typeof readingSchema>;
 
 /** The fields a person can edit. Only `title` is required. */
 const bookFields = {
@@ -56,6 +92,16 @@ const bookFields = {
   synopsis: z.string().trim().min(1).max(BOOK_LIMITS.synopsis).optional(),
   // Her rating, from 1 to 5 stars. No rating means she has not rated it.
   rating: z.number().int().min(1).max(BOOK_LIMITS.rating).optional(),
+  // The series it belongs to and its number in it (the number is shown at the foot of the spine).
+  series: z.string().trim().min(1).max(BOOK_LIMITS.series).optional(),
+  volume: z.number().int().min(1).max(BOOK_LIMITS.volume).optional(),
+  // The reading in progress, or the latest one: when it started and ended, the page she is on and what she thought.
+  startedAt: dateSchema.optional(),
+  finishedAt: dateSchema.optional(),
+  currentPage: z.number().int().min(1).max(BOOK_LIMITS.pageCount).optional(),
+  review: z.string().trim().min(1).max(BOOK_LIMITS.review).optional(),
+  // Earlier readings, oldest first: the book was read again after them.
+  previousReadings: z.array(readingSchema).max(BOOK_LIMITS.readings).optional(),
   // Where the book stands in her own order (smaller first). Without it, the book sorts by when it was added.
   position: z.number().finite().optional(),
   // Chosen from the fixed list in `genres.ts` (a dropdown), so one genre is never written two ways.

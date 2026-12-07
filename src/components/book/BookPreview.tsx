@@ -24,6 +24,10 @@ export function BookPreview({ values }: { values: BookFormValues }) {
       .map((author) => author.trim())
       .filter(Boolean),
     pageCount: pages,
+    volume:
+      /^d+$/.test(values.volume.trim()) && Number(values.volume) > 0
+        ? Number(values.volume)
+        : undefined,
     coverUrl: /^https?:\/\/\S+$/.test(values.coverUrl.trim())
       ? values.coverUrl.trim()
       : undefined,

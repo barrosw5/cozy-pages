@@ -1,11 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { StatusChips } from "@/components/shared/StatusChips";
 import { isGenre } from "@/lib/genres";
 import { Link } from "@/i18n/navigation";
 import type { Book, BookStatus } from "@/lib/books";
+import { formatDay, progressPercent } from "@/lib/reading";
 
 /**
  * The open book's card: title, authors, year, synopsis, her rating and notes,
@@ -30,6 +31,8 @@ export function BookDetail({
   detailsHref?: string | null;
 }) {
   const t = useTranslations("Library");
+  const locale = useLocale();
+  const progress = progressPercent(book);
   const genreNames = useTranslations("Genres");
   const facts = [
     book.publishedYear !== undefined
@@ -62,6 +65,13 @@ export function BookDetail({
       <p className="font-serif italic text-muted">
         {book.authors.length > 0 ? book.authors.join(", ") : t("noAuthor")}
       </p>
+      {book.series && (
+        <p className="font-sans text-sm text-muted">
+          {book.volume !== undefined
+            ? t("seriesVolume", { series: book.series, volume: book.volume })
+            : book.series}
+        </p>
+      )}
       {facts.length > 0 && (
         <p className="font-sans text-sm text-muted">{facts.join(" · ")}</p>
       )}
@@ -76,6 +86,32 @@ export function BookDetail({
       ) : (
         <p className="w-fit rounded-card bg-accent px-2 py-1 font-sans text-xs font-medium text-accent-foreground">
           {t(`status.${book.status}`)}
+        </p>
+      )}
+      {book.status === "reading" && book.currentPage !== undefined && (
+        <div className="flex flex-col gap-1">
+          <p className="font-sans text-sm">
+            {book.pageCount !== undefined
+              ? t("progress", { page: book.currentPage, pages: book.pageCount })
+              : t("progressPage", { page: book.currentPage })}
+          </p>
+          {progress !== null && (
+            <progress
+              aria-label={t("progressLabel")}
+              value={progress}
+              max={100}
+              className="h-2 w-full accent-accent"
+            />
+          )}
+        </div>
+      )}
+      {(book.startedAt || book.finishedAt) && (
+        <p className="font-sans text-sm text-muted">
+          {book.startedAt &&
+            t("startedOn", { date: formatDay(book.startedAt, locale) })}
+          {book.startedAt && book.finishedAt && " · "}
+          {book.finishedAt &&
+            t("finishedOn", { date: formatDay(book.finishedAt, locale) })}
         </p>
       )}
       {pending && (
@@ -95,6 +131,12 @@ export function BookDetail({
         <p className="line-clamp-6 font-serif">
           <span className="sr-only">{t("synopsis")}: </span>
           {book.synopsis}
+        </p>
+      )}
+      {book.review !== undefined && (
+        <p className="font-serif">
+          <span className="font-sans text-sm text-muted">{t("review")}: </span>
+          {book.review}
         </p>
       )}
       {book.notes !== undefined && (

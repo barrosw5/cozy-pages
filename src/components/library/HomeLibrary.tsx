@@ -6,6 +6,7 @@ import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { AddBookLink } from "./AddBookLink";
 import { BackupLink } from "./BackupLink";
+import { StatsLink } from "./StatsLink";
 import { Library } from "./Library";
 
 /**
@@ -43,9 +44,12 @@ export function HomeLibrary() {
       // `?home` keeps the home page from sending a signed-in person straight back here.
       homeHref="/?home"
       notice={demo ? t("demoNote") : undefined}
+      // Sharing the wishlist makes no sense for the demo books.
+      shareHref={demo ? undefined : "/library/share"}
       toolbarAction={<AddBookLink />}
       actions={
         <>
+          <StatsLink />
           <BackupLink />
           <LanguageToggle />
           <SignOutButton />
