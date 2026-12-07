@@ -1,14 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "@/i18n/navigation";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
 /**
- * A small globe button that switches the page to the other language and stays
- * on the same page. It is named after the language it switches to, in that
- * language ("English", "Português"), and shows its short code.
+ * A two-position switch between the languages ("PT" and "EN"): the highlight
+ * slides to the language of the page, and a click goes to the other one,
+ * staying on the same page. It is one link named after the language it
+ * switches to, in that language ("English", "Português"); the codes are decoration.
  */
 export function LanguageToggle() {
   const t = useTranslations("Home");
@@ -23,20 +23,31 @@ export function LanguageToggle() {
       locale={other}
       lang={other}
       hrefLang={other}
-      className="flex min-h-11 items-center gap-2 rounded-card px-3 font-sans text-sm text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+      className="relative inline-flex h-11 shrink-0 items-center rounded-card border border-border bg-surface p-1 font-sans text-sm font-medium focus-visible:ring-2 focus-visible:ring-accent"
     >
-      <svg
+      {/* The highlight slides to the language of the page. */}
+      <span
         aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-5 fill-none stroke-current"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
-      </svg>
-      {/* The name of the language is the text of the link; on a very narrow screen only the globe shows. */}
-      <span className="max-sm:sr-only">{t(`nav.languageNames.${other}`)}</span>
+        className={`absolute left-1 top-1 h-[calc(100%-0.5rem)] w-9 rounded-card bg-accent transition-transform duration-(--duration-open) ease-open motion-reduce:transition-none ${
+          routing.locales.indexOf(
+            locale as (typeof routing.locales)[number],
+          ) === 0
+            ? "translate-x-0"
+            : "translate-x-9"
+        }`}
+      />
+      {routing.locales.map((code) => (
+        <span
+          key={code}
+          aria-hidden="true"
+          className={`relative flex w-9 items-center justify-center uppercase transition-colors duration-(--duration-open) motion-reduce:transition-none ${
+            code === locale ? "text-accent-foreground" : "text-muted"
+          }`}
+        >
+          {code}
+        </span>
+      ))}
+      <span className="sr-only">{t(`nav.languageNames.${other}`)}</span>
     </Link>
   );
 }

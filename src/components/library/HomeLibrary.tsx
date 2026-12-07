@@ -42,12 +42,12 @@ export function HomeLibrary() {
       onMoveBook={move}
       homeHref="/library"
       notice={demo ? t("demoNote") : undefined}
+      toolbarAction={<AddBookLink />}
       actions={
         <>
-          <AddBookLink />
           <BackupLink />
-          <SignOutButton />
           <LanguageToggle />
+          <SignOutButton />
         </>
       }
     />

@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/useAuth";
 
 /**
- * A small button that signs the person out. On a very narrow screen only the
- * icon shows (the name stays for screen readers), so the top bar fits.
+ * The button that signs the person out, with its icon. On a narrow screen only
+ * the icon shows (the name stays for screen readers), so the top bar fits.
  */
 export function SignOutButton() {
   const t = useTranslations("Auth");
@@ -20,14 +20,14 @@ export function SignOutButton() {
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="size-5 fill-none stroke-current sm:hidden"
+        className="size-5 fill-none stroke-current"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
         <path d="M14 4h3.5A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4m0 0 4 4m-4-4h10" />
       </svg>
-      <span className="max-sm:sr-only underline">{t("signOut")}</span>
+      <span className="max-sm:sr-only">{t("signOut")}</span>
     </button>
   );
 }

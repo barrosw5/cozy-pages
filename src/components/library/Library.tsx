@@ -34,6 +34,7 @@ export function Library({
   embedded = false,
   notice,
   actions,
+  toolbarAction,
   homeHref,
 }: {
   books: Book[];
@@ -43,7 +44,9 @@ export function Library({
   notice?: string;
   /** Where the name in the top bar goes (the page it belongs to). Without it, the name is not a link. */
   homeHref?: string;
-  /** The buttons at the end of the top bar (add a book, sign out, language...). Without them there is no top bar. */
+  /** The main action, beside the filters (add a book). */
+  toolbarAction?: ReactNode;
+  /** The buttons at the end of the top bar (backup, language, sign out...). Without them there is no top bar. */
   actions?: ReactNode;
   onUpdateBook?: (id: string, patch: BookPatch) => void;
   /** Moves a book to a place in her own order (0 is first). Without it the order cannot be changed. */
@@ -165,7 +168,8 @@ export function Library({
           onGenre={(genre) => transition.run(() => search.setGenre(genre))}
           onClear={() => transition.run(search.clear)}
         />
-        <div>
+        <div className="flex items-center gap-2">
+          {toolbarAction}
           <p id={labelId} className="sr-only">
             {t("view.label")}
           </p>

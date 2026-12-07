@@ -572,24 +572,25 @@ export const SaysWhenABookGoesToTheWishlist = meta.story({
   },
 });
 
-/** The top bar of a signed-in person: the name, "Add a book", "Import and backup", "Sign out" and the language, above the search and the view switch. */
+/** The top bar of a signed-in person: the name, "Import and backup", the language switch and "Sign out" in the corner; below it the search, the filters, "Add a book" and the view switch. */
 export const SignedInTopBar = meta.story({
   args: {
     homeHref: "/library",
+    toolbarAction: <AddBookLink />,
     actions: (
       <>
-        <AddBookLink />
         <BackupLink />
-        <SignOutButton />
         <LanguageToggle />
+        <SignOutButton />
       </>
     ),
   },
   decorators: [withAuth(signedInState)],
   play: async ({ canvas }) => {
     const header = within(canvas.getByRole("banner"));
+    // "Add a book" sits beside the filters, not in the top bar.
     await expect(
-      header.getByRole("link", { name: /Adicionar um livro|Add a book/ }),
+      canvas.getByRole("link", { name: /Adicionar um livro|Add a book/ }),
     ).toBeVisible();
     await expect(
       header.getByRole("link", { name: /Importar|Import/ }),
