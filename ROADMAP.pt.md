@@ -60,8 +60,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Adicionar, ver, editar e apagar um livro à mão
 - [x] Ao clicar num livro em qualquer vista (estante, carrossel ou grelha): a capa aparece à esquerda e um cartão à direita com o título, o ano, a sinopse, a avaliação dela e mais, com um botão "Ver detalhes"
 - [x] Uma página dedicada a cada livro (`/books/[id]`) onde se pode editar todos os campos
-- [x] Mudar a ordem dos livros à mão com os botões "Mover para trás" e "Mover para a frente" (em todas as vistas, e com o teclado) e guardar a ordem dela
-- [ ] Arrastar um livro para outro sítio (na grelha e na estante), além dos botões
+- [x] Mudar a ordem dos livros arrastando um livro para outro sítio (na grelha e na estante; com o teclado, Alt e as setas) e guardar a ordem dela
 - [x] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
 - [x] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais" (na grelha; a estante e o carrossel mostram todos os livros)
 - [x] Marcar o que ainda não sincronizou, e testar a edição sem internet

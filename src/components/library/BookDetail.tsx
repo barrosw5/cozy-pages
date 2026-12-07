@@ -7,8 +7,7 @@ import { bookStatusSchema, type Book, type BookStatus } from "@/lib/books";
 
 /**
  * The open book's card: title, authors, year, synopsis, her rating and notes,
- * with a way to change its status, a link to its own page and, when she is
- * ordering the shelf, buttons to move it earlier or later. The cover is not
+ * with a way to change its status and a link to its own page. The cover is not
  * here: it is the book itself (in 3D) or the picture beside the card (in the grid).
  */
 export function BookDetail({
@@ -16,7 +15,6 @@ export function BookDetail({
   onClose,
   onStatus,
   pending = false,
-  reorder,
 }: {
   book: Book;
   onClose: () => void;
@@ -24,12 +22,6 @@ export function BookDetail({
   onStatus?: (status: BookStatus) => void;
   /** Whether a change to this book has not reached the server yet. */
   pending?: boolean;
-  /** Buttons to move the book in her own order. Leave out when the order cannot be changed now. */
-  reorder?: {
-    canMoveEarlier: boolean;
-    canMoveLater: boolean;
-    onMove: (direction: -1 | 1) => void;
-  };
 }) {
   const t = useTranslations("Library");
   const facts = [
@@ -123,26 +115,6 @@ export function BookDetail({
         >
           {t("seeDetails")}
         </Link>
-        {reorder && (
-          <>
-            <button
-              type="button"
-              disabled={!reorder.canMoveEarlier}
-              onClick={() => reorder.onMove(-1)}
-              className={`${button} border border-border hover:bg-background disabled:opacity-50`}
-            >
-              {t("moveEarlier")}
-            </button>
-            <button
-              type="button"
-              disabled={!reorder.canMoveLater}
-              onClick={() => reorder.onMove(1)}
-              className={`${button} border border-border hover:bg-background disabled:opacity-50`}
-            >
-              {t("moveLater")}
-            </button>
-          </>
-        )}
       </div>
     </article>
   );

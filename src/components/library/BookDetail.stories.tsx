@@ -51,21 +51,6 @@ export const NotSynced = meta.story({
   },
 });
 
-/** In her own order, buttons move the book earlier or later (the first book cannot go earlier). */
-export const Reorderable = meta.story({
-  args: {
-    reorder: { canMoveEarlier: false, canMoveLater: true, onMove: fn() },
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: /Mover para antes|Move earlier/ }),
-    ).toBeDisabled();
-    await expect(
-      canvas.getByRole("button", { name: /Mover para depois|Move later/ }),
-    ).toBeEnabled();
-  },
-});
-
 /** At night. */
 export const Night = meta.story({
   args: { onStatus: fn() },
@@ -82,17 +67,5 @@ export const PicksAStatus = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("radio", { name: /A ler|Reading/ }));
     await expect(args.onStatus).toHaveBeenCalledWith("reading");
-  },
-});
-
-/** Choosing a move calls the handler with the direction. */
-export const MovesLater = meta.story({
-  tags: ["!dev"],
-  args: { reorder: { canMoveEarlier: true, canMoveLater: true, onMove: fn() } },
-  play: async ({ canvas, args }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Mover para depois|Move later/ }),
-    );
-    await expect(args.reorder?.onMove).toHaveBeenCalledWith(1);
   },
 });

@@ -59,8 +59,6 @@
     "notSyncedYet": "Ainda não sincronizado",
     "seeDetails": "Ver detalhes",
     "synopsis": "Sinopse",
-    "moveEarlier": "Mover para antes",
-    "moveLater": "Mover para depois",
     "sortBy": "Ordenar por",
     "sort": {
       "custom": "A minha ordem",
@@ -72,7 +70,9 @@
     },
     "addBook": "Adicionar um livro",
     "loadFailed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
-    "showMore": "Mostrar mais livros"
+    "showMore": "Mostrar mais livros",
+    "reorderHint": "Arrasta um livro para outro sítio. Com o teclado, usa Alt e as setas.",
+    "movedTo": "{title} passou para a posição {position} de {count}"
   },
   "Book": {
     "back": "Voltar à biblioteca",

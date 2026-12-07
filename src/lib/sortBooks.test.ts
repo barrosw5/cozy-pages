@@ -5,6 +5,7 @@ import {
   positionForMove,
   positionOf,
   sortBooks,
+  moveItem,
 } from "./sortBooks";
 
 const book = (id: string, extra: Partial<Book> = {}): Book => ({
@@ -121,5 +122,22 @@ describe("positionForMove", () => {
 
   it("keeps the place inside the list when asked for one outside it", () => {
     expect(after("a", 99)).toBe("bca");
+  });
+});
+
+describe("moveItem", () => {
+  const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  const order = (items: readonly { id: string }[]) =>
+    items.map((i) => i.id).join("");
+
+  it("puts an item in a new place, without changing the list", () => {
+    expect(order(moveItem(list, "a", 2))).toBe("bca");
+    expect(order(moveItem(list, "c", 0))).toBe("cab");
+    expect(order(list)).toBe("abc");
+  });
+
+  it("keeps the place inside the list, and ignores an unknown item", () => {
+    expect(order(moveItem(list, "a", 99))).toBe("bca");
+    expect(moveItem(list, "zzz", 0)).toEqual(list);
   });
 });

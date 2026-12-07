@@ -40,6 +40,7 @@ export function BookCover({
         src={book.coverUrl}
         alt=""
         aria-hidden="true"
+        draggable={false}
         className={`${frame} object-cover`}
       />
     );

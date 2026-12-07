@@ -59,8 +59,6 @@
     "notSyncedYet": "Not synced yet",
     "seeDetails": "See details",
     "synopsis": "Synopsis",
-    "moveEarlier": "Move earlier",
-    "moveLater": "Move later",
     "sortBy": "Sort by",
     "sort": {
       "custom": "My order",
@@ -72,7 +70,9 @@
     },
     "addBook": "Add a book",
     "loadFailed": "Could not load your library. Check your connection and try again.",
-    "showMore": "Show more books"
+    "showMore": "Show more books",
+    "reorderHint": "Drag a book to a new place. With the keyboard, use Alt and the arrow keys.",
+    "movedTo": "{title} moved to position {position} of {count}"
   },
   "Book": {
     "back": "Back to the library",

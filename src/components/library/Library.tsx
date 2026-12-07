@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   libraryViewSchema,
   useLibraryView,
   type LibraryView,
 } from "@/hooks/useLibraryView";
+import { useGridDrag } from "@/hooks/useGridDrag";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
@@ -64,27 +65,52 @@ export function Library({
   const [gridOpenId, setGridOpenId] = useState<string | null>(null);
   const [gridLimit, setGridLimit] = useState(GRID_PAGE);
   const gridBook = search.results.find((book) => book.id === gridOpenId);
-  const detailProps = (book: Book) => {
-    const position = search.results.findIndex((b) => b.id === book.id);
-    return {
-      book,
-      pending: pendingIds?.has(book.id),
-      onStatus:
-        onUpdateBook &&
-        ((status: Book["status"]) => onUpdateBook(book.id, { status })),
-      reorder: canReorder
-        ? {
-            canMoveEarlier: position > 0,
-            canMoveLater: position < search.results.length - 1,
-            onMove: (direction: -1 | 1) =>
-              onMoveBook(book.id, position + direction),
-          }
-        : undefined,
-    };
+  const detailProps = (book: Book) => ({
+    book,
+    pending: pendingIds?.has(book.id),
+    onStatus:
+      onUpdateBook &&
+      ((status: Book["status"]) => onUpdateBook(book.id, { status })),
+  });
+  // What a screen reader hears after a book is moved.
+  const [moved, setMoved] = useState("");
+  const moveBook = (id: string, toIndex: number) => {
+    const at = Math.max(0, Math.min(search.results.length - 1, toIndex));
+    const book = search.results.find((candidate) => candidate.id === id);
+    if (!book || !onMoveBook) return;
+    onMoveBook(id, at);
+    setMoved(
+      t("movedTo", {
+        title: book.title,
+        position: at + 1,
+        count: search.results.length,
+      }),
+    );
+  };
+  const gridDrag = useGridDrag({
+    enabled: canReorder && view === "grid",
+    ids: search.results.slice(0, gridLimit).map((book) => book.id),
+    onDrop: moveBook,
+  });
+  // Alt and the arrows move the book that has focus, in every view.
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!canReorder || !event.altKey) return;
+    const step =
+      event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+    const card = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-book-id]",
+    );
+    if (step === 0 || !card?.dataset.bookId) return;
+    event.preventDefault();
+    const id = card.dataset.bookId;
+    moveBook(id, search.results.findIndex((book) => book.id === id) + step);
   };
 
   return (
-    <div className="flex flex-1 flex-col md:h-svh md:overflow-hidden">
+    <div
+      onKeyDown={onKeyDown}
+      className="flex flex-1 flex-col md:h-svh md:overflow-hidden"
+    >
       <div className="flex flex-col gap-4 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
         <LibraryFilters
           filters={search.filters}
@@ -150,6 +176,14 @@ export function Library({
           {notice}
         </p>
       )}
+      {canReorder && (
+        <p className="px-4 pt-2 font-sans text-sm text-muted md:px-6">
+          {t("reorderHint")}
+        </p>
+      )}
+      <p role="status" className="sr-only">
+        {moved}
+      </p>
       {noMatches && (
         <p
           role="status"
@@ -170,6 +204,8 @@ export function Library({
             active={view !== "grid"}
             defaultOpenId={defaultOpenId}
             detailFor={detailProps}
+            canReorder={canReorder}
+            onMoveBook={moveBook}
           />
         </div>
       )}
@@ -185,7 +221,12 @@ export function Library({
           <BookGrid
             books={search.results.slice(0, gridLimit)}
             pendingIds={pendingIds}
-            onOpen={setGridOpenId}
+            // The click that ends a drag must not open the book.
+            onOpen={(id) => {
+              if (!gridDrag.wasDragged()) setGridOpenId(id);
+            }}
+            drag={gridDrag.drag}
+            onDragStart={canReorder ? gridDrag.start : undefined}
           />
           {search.results.length > gridLimit && (
             <div className="flex justify-center px-4 pb-8">

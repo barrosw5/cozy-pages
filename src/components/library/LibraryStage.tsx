@@ -36,6 +36,8 @@ export function LibraryStage({
   active,
   defaultOpenId = null,
   detailFor,
+  canReorder = false,
+  onMoveBook,
 }: {
   /** All the books, so the scene keeps them all and animates the ones put aside. */
   books: Book[];
@@ -47,6 +49,10 @@ export function LibraryStage({
   /** The book that starts open (for a story or a link). */
   defaultOpenId?: string | null;
   /** What the card of a book needs (status change, order buttons, sync mark). */
+  /** Whether books can be dragged to another place (her own order, no filters). */
+  canReorder?: boolean;
+  /** Called with a book and the index it was dropped on. */
+  onMoveBook?: (id: string, toIndex: number) => void;
   detailFor: (book: Book) => Omit<ComponentProps<typeof BookDetail>, "onClose">;
 }) {
   const t = useTranslations("Library");
@@ -84,7 +90,8 @@ export function LibraryStage({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (view !== "carousel") return;
+    // Alt and the arrows move a book, they do not turn the carousel.
+    if (view !== "carousel" || event.altKey) return;
     if (event.key === "ArrowRight") carousel.step(1);
     else if (event.key === "ArrowLeft") carousel.step(-1);
   };
@@ -144,6 +151,8 @@ export function LibraryStage({
                     onSelect={select}
                     onClose={close}
                     onHover={setHoverId}
+                    canReorder={canReorder && onMoveBook !== undefined}
+                    onMove={(id, index) => onMoveBook?.(id, index)}
                   />
                 )}
               </Suspense>

@@ -101,3 +101,23 @@ export function positionForMove(
     after && positionOf(after),
   );
 }
+
+/**
+ * Puts one item in a new place in a list (for the preview while a book is dragged).
+ *
+ * @param list - The list (not changed).
+ * @param id - The id of the item to move.
+ * @param toIndex - Where it should stand in the new list (0 is first).
+ * @returns A new list (a copy of the list when the item is not in it).
+ */
+export function moveItem<T extends { id: string }>(
+  list: readonly T[],
+  id: string,
+  toIndex: number,
+): T[] {
+  const item = list.find((candidate) => candidate.id === id);
+  if (!item) return [...list];
+  const others = list.filter((candidate) => candidate.id !== id);
+  const at = Math.max(0, Math.min(others.length, toIndex));
+  return [...others.slice(0, at), item, ...others.slice(at)];
+}
