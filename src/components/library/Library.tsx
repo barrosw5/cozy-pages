@@ -33,6 +33,7 @@ export function Library({
   pendingIds,
   detailsHref,
   embedded = false,
+  persistKey,
   notice,
   actions,
   toolbarAction,
@@ -59,20 +60,28 @@ export function Library({
   pendingIds?: ReadonlySet<string>;
   /** Where "See details" goes in a book's card. Defaults to the book's own page; `null` hides it (the demo has no pages). */
   detailsHref?: string | null;
+  /** Where to keep the view, the sort and the filters on this device, so a reload or a change of language comes back to the same place. Leave out to keep nothing (the demo and the home page). */
+  persistKey?: string;
   /** Shown inside another page (the home page) instead of filling the screen: it takes the height of its frame and skips the full-screen loading screen. */
   embedded?: boolean;
   initialView?: LibraryView;
 }) {
   const t = useTranslations("Library");
-  const { view, setView } = useLibraryView(initialView);
+  const { view, setView } = useLibraryView(
+    initialView,
+    persistKey && `${persistKey}-view`,
+  );
   const labelId = useId();
   const name = useId();
-  const search = useLibraryFilters(books);
+  const search = useLibraryFilters(
+    books,
+    persistKey && `${persistKey}-filters`,
+  );
   // The 3D stage is slow to build, so once it has been shown it stays (hidden)
   // and coming back to it is instant.
-  const [stageBuilt, setStageBuilt] = useState(initialView !== "grid");
+  const [stageBuilt, setStageBuilt] = useState(view !== "grid");
   const [stageView, setStageView] = useState<"shelf" | "carousel">(
-    initialView === "carousel" ? "carousel" : "shelf",
+    view === "carousel" ? "carousel" : "shelf",
   );
   // In the grid, a search glides the cards that stay and fades the others.
   const transition = useViewTransition(view === "grid");

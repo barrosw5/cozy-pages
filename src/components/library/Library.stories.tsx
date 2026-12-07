@@ -698,3 +698,36 @@ export const ShareButtonWithTheWishlist = meta.story({
     ).toBeVisible();
   },
 });
+
+/** Stands for a reload: the library is thrown away and built again, with the same place to keep its view. */
+function ReloadingLibrary({ books }: { books: Book[] }) {
+  const [round, setRound] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setRound((n) => n + 1)}>
+        Reload
+      </button>
+      <Library key={round} books={books} persistKey="story-reload" />
+    </>
+  );
+}
+
+/** Regression: the view she chose is still there after a reload (or a change of language); it used to go back to the shelf. */
+export const RemembersTheViewAfterAReload = meta.story({
+  tags: ["!dev"],
+  render: (args) => <ReloadingLibrary books={args.books} />,
+  play: async ({ canvas }) => {
+    localStorage.removeItem("story-reload-view");
+    await userEvent.click(
+      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
+    );
+    await expect(
+      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
+    ).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Reload" }));
+    await expect(
+      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
+    ).toBeChecked();
+    localStorage.removeItem("story-reload-view");
+  },
+});

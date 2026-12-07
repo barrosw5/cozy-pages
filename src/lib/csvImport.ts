@@ -370,6 +370,7 @@ function markDuplicate(
     isbn: input.isbn,
     title: input.title,
     authors: input.authors,
+    volume: input.volume,
   };
   const inLibrary = findDuplicate(existing, candidate);
   if (inLibrary) return { kind: "library", title: inLibrary.title };

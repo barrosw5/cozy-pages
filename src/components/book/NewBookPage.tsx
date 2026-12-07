@@ -64,6 +64,9 @@ function NewBookForm() {
     isbn: form.values.isbn,
     title: form.values.title,
     authors: [form.values.authors.split(",")[0] ?? ""],
+    volume: /^[0-9]+$/.test(form.values.volume.trim())
+      ? Number(form.values.volume)
+      : undefined,
   });
 
   return (

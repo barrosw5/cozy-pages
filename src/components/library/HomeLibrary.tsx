@@ -44,6 +44,8 @@ export function HomeLibrary() {
       onMoveBook={move}
       // `?home` keeps the home page from sending a signed-in person straight back here.
       homeHref="/?home"
+      // She comes back to the same view and filters after a reload or a change of language.
+      persistKey="cozypages-library"
       notice={demo ? t("demoNote") : undefined}
       // Sharing the wishlist makes no sense for the demo books.
       shareAction={demo ? undefined : <ShareWishlistButton />}

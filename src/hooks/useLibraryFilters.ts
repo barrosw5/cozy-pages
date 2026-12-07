@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-import type { Book, BookStatus } from "@/lib/books";
+import { useEffect, useMemo, useState } from "react";
+import { z } from "zod";
+import { bookStatusSchema, type Book, type BookStatus } from "@/lib/books";
 import {
   filterBooks,
   genresOf,
@@ -12,17 +13,30 @@ import {
   type BookFilters,
 } from "@/lib/filterBooks";
 import { isGenre } from "@/lib/genres";
-import { sortBooks, type SortKey } from "@/lib/sortBooks";
+import { readStored, writeStored } from "@/lib/persisted";
+import { SORT_KEYS, sortBooks, type SortKey } from "@/lib/sortBooks";
+
+/** What is kept of the filters on this device: not the words she typed, which are for now. */
+const keptSchema = z.object({
+  sort: z.enum(SORT_KEYS),
+  statuses: z.array(bookStatusSchema),
+  genre: z.string().nullable(),
+});
 
 /**
  * The search, filters and sorting of the library, and the books that pass them.
  *
  * @param books - All the books.
+ * @param persistKey - Where to keep the sort, the status filter and the genre on this device, so a
+ *   reload or a change of language comes back to the same list. Leave out to keep nothing.
  * @returns The filters and the sort, the functions that change them, the genres
  *   that exist, `sorted` (the books that can show, in the chosen order: the wishlist
  *   only when its status is chosen) and `results` (the books that match, in that same order).
  */
-export function useLibraryFilters(books: Book[]): {
+export function useLibraryFilters(
+  books: Book[],
+  persistKey?: string,
+): {
   filters: BookFilters;
   active: boolean;
   genres: string[];
@@ -38,8 +52,32 @@ export function useLibraryFilters(books: Book[]): {
   const genreNames = useTranslations("Genres");
   const genreText = (genre: string) =>
     isGenre(genre) ? genreNames(genre) : genre;
-  const [filters, setFilters] = useState<BookFilters>(NO_FILTERS);
-  const [sort, setSort] = useState<SortKey>("custom");
+  const kept = useMemo(
+    () =>
+      persistKey
+        ? readStored(persistKey, keptSchema, {
+            sort: "custom",
+            statuses: [],
+            genre: null,
+          })
+        : null,
+    [persistKey],
+  );
+  const [filters, setFilters] = useState<BookFilters>(() =>
+    kept
+      ? { ...NO_FILTERS, statuses: kept.statuses, genre: kept.genre }
+      : NO_FILTERS,
+  );
+  const [sort, setSort] = useState<SortKey>(kept?.sort ?? "custom");
+  useEffect(() => {
+    if (persistKey) {
+      writeStored(persistKey, {
+        sort,
+        statuses: filters.statuses,
+        genre: filters.genre,
+      });
+    }
+  }, [persistKey, sort, filters.statuses, filters.genre]);
   // The wishlist is a shelf of its own: it is part of the library only when its status is chosen.
   const shelf = useMemo(() => shelfBooks(books, filters), [books, filters]);
   const sorted = useMemo(() => sortBooks(shelf, sort), [shelf, sort]);

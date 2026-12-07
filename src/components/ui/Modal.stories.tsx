@@ -1,4 +1,4 @@
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { Modal } from "./Modal";
 
@@ -35,7 +35,7 @@ export const Closes = meta.story({
     await userEvent.click(
       within(dialog).getByRole("button", { name: /Fechar|Close/ }),
     );
-    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
   },
 });
 
