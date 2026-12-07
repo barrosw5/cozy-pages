@@ -19,7 +19,7 @@ import {
 } from "@/lib/demoStore";
 import type { BookRepository } from "@/lib/repo/bookRepository";
 import { createFirestoreBookRepository } from "@/lib/repo/firestoreBookRepository";
-import { positionForMove, sortBooks } from "@/lib/sortBooks";
+import { positionForShelfMove } from "@/lib/sortBooks";
 import { reportWriteError } from "@/lib/writeErrors";
 import { useAuth } from "./useAuth";
 
@@ -36,9 +36,11 @@ export type LibraryBooks = {
   pendingIds: ReadonlySet<string>;
   /** Adds a book. Returns its id, or `null` if the input is not valid. */
   add: (input: BookInput) => string | null;
+  /** Adds many books at once. Returns their ids, or `null` if one is not valid (then none is added). */
+  addMany: (inputs: readonly BookInput[]) => string[] | null;
   update: (id: string, patch: BookPatch) => void;
   remove: (id: string) => void;
-  /** Moves a book to a place (0 is first) in her own order. */
+  /** Moves a book to a place (0 is first) in her own order, counting only the books on the shelf (not the wishlist). */
   move: (id: string, toIndex: number) => void;
 };
 
@@ -127,6 +129,19 @@ export function useLibraryBooks(): LibraryBooks {
     [repository],
   );
 
+  const addMany = useCallback(
+    (inputs: readonly BookInput[]) => {
+      try {
+        const added = repository?.addMany(inputs);
+        added?.synced.catch(refused);
+        return added?.ids ?? null;
+      } catch {
+        return null;
+      }
+    },
+    [repository],
+  );
+
   const remove = useCallback(
     (id: string) => {
       if (demo) {
@@ -140,7 +155,7 @@ export function useLibraryBooks(): LibraryBooks {
 
   const move = useCallback(
     (id: string, toIndex: number) => {
-      const position = positionForMove(sortBooks(books, "custom"), id, toIndex);
+      const position = positionForShelfMove(books, id, toIndex);
       if (position !== null) update(id, { position });
     },
     [books, update],
@@ -153,6 +168,7 @@ export function useLibraryBooks(): LibraryBooks {
     failed,
     pendingIds,
     add,
+    addMany,
     update,
     remove,
     move,

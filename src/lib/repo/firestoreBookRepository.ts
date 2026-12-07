@@ -6,6 +6,7 @@ import {
   onSnapshot,
   setDoc,
   updateDoc,
+  writeBatch,
   type Firestore,
 } from "firebase/firestore";
 import {
@@ -14,7 +15,12 @@ import {
   toNewStoredBook,
   type Book,
 } from "../books";
+import { chunkBy } from "../chunk";
 import type { BookRepository, WriteResult } from "./bookRepository";
+
+/** Firestore takes 500 writes and about 10 MiB in a batch: stay well under both (a cover picture can be 200 000 characters). */
+const BATCH_MAX_WRITES = 400;
+const BATCH_MAX_CHARS = 2_000_000;
 
 /**
  * Builds the book repository on top of Firestore. Books live at
@@ -57,6 +63,29 @@ export function createFirestoreBookRepository(
       const data = toNewStoredBook(input, now());
       const ref = doc(books);
       return { id: ref.id, synced: setDoc(ref, data) };
+    },
+
+    addMany(inputs) {
+      const stamp = now();
+      // Everything is checked before the first write, so a bad book stops the whole import.
+      const prepared = inputs.map((input) => ({
+        ref: doc(books),
+        data: toNewStoredBook(input, stamp),
+      }));
+      const groups = chunkBy(
+        prepared,
+        ({ data }) => JSON.stringify(data).length,
+        BATCH_MAX_WRITES,
+        BATCH_MAX_CHARS,
+      );
+      const synced = Promise.all(
+        groups.map((group) => {
+          const batch = writeBatch(db);
+          for (const { ref, data } of group) batch.set(ref, data);
+          return batch.commit();
+        }),
+      ).then(() => undefined);
+      return { ids: prepared.map(({ ref }) => ref.id), synced };
     },
 
     update(id, patch) {

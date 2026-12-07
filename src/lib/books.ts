@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { genreSchema } from "./genres";
 
 /** Where a book is in the person's life: wanted, owned, being read, or finished. */
 export const bookStatusSchema = z.enum([
@@ -57,10 +58,8 @@ const bookFields = {
   rating: z.number().int().min(1).max(BOOK_LIMITS.rating).optional(),
   // Where the book stands in her own order (smaller first). Without it, the book sorts by when it was added.
   position: z.number().finite().optional(),
-  genres: z
-    .array(z.string().trim().min(1).max(BOOK_LIMITS.genre))
-    .max(BOOK_LIMITS.genres)
-    .optional(),
+  // Chosen from the fixed list in `genres.ts` (a dropdown), so one genre is never written two ways.
+  genres: z.array(genreSchema).max(BOOK_LIMITS.genres).optional(),
   // The cover image, and the colour taken from it once (so the spine is right even offline).
   coverUrl: z
     .url({ protocol: /^https?$/ })
@@ -84,6 +83,8 @@ export const bookInputSchema = z.object({
   ...bookFields,
   authors: bookFields.authors.default([]),
   status: bookFields.status.default(DEFAULT_BOOK_STATUS),
+  // Only a restore gives it (a backup keeps when each book was added); a new book gets the current time.
+  createdAt: z.number().int().nonnegative().optional(),
 });
 export type BookInput = z.input<typeof bookInputSchema>;
 
@@ -98,6 +99,11 @@ export type BookPatch = z.input<typeof bookPatchSchema>;
 /** A book as saved in the database: its fields and two timestamps (ms since 1970). */
 export const storedBookSchema = z.object({
   ...bookFields,
+  // Read leniently: a book saved before the list existed may hold free text, and it must still open.
+  genres: z
+    .array(z.string().trim().min(1).max(BOOK_LIMITS.genre))
+    .max(BOOK_LIMITS.genres)
+    .optional(),
   createdAt: z.number().int().nonnegative(),
   updatedAt: z.number().int().nonnegative(),
 });
@@ -132,9 +138,10 @@ export function parseBook(id: string, data: unknown): Book | null {
  * @throws ZodError if the input is not a valid book (for example, no title).
  */
 export function toNewStoredBook(input: BookInput, now: number): StoredBook {
+  const parsed = bookInputSchema.parse(input);
   return stripUndefined({
-    ...bookInputSchema.parse(input),
-    createdAt: now,
+    ...parsed,
+    createdAt: parsed.createdAt ?? now,
     updatedAt: now,
   });
 }

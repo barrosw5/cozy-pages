@@ -1,11 +1,13 @@
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
+import { withAuth } from "../fixtures/auth";
 import { SiteHeader } from "./SiteHeader";
 
 const meta = preview.meta({
   title: "Home/SiteHeader",
   component: SiteHeader,
   parameters: { layout: "fullscreen" },
+  decorators: [withAuth({ status: "signedOut" })],
 });
 
 /** The logo, the way to the features, the other language, "Sign in" and "Try it". */

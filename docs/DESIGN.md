@@ -4,7 +4,7 @@
 
 A biblioteca é um **quarto aconchegante em 3D** (Three.js): prateleiras de madeira abertas, presas a uma parede, com os livros de pé lado a lado e alguns encostados uns aos outros, como no desenho de referência. Ao passar o rato (ou com o foco do teclado) o livro avança um pouco, sem sair do sítio. Ao escolhê-lo, a câmara e a estante ficam onde estão: é o livro que vem devagar na nossa direção, roda para mostrar a capa à esquerda, e à direita (em baixo no telemóvel) aparece em fade o cartão com título, autor e notas (sem a capa, que já está no livro). Clicar na parede, ou em "Fechar", volta tudo ao sítio. A grelha de cartões e o carrossel horizontal são vistas alternativas da mesma biblioteca.
 
-Ao abrir, um ecrã de loading ("a abrir a tua biblioteca") cobre a página até tudo estar carregado, e só depois mostra a estante já no sítio. Sem WebGL, os livros aparecem em lista (não há versão 2D da estante).
+Ao abrir, a página aparece toda (barra de topo, pesquisa, filtros) e só a **zona do 3D** mostra o ecrã de loading ("a abrir a tua biblioteca"), que desaparece em fade quando a cena já foi desenhada algumas vezes (shaders compilados, texturas enviadas). Nesse momento os livros entram na estante, um a seguir ao outro, vindos da frente e de cima. Não há ecrã de loading a tapar a página inteira, nem ao recarregar (por exemplo, ao mudar de idioma).
 
 ## Dia e noite
 
@@ -75,6 +75,21 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Géneros:** cada livro tem uma lista opcional `genres` (até 10, com as regras do Firestore a validar o tamanho).
 - **Mudar de vista:** a estante 3D, depois de aparecer uma vez, fica escondida em vez de ser destruída, por isso voltar a ela é instantâneo.
 
+## Barra de topo e lista de desejos
+
+- **Duas filas, cada uma com um só trabalho.** A de cima é a da app: o nome (que leva à página do produto, `/?home`, que não manda quem tem sessão de volta para a biblioteca; lá, o botão "A minha biblioteca" volta) à esquerda e, à direita, "Importar e cópia de segurança", o seletor de idioma e "Sair" (com o ícone de sair), que fica sempre no canto superior direito. A de baixo é a do que se vê: pesquisa, filtros e ordenação, depois "Adicionar um livro" (o botão principal, cheio, à direita dos filtros) e o seletor de vista (estante, grelha, carrossel). No telemóvel, "Adicionar", "Importar" e "Sair" mostram só o ícone (o nome fica para os leitores de ecrã) para tudo caber em 360 px; na demonstração só há "Entrar" e o seletor de idioma. Sem botões (a página inicial) não há fila de cima.
+- **Seletor de idioma:** um interruptor "PT | EN" em que o realce desliza para o idioma da página (com a animação do resto da app, parada com `prefers-reduced-motion`). É uma só ligação, chamada pelo idioma para onde vai ("English", "Português"), e mantém a página onde está. Está sempre à esquerda de "Sair" ou, nas outras páginas, no canto superior direito.
+- **A lista de desejos é uma prateleira à parte.** Os livros com o estado "lista de desejos" não aparecem na estante, na grelha nem no carrossel: só aparecem quando o filtro de estado inclui "Lista de desejos" (`shelfBooks`, em `src/lib/filterBooks.ts`). Não contam para a ordem da biblioteca ao arrastar (`positionForShelfMove`). Uma biblioteca que só tem livros desejados diz onde eles estão em vez de parecer vazia, e um livro que passa para a lista de desejos a partir do cartão avisa para onde foi, em vez de desaparecer.
+
+## Importar e cópia de segurança
+
+- **Onde:** `/library/backup` (fora dos motores de busca, como a biblioteca), com o botão na barra de topo.
+- **Exportar:** o JSON guarda tudo (também as capas escolhidas no aparelho, a cor da lombada, a ordem dela e a data em que cada livro foi juntado) com um `format` e uma `version`, e serve para restaurar; o CSV abre no Excel (UTF-8 com BOM, sem imagens, e com um apóstrofo antes de texto que começa por `=`, `+`, `-` ou `@` para o Excel não o correr como fórmula). Os livros de demonstração nunca se exportam.
+- **Importar:** aceita o CSV do Excel em português (separador `;`, acentos em Windows-1252) e o de outros programas (`,`). As colunas são reconhecidas pelo cabeçalho em português e inglês e podem ser corrigidas à mão. Só o título é obrigatório: uma célula ilegível (um ISBN que o Excel estragou para `9.78E+12`, uma avaliação de 9, um género fora da lista) fica de fora com um aviso e o livro entra na mesma; uma linha sem título é um erro. Vários autores separam-se por `;`, `|` ou `&` (uma vírgula fica dentro do nome: "Harari, Yuval").
+- **Pré-visualização antes de guardar:** linhas lidas, prontas, repetidas e com erros, com o número da linha da folha (a primeira é a 2). Os repetidos (mesmo ISBN, ou mesmo título e primeiro autor, na biblioteca ou numa linha anterior) ficam de fora, a não ser que se peça para os juntar. Restaurar um JSON usa a mesma pré-visualização e valida cada livro como se tivesse sido escrito à mão; o que não passa fica de fora e é dito.
+- **Ordem:** os livros importados ficam no fim da biblioteca, pela ordem do ficheiro (ou pela ordem que o JSON guardava). São escritos em lotes (400 livros ou 2 milhões de caracteres), validados todos antes do primeiro.
+- **Capas:** depois de importar uma folha, procura-se a capa de cada livro sem capa, devagar, pelo título e autor (`/api/books/search`). Só entra uma correspondência certa, e a lombada ganha a cor dessa capa. Para sozinha se ficar sem internet, e pode ser parada. As sinopses não se importam (ver `docs/API.md`).
+
 ## Realismo (3D)
 
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.
@@ -86,7 +101,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 ## Página inicial (pública)
 
 - **Ideia:** a própria app é a imagem da página. O herói é a biblioteca verdadeira dentro de uma janela (`Library` em modo `embedded`, a mesma do "Experimentar"): pesquisa, filtros, as três vistas, cartão do livro e arrastar, com livros reais de vários idiomas e as capas verdadeiras (mostradas a partir da Open Library, nunca copiadas; a cor da lombada foi tirada de cada capa uma vez). Sem WebGL, as lombadas aparecem em HTML (`SpineRow`).
-- **Idioma:** o botão do globo (`LanguageToggle`) está sempre no canto superior direito (página inicial, biblioteca, demonstração, login e páginas dos livros) e mantém a página onde está. As sinopses e os géneros da demonstração seguem o idioma da página.
+- **Idioma:** o seletor de idioma PT | EN (`LanguageToggle`) está sempre no canto superior direito (página inicial, biblioteca, demonstração, login e páginas dos livros) e mantém a página onde está. As sinopses e os géneros da demonstração seguem o idioma da página.
 - **Assinatura:** as duas linhas douradas finas, como as faixas de folha de ouro de uma lombada (`foil-rule`), separam as secções. O logótipo são quatro livros numa prateleira, um deles inclinado, e o nome em Lora.
 - **Funcionalidades com exemplos vivos, não ilustrações:** cada uma mostra uma peça real da app (a pesquisa verdadeira, os cartões arrastáveis, o cartão do livro, a cena). A secção "A sala" muda de verdade a hora de toda a página (`useSkyPreview`) e a luz da estante 3D; sair da página volta à hora real.
 - **Ritmo:** secções alternadas (texto à esquerda, depois à direita) com exemplos de tamanhos diferentes. Texto de leitura em Lora; texto pequeno de interface em Geist.
@@ -103,3 +118,10 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Capa:** o botão "Escolher uma imagem" fica logo abaixo da pré-visualização; o endereço de uma imagem fica escondido atrás de "Usar o endereço de uma imagem", e abre sozinho quando já há um endereço.
 - **Guardar sempre à mão:** a barra com "Guardar" e "Cancelar" fica colada ao fundo do ecrã, por isso não é preciso descer o formulário todo. Se houver campos errados, diz que estão assinalados.
 - **Campos:** fundo de superfície (destacam-se da página), texto de 16 px (o teclado do telemóvel não faz zoom), teclado numérico em ano, páginas e ISBN.
+
+## Géneros
+
+- **Lista fechada:** os géneros de um livro vêm de uma lista fixa (`src/lib/genres.ts`, 31 géneros: romance, ficção, clássico, fantasia, poesia, história…), escolhidos num menu em que se podem marcar vários (até 10), nunca escritos à mão, para o mesmo género não aparecer de duas formas. O nome em cada idioma está nas mensagens (`Genres.<chave>`) e o livro guarda só a chave.
+- **Procura por ISBN:** as categorias que a Google Books devolve ("Fiction / Romance / General") são traduzidas para os géneros da lista (`genresFor`, no máximo 3); o que não corresponde a nenhum fica de fora.
+- **Livros antigos:** um livro guardado com texto livre ("Romance", "Clássico") continua a abrir. Ao editá-lo, o texto passa para o género da lista que significa (Romance → Romance, Clássico → Clássico); o que não corresponde a nenhum deixa de aparecer.
+- **Filtros e pesquisa:** o filtro por género e a pesquisa usam o nome no idioma da página.

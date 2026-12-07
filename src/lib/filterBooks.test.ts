@@ -6,6 +6,7 @@ import {
   hasFilters,
   NO_FILTERS,
   normalizeText,
+  shelfBooks,
 } from "./filterBooks";
 
 function book(id: string, title: string, extra: Partial<Book> = {}): Book {
@@ -111,5 +112,63 @@ describe("genresOf and hasFilters", () => {
     expect(hasFilters(NO_FILTERS)).toBe(false);
     expect(hasFilters({ ...NO_FILTERS, query: " " })).toBe(false);
     expect(hasFilters({ ...NO_FILTERS, genre: "Romance" })).toBe(true);
+  });
+});
+
+describe("filterBooks with genre names", () => {
+  it("searches a genre by the words the page gives it, not only by its saved key", () => {
+    const named: Book[] = [
+      {
+        id: "x",
+        title: "Untitled",
+        authors: [],
+        status: "owned",
+        genres: ["classic"],
+        createdAt: 0,
+        updatedAt: 0,
+      },
+    ];
+    const names: Record<string, string> = { classic: "Clássico" };
+    const query = (q: string) =>
+      filterBooks(
+        named,
+        { query: q, statuses: [], genre: null },
+        (g) => names[g] ?? g,
+      ).length;
+    expect(query("classico")).toBe(1);
+    expect(query("poetry")).toBe(0);
+    expect(
+      filterBooks(named, { query: "classic", statuses: [], genre: null }),
+    ).toHaveLength(1);
+  });
+});
+
+describe("the wishlist", () => {
+  const withWishlist = [
+    ...books,
+    book("4", "Dom Casmurro", { status: "wishlist", genres: ["Romance"] }),
+  ];
+
+  it("stays out of the library while no status is chosen", () => {
+    expect(ids(filterBooks(withWishlist, NO_FILTERS))).toEqual(["1", "2", "3"]);
+    expect(ids(shelfBooks(withWishlist, NO_FILTERS))).toEqual(["1", "2", "3"]);
+    // Not even a search that matches it brings it in.
+    expect(
+      ids(filterBooks(withWishlist, { ...NO_FILTERS, query: "casmurro" })),
+    ).toEqual([]);
+  });
+
+  it("shows when its status is chosen, alone or with others", () => {
+    expect(
+      ids(filterBooks(withWishlist, { ...NO_FILTERS, statuses: ["wishlist"] })),
+    ).toEqual(["4"]);
+    expect(
+      ids(
+        filterBooks(withWishlist, {
+          ...NO_FILTERS,
+          statuses: ["wishlist", "read"],
+        }),
+      ),
+    ).toEqual(["3", "4"]);
   });
 });

@@ -1,21 +1,10 @@
 import type { Book } from "./books";
+import type { Genre } from "./genres";
 
 const day = 24 * 60 * 60 * 1000;
 
 /** The languages the demo can speak. */
 export type DemoLocale = "pt" | "en";
-
-/** Genre names in each language, so a demo in Portuguese is not full of English words. */
-const GENRES = {
-  novel: { en: "Novel", pt: "Romance" },
-  classic: { en: "Classic", pt: "Clássico" },
-  poetry: { en: "Poetry", pt: "Poesia" },
-  history: { en: "History", pt: "História" },
-  essay: { en: "Essay", pt: "Ensaio" },
-  fantasy: { en: "Fantasy", pt: "Fantasia" },
-  fiction: { en: "Fiction", pt: "Ficção" },
-} as const;
-type Genre = keyof typeof GENRES;
 
 type Entry = {
   id: string;
@@ -338,7 +327,7 @@ const ENTRIES: Entry[] = [
 ];
 
 /**
- * Builds the demo books in a language: the synopses and the genre names are in that language.
+ * Builds the demo books in a language: the synopses are in that language (the genres are keys, named by the page).
  *
  * @param locale - `"pt"` or `"en"`.
  * @returns The demo books, each with its real cover and the colour of its spine.
@@ -353,7 +342,7 @@ export function demoBooksFor(locale: DemoLocale): Book[] {
     pageCount: entry.pages,
     coverUrl: `https://covers.openlibrary.org/b/id/${entry.cover}-L.jpg`,
     spineColor: entry.spine,
-    genres: entry.genres.map((genre) => GENRES[genre][locale]),
+    genres: entry.genres,
     synopsis: entry.synopsis[locale],
     ...(entry.rating !== undefined ? { rating: entry.rating } : {}),
     createdAt: 1_700_000_000_000 + Number(entry.id) * day,

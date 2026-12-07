@@ -68,3 +68,72 @@ export async function lookupOpenLibrary(
   if (!response.ok) throw new Error(`Open Library answered ${response.status}`);
   return parseOpenLibrary(isbn, await response.json());
 }
+
+const searchSchema = z.object({
+  docs: z.array(z.unknown()).default([]),
+});
+const docSchema = z.object({
+  title: z.string(),
+  author_name: z.array(z.string()).optional(),
+  cover_i: z.number().int().positive().optional(),
+  first_publish_year: z.number().int().optional(),
+});
+
+/**
+ * Reads an Open Library "search.json" answer.
+ *
+ * @param json - The answer, which is not trusted.
+ * @returns Every usable entry, best first (their `isbn` is empty: the search did not ask for one).
+ */
+export function parseOpenLibrarySearch(json: unknown): LookupResult[] {
+  const answer = searchSchema.safeParse(json);
+  if (!answer.success) return [];
+  return answer.data.docs.flatMap((raw) => {
+    const doc = docSchema.safeParse(raw);
+    if (!doc.success || !doc.data.title.trim()) return [];
+    const { title, author_name, cover_i, first_publish_year } = doc.data;
+    return [
+      {
+        isbn: "",
+        title: title.trim(),
+        authors: (author_name ?? []).map((a) => a.trim()).filter(Boolean),
+        publishedYear: first_publish_year,
+        covers: cover_i
+          ? [
+              {
+                source: "openlibrary" as const,
+                url: `https://covers.openlibrary.org/b/id/${cover_i}-L.jpg`,
+              },
+            ]
+          : [],
+      },
+    ];
+  });
+}
+
+/**
+ * Searches Open Library by title and author (no key needed).
+ *
+ * @param title - The title.
+ * @param author - The first author, if known.
+ * @param fetchImpl - `fetch`, replaceable in tests.
+ * @returns The entries found, best first.
+ * @throws Error if Open Library cannot be reached.
+ */
+export async function searchOpenLibrary(
+  title: string,
+  author: string | undefined,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LookupResult[]> {
+  const url = new URL("https://openlibrary.org/search.json");
+  url.searchParams.set("title", title);
+  if (author) url.searchParams.set("author", author);
+  url.searchParams.set("limit", "5");
+  url.searchParams.set(
+    "fields",
+    "title,author_name,cover_i,first_publish_year",
+  );
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`Open Library answered ${response.status}`);
+  return parseOpenLibrarySearch(await response.json());
+}

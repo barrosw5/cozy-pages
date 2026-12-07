@@ -1,9 +1,14 @@
 import { useState, type ComponentProps } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { positionForMove, sortBooks } from "@/lib/sortBooks";
+import { positionForShelfMove } from "@/lib/sortBooks";
 import type { Book } from "@/lib/books";
 import preview from "../../../.storybook/preview";
+import { SignOutButton } from "../auth/SignOutButton";
+import { LanguageToggle } from "../shared/LanguageToggle";
+import { signedInState, withAuth } from "../fixtures/auth";
 import { sampleBooks } from "../fixtures/books";
+import { AddBookLink } from "./AddBookLink";
+import { BackupLink } from "./BackupLink";
 import { Library } from "./Library";
 
 const meta = preview.meta({
@@ -19,13 +24,17 @@ const bookButtons = (canvas: {
 
 const named = (list: Book[]) => list.length;
 
+/** The wishlist is kept apart: the library shows only the other books until its status is chosen. */
+const shelf = sampleBooks.filter((book) => book.status !== "wishlist");
+const wishlist = sampleBooks.filter((book) => book.status === "wishlist");
+
 /** The shelf: books standing on open wooden shelves, lit by the sun. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("radio", { name: /estante|shelf/i }),
     ).toBeChecked();
-    await expect(bookButtons(canvas)).toHaveLength(sampleBooks.length);
+    await expect(bookButtons(canvas)).toHaveLength(shelf.length);
   },
 });
 
@@ -33,9 +42,7 @@ export const Default = meta.story({
 export const Grid = meta.story({
   args: { initialView: "grid" },
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(
-      sampleBooks.length,
-    );
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(shelf.length);
   },
 });
 
@@ -95,11 +102,7 @@ function EditableLibrary({
       }
       onMoveBook={(id, toIndex) =>
         setCurrent((list) => {
-          const position = positionForMove(
-            sortBooks(list, "custom"),
-            id,
-            toIndex,
-          );
+          const position = positionForShelfMove(list, id, toIndex);
           return position === null
             ? list
             : list.map((book) =>
@@ -355,12 +358,14 @@ export const FiltersAndClears = meta.story({
     );
     await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: /Género|Genre/ }));
-    await userEvent.click(canvas.getByRole("option", { name: "Classic" }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: /Clássico|Classic/ }),
+    );
     await waitFor(() =>
       expect(canvas.getAllByRole("listitem")).toHaveLength(
         named(
           sampleBooks.filter(
-            (b) => b.status === "read" && b.genres?.includes("Classic"),
+            (b) => b.status === "read" && b.genres?.includes("classic"),
           ),
         ),
       ),
@@ -369,7 +374,7 @@ export const FiltersAndClears = meta.story({
       canvas.getByRole("button", { name: /Limpar filtros|Clear filters/ }),
     );
     await waitFor(() =>
-      expect(canvas.getAllByRole("listitem")).toHaveLength(sampleBooks.length),
+      expect(canvas.getAllByRole("listitem")).toHaveLength(shelf.length),
     );
   },
 });
@@ -460,7 +465,7 @@ export const ShowsMoreBooks = meta.story({
   args: {
     initialView: "grid",
     books: Array.from({ length: 30 }, (_, i) => ({
-      ...sampleBooks[i % sampleBooks.length]!,
+      ...shelf[i % shelf.length]!,
       id: `many-${i}`,
     })),
   },
@@ -474,5 +479,128 @@ export const ShowsMoreBooks = meta.story({
     await expect(
       canvas.queryByRole("button", { name: /Mostrar mais|Show more/ }),
     ).toBeNull();
+  },
+});
+
+/** The wishlist is a shelf of its own: none of its books show with the rest of the library. */
+export const WishlistIsApart = meta.story({
+  args: { initialView: "grid" },
+  play: async ({ canvas }) => {
+    await expect(wishlist.length).toBeGreaterThan(0);
+    for (const book of wishlist) {
+      await expect(canvas.queryByText(book.title)).toBeNull();
+    }
+  },
+});
+
+/** Choosing the wishlist status shows only the wishlist. */
+export const ShowsTheWishlist = meta.story({
+  tags: ["!dev"],
+  args: { initialView: "grid" },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Estado|Status/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
+    );
+    await waitFor(() =>
+      expect(canvas.getAllByRole("listitem")).toHaveLength(wishlist.length),
+    );
+    await expect(canvas.getByText(wishlist[0]!.title)).toBeVisible();
+  },
+});
+
+/** A library that only holds wishlist books says where they are, not that it is empty. */
+export const OnlyWishlist = meta.story({
+  args: { books: wishlist, initialView: "grid" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/fica à parte|kept apart/)).toBeVisible();
+  },
+});
+
+/** Regression: with a wishlist book between two others, dragging puts the book where it was dropped (the wishlist is not counted). */
+export const DragIgnoresTheWishlist = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    books: [
+      { ...shelf[0]!, id: "a", title: "Alpha", position: 10 },
+      {
+        ...shelf[1]!,
+        id: "w",
+        title: "Wish",
+        status: "wishlist",
+        position: 15,
+      },
+      { ...shelf[2]!, id: "b", title: "Bravo", position: 20 },
+      { ...shelf[3]!, id: "c", title: "Charlie", position: 30 },
+    ],
+  },
+  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  play: async ({ canvas }) => {
+    await expect(gridTitles(canvas)).toEqual(["Alpha", "Bravo", "Charlie"]);
+    canvas
+      .getAllByRole("heading", { level: 3 })[0]!
+      .querySelector("button")!
+      .focus();
+    // Alpha moves one place right: it must land after Bravo, not just past the wishlist book.
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+    await waitFor(() =>
+      expect(gridTitles(canvas)).toEqual(["Bravo", "Alpha", "Charlie"]),
+    );
+  },
+});
+
+/** Regression: moving a book to the wishlist from its card does not just make it vanish: it says where it went. */
+export const SaysWhenABookGoesToTheWishlist = meta.story({
+  tags: ["!dev"],
+  render: (args) => <EditableLibrary books={args.books} defaultOpenId="1" />,
+  play: async ({ canvas }) => {
+    const wish = await waitFor(
+      () => canvas.getByRole("radio", { name: /Lista de desejos|Wishlist/ }),
+      { timeout: 30000 },
+    );
+    await userEvent.click(wish);
+    await waitFor(() =>
+      expect(
+        canvas.getByText(
+          /passou para a lista de desejos|moved to the wishlist/,
+        ),
+      ).toBeInTheDocument(),
+    );
+  },
+});
+
+/** The top bar of a signed-in person: the name, "Import and backup", the language switch and "Sign out" in the corner; below it the search, the filters, "Add a book" and the view switch. */
+export const SignedInTopBar = meta.story({
+  args: {
+    homeHref: "/library",
+    toolbarAction: <AddBookLink />,
+    actions: (
+      <>
+        <BackupLink />
+        <LanguageToggle />
+        <SignOutButton />
+      </>
+    ),
+  },
+  decorators: [withAuth(signedInState)],
+  play: async ({ canvas }) => {
+    const header = within(canvas.getByRole("banner"));
+    // "Add a book" sits beside the filters, not in the top bar.
+    await expect(
+      canvas.getByRole("link", { name: /Adicionar um livro|Add a book/ }),
+    ).toBeVisible();
+    await expect(
+      header.getByRole("link", { name: /Importar|Import/ }),
+    ).toBeVisible();
+    await expect(
+      header.getByRole("button", { name: /Sair|Sign out/ }),
+    ).toBeVisible();
+    // The search and the view switch are a row of their own, below.
+    await expect(
+      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
+    ).toBeVisible();
   },
 });
