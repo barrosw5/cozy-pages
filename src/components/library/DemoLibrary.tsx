@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
+import { Wordmark } from "@/components/shared/Wordmark";
 import { Link } from "@/i18n/navigation";
 import type { BookPatch } from "@/lib/books";
 import { demoBooksForLocale } from "@/lib/demoBooks";
@@ -11,7 +12,7 @@ import { Library } from "./Library";
 
 /**
  * "Try it": the real library with sample books and no account. Everything works
- * (search, views, status, dragging books), but nothing is saved: a reload starts again.
+ * (the sheets, the menu, status, dragging books), but nothing is saved: a reload starts again.
  * `embedded` shows it inside the home page, as a window onto the app.
  */
 export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
@@ -31,28 +32,30 @@ export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
     if (position !== null) update(id, { position });
   };
 
-  const link =
-    "flex min-h-11 items-center rounded-card px-3 font-sans text-sm focus-visible:ring-2 focus-visible:ring-accent";
   return (
     <Library
       books={books}
       onUpdateBook={update}
       onMoveBook={move}
-      detailsHref={null}
-      homeHref="/"
       embedded={embedded}
       notice={embedded ? undefined : t("demo.notice")}
-      actions={
+      account={
         embedded ? undefined : (
-          <>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="rounded-card focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Wordmark nameClassName="max-sm:sr-only" />
+            </Link>
             <Link
               href="/login"
-              className={`${link} bg-accent font-medium text-accent-foreground`}
+              className="flex min-h-11 items-center rounded-card bg-accent px-3 font-sans text-sm font-medium text-accent-foreground shadow-lg focus-visible:ring-2 focus-visible:ring-accent"
             >
               {t("nav.signIn")}
             </Link>
             <LanguageToggle />
-          </>
+          </div>
         )
       }
     />

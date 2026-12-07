@@ -1,0 +1,20 @@
+[17:54:06.084] [INFO] storybook v11.0.2
+[17:54:06.483] [DEBUG] Command "yarn.cmd" not found, trying next variation...
+[17:54:06.532] [DEBUG] Command "yarn.exe" not found, trying next variation...
+[17:54:06.584] [DEBUG] Command "yarn.ps1" not found, trying next variation...
+[17:54:06.723] [DEBUG] Getting package.json info for C:/Users/barros/Documents/projects/cozy-pages/package.json...
+[17:54:06.837] [DEBUG] Could not determine @babel/preset-env version in use. In case of runtime errors with @babel/preset-env, you may need to set the babelRemoveBugfixes feature flag in your `main.ts` file.
+[17:54:07.020] [DEBUG] Serving static files from public at /
+[17:54:07.020] [DEBUG] Serving static files from src/components/fixtures/covers at /sample-covers
+[17:54:07.020] [INFO] Starting...
+[17:54:07.176] [DEBUG] Starting preview..
+[17:54:09.575] [DEBUG] Change detection: snapshotting Vite resolve config (restart required if vite.config.ts changes)
+[17:54:09.575] [DEBUG] Change detection: ignored 34 regex alias(es); related modules tracked as opaque-leaf.
+[17:54:09.575] [DEBUG] ChangeDetectionResolverFactory: skipped regex aliases [/^react$/, /^react\/jsx-runtime$/, /^react\/jsx-dev-runtime$/, /^react-dom$/, /^react-dom\/server$/, /^react-dom\/test-utils$/, /^react-dom\/client$/, /^react-dom\/cjs\/react-dom\.development\.js$/, /^react-dom\/server$/, /^react-dom(\/.*)?$/, /^react(\/.*)?$/, /^@storybook\/global$/, /^storybook\/test$/, /^storybook\/actions$/, /^storybook\/preview-api$/, /^storybook\/internal\/channels$/, /^storybook\/internal\/client-logger$/, /^storybook\/internal\/core-events$/, /^storybook\/internal\/preview-errors$/, /^storybook\/internal\/types$/, /^storybook\/internal\/preview-api$/, /^react$/, /^react\/jsx-runtime$/, /^react\/jsx-dev-runtime$/, /^react-dom$/, /^react-dom\/server$/, /^react-dom\/test-utils$/, /^react-dom\/client$/, /^react-dom\/cjs\/react-dom\.development\.js$/, /^react-dom\/server$/, /^react-dom(\/.*)?$/, /^react(\/.*)?$/, /^\/?@vite\/env/, /^\/?@vite\/client/]
+[17:54:09.675] [ERROR] Error: listen EADDRINUSE: address already in use 127.0.0.1:6006
+    at Server.setupListenHandle [as _listen2] (node:net:2390:16)
+    at listenInCluster (node:net:2499:12)
+    at node:net:2728:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[17:54:09.676] [WARN] Broken build, fix the error above.
+You may need to refresh the browser.

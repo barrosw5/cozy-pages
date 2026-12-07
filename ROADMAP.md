@@ -47,7 +47,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 5. Name and design
 
 - [x] Choose a new name (JustRead is already used): Cozypages, with the name, the domain and the GitHub name free
-- [x] Pick a tone and a main idea that does not look like every other app (first idea: shelves of book spines, where a spine opens to show the cover, the synopsis and the rating; a grid of cards and a horizontal carousel as other views)
+- [x] Pick a tone and a main idea that does not look like every other app (first idea: shelves of book spines, where a spine opens to show the cover, the synopsis and the rating; a grid of cards and a horizontal carousel as other views; both were dropped later for three pages, see step 14)
 - [x] Write `docs/DESIGN.md` and add the design tokens for type, spacing, corners and motion (the colours and themes are step 3)
 - [x] Rename the app everywhere (texts, repository, Vercel, Firebase display name)
 - [x] Replace the theme switch with a day and night cycle that follows the visitor's clock: the sun, the moon and a lamp light the 3D shelves, and the page colours change with them (this supersedes the switch from step 3)
@@ -58,11 +58,11 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 6. Library
 
 - [x] Add, view, edit and delete a book by hand
-- [x] Click a book in any view (shelf, carousel or grid): its cover shows on the left and a card on the right with the title, year, synopsis, her rating and more, plus a "See details" button
+- [x] Click a book on the shelf: it comes towards us, with a short card (title, author, collection, type, her rating, status, dates and notes) and an "Edit" button
 - [x] A dedicated page for each book (`/books/[id]`) where every field can be edited
-- [x] Reorder the books by dragging a book to a new place (in the grid and on the shelf; with the keyboard, Alt and the arrow keys) and keep her order
+- [x] Reorder the books by dragging a book to a new place (on the shelf; with the keyboard, Alt and the arrow keys) and keep her order
 - [x] A list with loading, empty and error states, and a quick status change
-- [x] Search (ignoring accents and case), filters, sorting and "show more" (in the grid; the shelf and the carousel show every book)
+- [x] Search (ignoring accents and case) and a menu to choose what to see, on the list page (the shelf shows every book)
 - [x] Mark what has not synced yet, and test editing with no Internet
 
 **Done when:** she adds, finds and edits a book with no help, and edits made offline are not lost.
@@ -108,7 +108,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 - [x] Dates, rating, review, current page and notes
 - [x] Re-reads and series (a series is its own thing, with its total, a filter and the volumes you are missing; the volume number shows at the foot of the spine)
-- [x] Statistics (books per year and per genre, pages read) and a yearly summary
+- [x] Statistics page: top 5 authors, favourite book, genres, the year she read most and a calendar of the days she finished a book
 
 **Done when:** the numbers match a manual count of a small sample.
 
@@ -131,8 +131,9 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 14. UX polish
 
-- [ ] Phone first: bottom navigation, a big "add" button, cards with covers
-- [ ] Desktop: side navigation, a grid of covers, keyboard shortcuts
+- [x] Redesign from her sketches: the whole screen is the 3D shelf, with the buttons in the corners (a menu to choose what to see, the account, the sheets, a big "add" button), three pages (shelves, list, statistics) and only the fields she keeps (title, author, collection, type, rating, status, notes; the ISBN stays hidden)
+- [x] Phone first: sheet tabs and a big "add" button in the corners, a list with covers
+- [ ] Desktop: keyboard shortcuts
 - [ ] Finished empty, loading and error states, and subtle animations
 - [ ] Lighthouse above 90 on mobile
 

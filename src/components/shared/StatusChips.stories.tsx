@@ -13,9 +13,7 @@ const meta = preview.meta({
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("radio")).toHaveLength(4);
-    await expect(
-      canvas.getByRole("radio", { name: /Tenho|Owned/ }),
-    ).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: /TBR/ })).toBeChecked();
   },
 });
 

@@ -1,8 +1,6 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import { MathUtils, type Group } from "three";
+import { useEffect, useMemo } from "react";
 import { roundedSlab } from "@/lib/bookGeometry";
 import { plasterMaps } from "@/lib/bookTextures";
 import type { PhotoTextures } from "@/hooks/usePhotoTextures";
@@ -12,24 +10,18 @@ import type { SceneColors } from "./Book3D";
 /**
  * The room: a painted plaster wall and floating walnut shelves, thick slabs
  * with softly rounded edges and real wood grain, fixed to the wall with hidden
- * supports (nothing shows underneath). When the carousel shows, the shelves
- * go down out of sight and only the wall stays.
+ * supports (nothing shows underneath).
  */
 export function Room3D({
   colors,
   photos,
   plan,
-  shelvesShown,
-  still,
 }: {
   colors: SceneColors;
   photos: PhotoTextures;
   /** The plan of the whole library, so the shelves stay where they are when books are filtered out. */
   plan: Pick<ShelfPlan, "shelfCount" | "shelfWidth">;
-  shelvesShown: boolean;
-  still: boolean;
 }) {
-  const invalidate = useThree((state) => state.invalidate);
   const plaster = useMemo(() => plasterMaps(colors.wall), [colors.wall]);
   useEffect(() => {
     plaster.map.repeat.set(4, 4);
@@ -55,23 +47,6 @@ export function Room3D({
     }
   }, [wood, plankLength]);
 
-  const shelves = useRef<Group>(null);
-  const slide = useRef(1);
-  useFrame((_, delta) => {
-    const group = shelves.current;
-    if (!group) return;
-    slide.current = MathUtils.damp(
-      slide.current,
-      shelvesShown ? 1 : 0,
-      still ? 1000 : 6,
-      delta,
-    );
-    // The shelves go down and out of sight (and come back up the same way).
-    group.position.y = -(1 - slide.current) * 6;
-    group.visible = slide.current > 0.01;
-    if (Math.abs(slide.current - (shelvesShown ? 1 : 0)) > 0.002) invalidate();
-  });
-
   return (
     <group>
       <mesh receiveShadow position={[0, 0, -SHELF.depth / 2]}>
@@ -83,7 +58,7 @@ export function Room3D({
           roughness={0.95}
         />
       </mesh>
-      <group ref={shelves}>
+      <group>
         {Array.from({ length: plan.shelfCount }, (_, i) => (
           <mesh
             key={i}

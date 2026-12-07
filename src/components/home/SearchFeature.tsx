@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { BookGrid } from "@/components/library/BookGrid";
-import { LibraryFilters } from "@/components/library/LibraryFilters";
-import { useLibraryFilters } from "@/hooks/useLibraryFilters";
+import { ListToolbar } from "@/components/library/ListToolbar";
+import { SheetFilterMenu } from "@/components/library/SheetFilterMenu";
+import { LIST_KINDS, useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { demoBooksForLocale } from "@/lib/demoBooks";
 import { FeatureSection } from "./FeatureSection";
 
@@ -11,8 +12,8 @@ import { FeatureSection } from "./FeatureSection";
 const SHOWN = 6;
 
 /**
- * "Find any book in a moment": the app's own search box, status and genre
- * filters and sorting, over the sample books, with the app's own cards for the results.
+ * "Find any book in a moment": the app's own search box and status menu over the
+ * sample books, with the app's own cards for the results.
  */
 export function SearchFeature() {
   const t = useTranslations("Home.search");
@@ -27,26 +28,27 @@ export function SearchFeature() {
       text={t("text")}
     >
       <div className="flex flex-col gap-4">
-        <LibraryFilters
-          filters={search.filters}
-          genres={search.genres}
-          series={[]}
-          active={search.active}
-          sort={search.sort}
-          onSort={search.setSort}
-          onQuery={search.setQuery}
-          onToggleStatus={search.toggleStatus}
-          onGenre={search.setGenre}
-          onSeries={search.setSeries}
-          onClear={search.clear}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SheetFilterMenu
+            filter={search.listFilter}
+            kinds={LIST_KINDS}
+            onChange={search.setListFilter}
+          />
+          <ListToolbar
+            query={search.query}
+            series={[]}
+            seriesId={null}
+            onQuery={search.setQuery}
+            onSeries={() => {}}
+          />
+        </div>
         <p role="status" className="font-sans text-sm tabular-nums text-muted">
-          {search.results.length === 0
+          {search.listBooks.length === 0
             ? t("none")
-            : t("results", { count: search.results.length })}
+            : t("results", { count: search.listBooks.length })}
         </p>
         <div className="min-h-96">
-          <BookGrid books={search.results.slice(0, SHOWN)} compact />
+          <BookGrid books={search.listBooks.slice(0, SHOWN)} compact />
         </div>
       </div>
     </FeatureSection>

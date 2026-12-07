@@ -6,57 +6,87 @@ import preview from "../../../.storybook/preview";
 import { SignOutButton } from "../auth/SignOutButton";
 import { LanguageToggle } from "../shared/LanguageToggle";
 import { signedInState, withAuth } from "../fixtures/auth";
-import { sampleBooks } from "../fixtures/books";
-import { AddBookLink } from "./AddBookLink";
+import { readBooks, sampleBooks } from "../fixtures/books";
+import { AccountMenu } from "./AccountMenu";
 import { BackupLink } from "./BackupLink";
-import { StatsLink } from "./StatsLink";
 import { Library } from "./Library";
 
 const meta = preview.meta({
   title: "Library/Library",
   component: Library,
   parameters: { layout: "fullscreen" },
-  args: { books: sampleBooks },
+  args: { books: [...sampleBooks, ...readBooks] },
 });
 
 const bookButtons = (canvas: {
   queryAllByRole: (role: string, o?: object) => HTMLElement[];
 }) => canvas.queryAllByRole("button", { name: /^(Abrir|Open) / });
 
-const named = (list: Book[]) => list.length;
+/** The wishlist is kept apart: the shelf shows only the other books. */
+const all = [...sampleBooks, ...readBooks];
+const shelf = all.filter((book) => book.status !== "wishlist");
+const wishlist = all.filter((book) => book.status === "wishlist");
+const finished = all.filter((book) => book.status === "read");
 
-/** The wishlist is kept apart: the library shows only the other books until its status is chosen. */
-const shelf = sampleBooks.filter((book) => book.status !== "wishlist");
-const wishlist = sampleBooks.filter((book) => book.status === "wishlist");
+/** Opens the menu in the top left corner and chooses one of its options. */
+async function chooseInMenu(canvas: ReturnType<typeof within>, option: RegExp) {
+  await userEvent.click(canvas.getByRole("button", { name: /Mostrar|Show/ }));
+  await userEvent.click(await canvas.findByRole("option", { name: option }));
+}
 
-/** The shelf: books standing on open wooden shelves, lit by the sun. */
+/** The shelf: books standing on open wooden shelves, lit by the sun, with the sheets at the bottom left. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("radio", { name: /estante|shelf/i }),
-    ).toBeChecked();
+      canvas.getByRole("tab", { name: /Estante|Shelves/ }),
+    ).toHaveAttribute("aria-selected", "true");
     await expect(bookButtons(canvas)).toHaveLength(shelf.length);
   },
 });
 
-/** The grid: cards with covers (2D, for browsing many books). */
-export const Grid = meta.story({
-  args: { initialView: "grid" },
+/** The list: title and author on the left, the cover on the right; a book she has read also shows its dates and rating. */
+export const List = meta.story({
+  args: { initialSheet: "list" },
   play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("tab", { name: /Lista|List/ }),
+    ).toHaveAttribute("aria-selected", "true");
     await expect(canvas.getAllByRole("listitem")).toHaveLength(shelf.length);
+    const row = within(
+      canvas.getAllByText("Quincas Borba")[0]!.closest("li") as HTMLElement,
+    );
+    await expect(
+      row.getByRole("img", { name: /5 em 5|5 out of 5/ }),
+    ).toBeVisible();
+    await expect(row.getByText(/2026/)).toBeVisible();
   },
 });
 
-/** The carousel: one book in the middle, facing us, with the others on each side. */
-export const Carousel = meta.story({
-  args: { initialView: "carousel" },
+/** The statistics: top authors, favourite book, genres, the year she read most and a calendar. */
+export const Statistics = meta.story({
+  args: { initialSheet: "stats" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: /Top 5/ })).toBeVisible();
+    const authors = within(
+      canvas.getByRole("heading", { name: /Top 5/ }).closest("section")!,
+    ).getAllByRole("listitem");
+    await expect(authors[0]).toHaveTextContent("Machado de Assis");
+    await expect(
+      canvas.getByRole("heading", { name: /favorito|favourite/i }),
+    ).toBeVisible();
+    // The year with the most readings (2026 has three).
+    await expect(canvas.getByText("2026", { selector: "span" })).toBeVisible();
+    await expect(canvas.getByRole("table")).toBeVisible();
+  },
+});
+
+/** No finished reading yet: the statistics say what to do instead of showing empty charts. */
+export const StatisticsEmpty = meta.story({
+  args: { initialSheet: "stats", books: sampleBooks },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
-    ).toBeChecked();
-    await waitFor(() =>
-      expect(bookButtons(canvas)[0]).toHaveAttribute("aria-current", "true"),
-    );
+      canvas.getByText(/Ainda não há leituras|no finished readings/),
+    ).toBeVisible();
   },
 });
 
@@ -70,11 +100,14 @@ export const OneShelfOpen = meta.story({
   },
 });
 
-/** No books yet. */
+/** No books yet: empty shelves and a note. */
 export const Empty = meta.story({
   args: { books: [] },
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("radio")).toHaveLength(3);
+    await expect(canvas.getAllByRole("tab")).toHaveLength(3);
+    await expect(
+      canvas.getByText(/Ainda não tens livros|no books yet/i),
+    ).toBeVisible();
   },
 });
 
@@ -82,7 +115,7 @@ export const Empty = meta.story({
 export const Night = meta.story({
   globals: { time: "night" },
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("radio")).toHaveLength(3);
+    await expect(canvas.getAllByRole("tab")).toHaveLength(3);
   },
 });
 
@@ -115,16 +148,17 @@ function EditableLibrary({
   );
 }
 
-/** The open book's card has a rating, a synopsis and a link to the book's page. */
+/** The open book's card is a short summary: title, author, rating, status, dates and notes. */
 export const CardOnTheShelf = meta.story({
   args: { defaultOpenId: "1" },
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByRole("article")).toBeVisible(), {
       timeout: 30000,
     });
+    // The demo and the stories have no edit sheet, so the card has no Edit button.
     await expect(
-      canvas.getByRole("link", { name: /Ver detalhes|See details/ }),
-    ).toHaveAttribute("href", expect.stringContaining("/books/1"));
+      canvas.queryByRole("button", { name: /Editar|Edit/ }),
+    ).toBeNull();
   },
 });
 
@@ -135,30 +169,253 @@ export const NotSyncedYet = meta.story({
     await waitFor(
       () =>
         expect(
-          canvas.getByText(/Ainda não sincronizado|Not synced yet/),
+          canvas.getByText(/Ainda não sincronizado|Not synced/),
         ).toBeVisible(),
       { timeout: 30000 },
     );
   },
 });
 
-/** In the grid, choosing a card opens the cover and the card in a dialog. */
-export const GridOpensTheBook = meta.story({
+/** The corners: the account menu (language, import and backup, home, sign out) and the add button. */
+export const SignedInCorners = meta.story({
+  args: {
+    renderAddBook: (close) => (
+      <dialog open aria-label="Register book">
+        <button type="button" onClick={close}>
+          Close the form
+        </button>
+      </dialog>
+    ),
+    account: (
+      <AccountMenu name="Ana">
+        <LanguageToggle />
+        <BackupLink />
+        <SignOutButton />
+      </AccountMenu>
+    ),
+  },
+  decorators: [withAuth(signedInState)],
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: /Conta|Account/ }),
+    ).toHaveTextContent("A");
+    await expect(
+      canvas.getByRole("button", { name: /Adicionar um livro|Add a book/ }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("tablist", { name: /Páginas|pages/i }),
+    ).toBeVisible();
+  },
+});
+
+/** "Edit" on the card opens the edit sheet (over the shelf), not another page. */
+export const EditsInASheet = meta.story({
   tags: ["!dev"],
-  args: { initialView: "grid" },
+  args: {
+    defaultOpenId: "1",
+    renderEditBook: (book, close) => (
+      <dialog open aria-label={`Edit ${book.title}`}>
+        <button type="button" onClick={close}>
+          Close the form
+        </button>
+      </dialog>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const edit = await waitFor(
+      () => canvas.getByRole("button", { name: /Editar|Edit/ }),
+      { timeout: 30000 },
+    );
+    await userEvent.click(edit);
+    await expect(canvas.getByRole("dialog")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close the form" }),
+    );
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+});
+
+/** The account button opens its menu, and Escape closes it. */
+export const OpensTheAccountMenu = meta.story({
+  tags: ["!dev"],
+  args: {
+    account: (
+      <AccountMenu name="Ana">
+        <BackupLink />
+        <SignOutButton />
+      </AccountMenu>
+    ),
+  },
+  decorators: [withAuth(signedInState)],
+  play: async ({ canvas }) => {
+    const account = canvas.getByRole("button", { name: /Conta|Account/ });
+    await userEvent.click(account);
+    await expect(
+      canvas.getByRole("link", { name: /Importar|Import/ }),
+    ).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(
+      canvas.queryByRole("link", { name: /Importar|Import/ }),
+    ).toBeNull();
+    await expect(account).toHaveFocus();
+  },
+});
+
+/** The add button opens the form in a dialog over the shelf. */
+export const AddsABook = meta.story({
+  tags: ["!dev"],
+  args: {
+    renderAddBook: (close) => (
+      <dialog open aria-label="Register book">
+        <button type="button" onClick={close}>
+          Close the form
+        </button>
+      </dialog>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Adicionar um livro|Add a book/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close the form" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("dialog", { name: "Register book" }),
+      ).toBeNull(),
+    );
+  },
+});
+
+/** The sheets are tabs: choosing one shows its page, and the arrow keys move between them. */
+export const SwitchesSheets = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: /Lista|List/ }));
+    await expect(
+      canvas.getByRole("tabpanel", { name: /Lista|List/ }),
+    ).toBeVisible();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(
+      canvas.getByRole("tab", { name: /Estatísticas|Statistics/ }),
+    ).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(canvas.getByRole("tab", { name: /Estante|Shelves/ }));
+    await waitFor(() => expect(bookButtons(canvas)).toHaveLength(shelf.length));
+  },
+});
+
+/** The menu in the top left corner keeps only the read books on the shelf. */
+export const ShelfShowsOnlyReadBooks = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    await chooseInMenu(canvas, /^Lidos$|^Read$/);
+    await waitFor(() =>
+      expect(bookButtons(canvas)).toHaveLength(finished.length),
+    );
+  },
+});
+
+/** The "year" choice keeps the books she finished that year. */
+export const ShelfShowsAYear = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    await chooseInMenu(canvas, /Lidos em 2025|Read in 2025/);
+    await waitFor(() => expect(bookButtons(canvas)).toHaveLength(1));
+  },
+});
+
+/** A filter with nothing in it says so, instead of an empty wall. */
+export const ShelfNoMatches = meta.story({
+  tags: ["!dev"],
+  args: { books: sampleBooks.filter((book) => book.status !== "read") },
+  play: async ({ canvas }) => {
+    await chooseInMenu(canvas, /^Lidos$|^Read$/);
+    await expect(
+      await canvas.findByText(/Nenhum livro encontrado|No books found/),
+    ).toBeVisible();
+  },
+});
+
+/** The list searches by title, author or genre, ignoring accents and case. */
+export const ListSearches = meta.story({
+  tags: ["!dev"],
+  args: { initialSheet: "list" },
+  play: async ({ canvas }) => {
+    await userEvent.type(
+      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
+      "memorias postumas",
+    );
+    await waitFor(() =>
+      expect(canvas.getAllByRole("listitem")).toHaveLength(1),
+    );
+    await expect(canvas.getAllByText(/Brás Cubas/)[0]!).toBeVisible();
+  },
+});
+
+/** The list's menu has the wishlist; the share button shows only with it. */
+export const ListShowsTheWishlist = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialSheet: "list",
+    shareAction: (
+      <button type="button" aria-label="Share the wishlist">
+        Share
+      </button>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: "Share the wishlist" }),
+    ).toBeNull();
+    await chooseInMenu(canvas, /Lista de desejos|Wishlist/);
+    await waitFor(() =>
+      expect(canvas.getAllByRole("listitem")).toHaveLength(wishlist.length),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Share the wishlist" }),
+    ).toBeVisible();
+  },
+});
+
+/** The wishlist is a page of its own: none of its books stand on the shelf. */
+export const WishlistIsApart = meta.story({
+  play: async ({ canvas }) => {
+    await expect(wishlist.length).toBeGreaterThan(0);
+    for (const book of wishlist) {
+      await expect(
+        canvas.queryByRole("button", { name: `Abrir ${book.title}` }),
+      ).toBeNull();
+    }
+  },
+});
+
+/** A library that only holds wishlist books says where they are, not that it is empty. */
+export const OnlyWishlist = meta.story({
+  args: { books: wishlist },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/própria página|page of their own/),
+    ).toBeVisible();
+  },
+});
+
+/** Opening a row of the list shows the book with its card. */
+export const OpensABookFromTheList = meta.story({
+  tags: ["!dev"],
+  args: { initialSheet: "list" },
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: /Dom Casmurro/ }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Quincas Borba/ }),
+    );
     const dialog = within(
       await waitFor(() => {
-        const found = canvasElement.querySelector("dialog[open]");
-        expect(found).toBeTruthy();
-        return found as HTMLElement;
+        const element = canvasElement.querySelector("dialog[open]");
+        if (!element) throw new Error("no dialog yet");
+        return element as HTMLElement;
       }),
     );
     await expect(dialog.getByRole("article")).toBeVisible();
-    await expect(
-      dialog.getByRole("link", { name: /Ver detalhes|See details/ }),
-    ).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: /Fechar|Close/ }));
     await waitFor(() =>
       expect(canvasElement.querySelector("dialog[open]")).toBeNull(),
@@ -172,7 +429,7 @@ export const ChangesStatus = meta.story({
   render: (args) => <EditableLibrary books={args.books} defaultOpenId="1" />,
   play: async ({ canvas }) => {
     const owned = await waitFor(
-      () => canvas.getByRole("radio", { name: /Tenho|Owned/ }),
+      () => canvas.getByRole("radio", { name: /TBR/ }),
       { timeout: 30000 },
     );
     await userEvent.click(owned);
@@ -180,351 +437,27 @@ export const ChangesStatus = meta.story({
   },
 });
 
-/** The titles of the cards in the grid, in order. */
-const gridTitles = (canvas: ReturnType<typeof within>) =>
-  within(canvas.getByRole("list", { name: /cartões|cards/i }))
-    .getAllByRole("heading", { level: 3 })
-    .map((h) => h.textContent);
-
-/** In her own order, a hint says how to move books. */
-export const ReorderHint = meta.story({
-  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText(/Arrasta um livro|Drag a book/),
-    ).toBeVisible();
-  },
-});
-
-/** Dragging a card onto another puts it in that place. */
-export const DragsACard = meta.story({
-  tags: ["!dev"],
-  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
-  play: async ({ canvas }) => {
-    const before = gridTitles(canvas);
-    const cards = within(
-      canvas.getByRole("list", { name: /cartões|cards/i }),
-    ).getAllByRole("listitem");
-    const from = cards[0]!.getBoundingClientRect();
-    const to = cards[2]!.getBoundingClientRect();
-    const fromAt = { x: from.x + from.width / 2, y: from.y + 40 };
-    const toAt = { x: to.x + to.width / 2, y: to.y + 40 };
-    await userEvent.pointer([
-      {
-        keys: "[MouseLeft>]",
-        target: cards[0]!,
-        coords: { clientX: fromAt.x, clientY: fromAt.y },
-      },
-      { coords: { clientX: fromAt.x + 20, clientY: fromAt.y + 20 } },
-      { coords: { clientX: toAt.x, clientY: toAt.y } },
-      { keys: "[/MouseLeft]", coords: { clientX: toAt.x, clientY: toAt.y } },
-    ]);
-    await waitFor(() => expect(gridTitles(canvas)[2]).toBe(before[0]));
-    await expect(gridTitles(canvas)[0]).toBe(before[1]);
-  },
-});
-
-/** A press that barely moves is a click: it opens the book and does not move it. */
-export const ClickDoesNotMove = meta.story({
-  tags: ["!dev"],
-  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
-  play: async ({ canvas, canvasElement }) => {
-    const before = gridTitles(canvas);
-    await userEvent.click(
-      canvas.getAllByRole("heading", { level: 3 })[0]!.querySelector("button")!,
-    );
-    await waitFor(() =>
-      expect(canvasElement.querySelector("dialog[open]")).toBeTruthy(),
-    );
-    await expect(gridTitles(canvas)).toEqual(before);
-  },
-});
-
-/** Alt and the arrow keys move the book that has focus, and say so. */
+/** Alt and the arrow keys move the book that has focus on the shelf, and say so. */
 export const MovesWithTheKeyboard = meta.story({
   tags: ["!dev"],
-  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  render: (args) => <EditableLibrary books={args.books} />,
   play: async ({ canvas }) => {
-    const before = gridTitles(canvas);
-    canvas
-      .getAllByRole("heading", { level: 3 })[0]!
-      .querySelector("button")!
-      .focus();
+    const before = bookButtons(canvas).map((b) => b.textContent);
+    bookButtons(canvas)[0]!.focus();
     await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
-    await waitFor(() => expect(gridTitles(canvas)[1]).toBe(before[0]));
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      /passou para a posição 2|moved to position 2/,
-    );
-  },
-});
-
-/** Sorting by anything but her own order turns dragging off. */
-export const NoHintWhenSorted = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Ordenar por|Sort by/ }),
-    );
-    await userEvent.click(canvas.getByRole("option", { name: /Título|Title/ }));
-    await expect(canvas.queryByText(/Arrasta um livro|Drag a book/)).toBeNull();
-  },
-});
-
-/** Sorting by title puts the books in alphabetical order and hides the move buttons. */
-export const SortsByTitle = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Ordenar por|Sort by/ }),
-    );
-    await userEvent.click(canvas.getByRole("option", { name: /Título|Title/ }));
-    const names = within(canvas.getByRole("list", { name: /cartões|cards/i }))
-      .getAllByRole("heading", { level: 3 })
-      .map((h) => h.textContent ?? "");
-    const sorted = [...names].sort((x, y) =>
-      x.localeCompare(y, undefined, { sensitivity: "base" }),
-    );
-    await expect(names).toEqual(sorted);
-  },
-});
-
-/** Changing the view swaps the shelf for the grid and back. */
-export const SwitchesView = meta.story({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("radio", { name: /grelha|grid/i }));
-    await expect(
-      canvas.getByRole("list", { name: /cartões|cards/i }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("radio", { name: /estante|shelf/i }),
+    await waitFor(() =>
+      expect(bookButtons(canvas)[1]?.textContent).toBe(before[0]),
     );
     await expect(
-      canvas.getByRole("region", { name: /prateleira|shelf/i }),
-    ).toBeVisible();
+      canvas.getByText(/passou para a posição 2|moved to position 2/),
+    ).toBeInTheDocument();
   },
 });
 
-/** Typing in the search box keeps only the books that match (ignoring accents and case). */
-export const SearchesBooks = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
-      "EÇA",
-    );
-    await waitFor(() =>
-      expect(canvas.getAllByRole("listitem")).toHaveLength(
-        named(
-          sampleBooks.filter((b) => b.authors.some((a) => a.includes("Eça"))),
-        ),
-      ),
-    );
-  },
-});
-
-/** Regression: searching on the shelf puts the other books aside; the buttons only list the ones that match. */
-export const SearchLeavesOnlyMatchesOnShelf = meta.story({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
-      "saramago",
-    );
-    await waitFor(() =>
-      expect(bookButtons(canvas)).toHaveLength(
-        named(
-          sampleBooks.filter((b) =>
-            b.authors.some((a) => a.includes("Saramago")),
-          ),
-        ),
-      ),
-    );
-  },
-});
-
-/** The status and genre dropdowns can be combined, and "Clear filters" brings every book back. */
-export const FiltersAndClears = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Estado|Status/ }),
-    );
-    await userEvent.click(
-      canvas.getByRole("option", { name: /^(Lido|Read)$/ }),
-    );
-    await userEvent.keyboard("{Escape}");
-    await userEvent.click(canvas.getByRole("button", { name: /Género|Genre/ }));
-    await userEvent.click(
-      canvas.getByRole("option", { name: /Clássico|Classic/ }),
-    );
-    await waitFor(() =>
-      expect(canvas.getAllByRole("listitem")).toHaveLength(
-        named(
-          sampleBooks.filter(
-            (b) => b.status === "read" && b.genres?.includes("classic"),
-          ),
-        ),
-      ),
-    );
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Limpar filtros|Clear filters/ }),
-    );
-    await waitFor(() =>
-      expect(canvas.getAllByRole("listitem")).toHaveLength(shelf.length),
-    );
-  },
-});
-
-/** Regression: when nothing matches, a message shows instead of an empty screen. */
-export const NoMatches = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
-      "zzzz",
-    );
-    await expect(
-      await canvas.findByText(/Nenhum livro|No books match/),
-    ).toBeVisible();
-  },
-});
-
-/** The search keeps its text when the view changes. */
-export const KeepsFiltersAcrossViews = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    const box = canvas.getByRole("searchbox", { name: /Pesquisar|Search/ });
-    await userEvent.type(box, "saramago");
-    await userEvent.click(
-      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
-    );
-    await expect(box).toHaveValue("saramago");
-    await waitFor(() =>
-      expect(bookButtons(canvas)).toHaveLength(
-        named(
-          sampleBooks.filter((b) =>
-            b.authors.some((a) => a.includes("Saramago")),
-          ),
-        ),
-      ),
-    );
-  },
-});
-
-/** The arrow keys move the carousel one book at a time. */
-export const CarouselKeys = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "carousel" },
-  play: async ({ canvas }) => {
-    const buttons = () => bookButtons(canvas);
-    await waitFor(() =>
-      expect(buttons()[0]).toHaveAttribute("aria-current", "true"),
-    );
-    buttons()[0]!.focus();
-    await userEvent.keyboard("{ArrowRight}");
-    await waitFor(() =>
-      expect(buttons()[1]).toHaveAttribute("aria-current", "true"),
-    );
-    await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
-    await waitFor(() =>
-      expect(buttons()[1]).toHaveAttribute("aria-current", "true"),
-    );
-  },
-});
-
-/**
- * Regression: the mouse wheel moves the carousel, wherever it is over the
- * stage (not only over the books), and one notch is one book.
- */
-export const CarouselWheel = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "carousel" },
-  play: async ({ canvas }) => {
-    const stage = canvas.getByRole("region", { name: /fila|row/i });
-    await waitFor(() =>
-      expect(bookButtons(canvas)[0]).toHaveAttribute("aria-current", "true"),
-    );
-    stage.dispatchEvent(
-      new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }),
-    );
-    await waitFor(() =>
-      expect(bookButtons(canvas)[1]).toHaveAttribute("aria-current", "true"),
-    );
-  },
-});
-
-/** Many books: the grid shows the first ones and a button adds more. */
-export const ShowsMoreBooks = meta.story({
+/** Regression: with a wishlist book between two others, moving a book one place puts it after the next shelf book (the wishlist is not counted). */
+export const MoveIgnoresTheWishlist = meta.story({
   tags: ["!dev"],
   args: {
-    initialView: "grid",
-    books: Array.from({ length: 30 }, (_, i) => ({
-      ...shelf[i % shelf.length]!,
-      id: `many-${i}`,
-    })),
-  },
-  play: async ({ canvas }) => {
-    const cards = () => canvas.getAllByRole("listitem").length;
-    await expect(cards()).toBe(24);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Mostrar mais|Show more/ }),
-    );
-    await expect(cards()).toBe(30);
-    await expect(
-      canvas.queryByRole("button", { name: /Mostrar mais|Show more/ }),
-    ).toBeNull();
-  },
-});
-
-/** The wishlist is a shelf of its own: none of its books show with the rest of the library. */
-export const WishlistIsApart = meta.story({
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await expect(wishlist.length).toBeGreaterThan(0);
-    for (const book of wishlist) {
-      await expect(canvas.queryByText(book.title)).toBeNull();
-    }
-  },
-});
-
-/** Choosing the wishlist status shows only the wishlist. */
-export const ShowsTheWishlist = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "grid" },
-  play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Estado|Status/ }),
-    );
-    await userEvent.click(
-      canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
-    );
-    await waitFor(() =>
-      expect(canvas.getAllByRole("listitem")).toHaveLength(wishlist.length),
-    );
-    await expect(canvas.getByText(wishlist[0]!.title)).toBeVisible();
-  },
-});
-
-/** A library that only holds wishlist books says where they are, not that it is empty. */
-export const OnlyWishlist = meta.story({
-  args: { books: wishlist, initialView: "grid" },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText(/fica à parte|kept apart/)).toBeVisible();
-  },
-});
-
-/** Regression: with a wishlist book between two others, dragging puts the book where it was dropped (the wishlist is not counted). */
-export const DragIgnoresTheWishlist = meta.story({
-  tags: ["!dev"],
-  args: {
-    initialView: "grid",
     books: [
       { ...shelf[0]!, id: "a", title: "Alpha", position: 10 },
       {
@@ -538,22 +471,22 @@ export const DragIgnoresTheWishlist = meta.story({
       { ...shelf[3]!, id: "c", title: "Charlie", position: 30 },
     ],
   },
-  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  render: (args) => <EditableLibrary books={args.books} />,
   play: async ({ canvas }) => {
-    await expect(gridTitles(canvas)).toEqual(["Alpha", "Bravo", "Charlie"]);
-    canvas
-      .getAllByRole("heading", { level: 3 })[0]!
-      .querySelector("button")!
-      .focus();
-    // Alpha moves one place right: it must land after Bravo, not just past the wishlist book.
+    const titles = () =>
+      bookButtons(canvas).map((b) =>
+        (b.textContent ?? "").replace(/^(Abrir|Open) /, ""),
+      );
+    await expect(titles()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    bookButtons(canvas)[0]!.focus();
     await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
     await waitFor(() =>
-      expect(gridTitles(canvas)).toEqual(["Bravo", "Alpha", "Charlie"]),
+      expect(titles()).toEqual(["Bravo", "Alpha", "Charlie"]),
     );
   },
 });
 
-/** Regression: moving a book to the wishlist from its card does not just make it vanish: it says where it went. */
+/** Moving a book to the wishlist from its card does not just make it vanish: it says where it went. */
 export const SaysWhenABookGoesToTheWishlist = meta.story({
   tags: ["!dev"],
   render: (args) => <EditableLibrary books={args.books} defaultOpenId="1" />,
@@ -576,41 +509,7 @@ export const SaysWhenABookGoesToTheWishlist = meta.story({
   },
 });
 
-/** The top bar of a signed-in person: the name, "Import and backup", the language switch and "Sign out" in the corner; below it the search, the filters, "Add a book" and the view switch. */
-export const SignedInTopBar = meta.story({
-  args: {
-    homeHref: "/library",
-    toolbarAction: <AddBookLink />,
-    actions: (
-      <>
-        <StatsLink />
-        <BackupLink />
-        <LanguageToggle />
-        <SignOutButton />
-      </>
-    ),
-  },
-  decorators: [withAuth(signedInState)],
-  play: async ({ canvas }) => {
-    const header = within(canvas.getByRole("banner"));
-    // "Add a book" sits beside the filters, not in the top bar.
-    await expect(
-      canvas.getByRole("link", { name: /Adicionar um livro|Add a book/ }),
-    ).toBeVisible();
-    await expect(
-      header.getByRole("link", { name: /Importar|Import/ }),
-    ).toBeVisible();
-    await expect(
-      header.getByRole("button", { name: /Sair|Sign out/ }),
-    ).toBeVisible();
-    // The search and the view switch are a row of their own, below.
-    await expect(
-      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
-    ).toBeVisible();
-  },
-});
-
-/** Books of a series stand together with their number at the foot of the spine. */
+/** Books of a collection stand together with their number at the foot of the spine. */
 export const SeriesOnTheShelf = meta.story({
   args: {
     books: shelf.slice(0, 6).map((book, index) =>
@@ -629,160 +528,31 @@ export const SeriesOnTheShelf = meta.story({
   },
 });
 
-/** Regression: on a phone, a finger swipe sideways moves the carousel one book (it did nothing before); a vertical drag does not. */
-export const SwipesTheCarousel = meta.story({
-  tags: ["!dev"],
-  args: { initialView: "carousel" },
+/** A tall wall: only about three shelves show, and the scrollbar at the right goes down. */
+export const ManyBooksScroll = meta.story({
+  args: {
+    books: Array.from({ length: 300 }, (_, i) => ({
+      ...shelf[i % shelf.length]!,
+      id: `many-${i}`,
+      title: `Book ${i + 1}`,
+    })),
+  },
   play: async ({ canvas }) => {
-    await waitFor(() =>
-      expect(bookButtons(canvas)[0]).toHaveAttribute("aria-current", "true"),
-    );
-    const stage = canvas.getByRole("region", { name: /fila|row/i });
-    const swipe = (from: [number, number], to: [number, number]) => {
-      const touch = (type: string, [x, y]: [number, number]) =>
-        stage.dispatchEvent(
-          new PointerEvent(type, {
-            pointerType: "touch",
-            pointerId: 7,
-            clientX: x,
-            clientY: y,
-            bubbles: true,
-          }),
-        );
-      touch("pointerdown", from);
-      touch("pointerup", to);
-    };
-    // A swipe to the left shows the next book.
-    swipe([300, 200], [100, 205]);
-    await waitFor(() =>
-      expect(bookButtons(canvas)[1]).toHaveAttribute("aria-current", "true"),
-    );
-    // A mostly vertical drag is the page scrolling: the carousel stays.
-    swipe([200, 100], [190, 300]);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await expect(bookButtons(canvas)[1]).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    // A swipe to the right goes back.
-    swipe([100, 200], [300, 200]);
-    await waitFor(() =>
-      expect(bookButtons(canvas)[0]).toHaveAttribute("aria-current", "true"),
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByRole("slider", { name: /Percorrer|Scroll/ }),
+        ).toBeVisible(),
+      { timeout: 30000 },
     );
   },
 });
 
-/** The share button (a paper plane) appears only while the wishlist is on screen. */
-export const ShareButtonWithTheWishlist = meta.story({
+/** Her collections filter the list, and the progress panel shows which volumes are missing. */
+export const FiltersByCollection = meta.story({
   tags: ["!dev"],
   args: {
-    initialView: "grid",
-    shareAction: (
-      <button type="button" aria-label="Share the wishlist">
-        Share
-      </button>
-    ),
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.queryByRole("button", { name: "Share the wishlist" }),
-    ).toBeNull();
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Estado|Status/ }),
-    );
-    await userEvent.click(
-      canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
-    );
-    await expect(
-      await canvas.findByRole("button", { name: "Share the wishlist" }),
-    ).toBeVisible();
-  },
-});
-
-/** Stands for a reload: the library is thrown away and built again, with the same place to keep its view. */
-function ReloadingLibrary({ books }: { books: Book[] }) {
-  const [round, setRound] = useState(0);
-  return (
-    <>
-      <button type="button" onClick={() => setRound((n) => n + 1)}>
-        Reload
-      </button>
-      <Library key={round} books={books} persistKey="story-reload" />
-    </>
-  );
-}
-
-/** Regression: the view she chose is still there after a reload (or a change of language); it used to go back to the shelf. */
-export const RemembersTheViewAfterAReload = meta.story({
-  tags: ["!dev"],
-  render: (args) => <ReloadingLibrary books={args.books} />,
-  play: async ({ canvas }) => {
-    localStorage.removeItem("story-reload-view");
-    await userEvent.click(
-      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
-    );
-    await expect(
-      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
-    ).toBeChecked();
-    await userEvent.click(canvas.getByRole("button", { name: "Reload" }));
-    await expect(
-      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
-    ).toBeChecked();
-    localStorage.removeItem("story-reload-view");
-  },
-});
-
-/** A cover as a picture of a given shape (an SVG with a grid and a frame, so stretching or cutting shows). */
-const picture = (width: number, height: number, color: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${color}"/><rect x="6" y="6" width="${width - 12}" height="${height - 12}" fill="none" stroke="white" stroke-width="6"/><circle cx="${width / 2}" cy="${height / 2}" r="${width / 4}" fill="white"/></svg>`,
-  )}`;
-
-/** Covers keep their proportion on the shelf: a tall manga, a square one (cut to the widest cover), and a very thin one (cut to the narrowest). The circles stay round. */
-export const CoversKeepTheirProportion = meta.story({
-  args: {
-    initialView: "carousel",
-    books: [
-      {
-        ...shelf[0]!,
-        id: "m",
-        title: "Tall",
-        coverUrl: picture(300, 440, "#2f6b70"),
-        coverImage: undefined,
-      },
-      {
-        ...shelf[1]!,
-        id: "s",
-        title: "Square",
-        coverUrl: picture(400, 400, "#a5452d"),
-        coverImage: undefined,
-      },
-      {
-        ...shelf[2]!,
-        id: "t",
-        title: "Thin",
-        coverUrl: picture(200, 600, "#d6a23e"),
-        coverImage: undefined,
-      },
-      {
-        ...shelf[3]!,
-        id: "n",
-        title: "Normal",
-        coverUrl: picture(300, 450, "#2d5a3d"),
-        coverImage: undefined,
-      },
-    ],
-  },
-  play: async ({ canvas }) => {
-    await expect(bookButtons(canvas)).toHaveLength(4);
-  },
-});
-
-/** Series: filtering by one shows what she has of it and which volumes are missing. */
-export const FiltersBySeries = meta.story({
-  tags: ["!dev"],
-  args: {
-    initialView: "grid",
+    initialSheet: "list",
     series: [
       {
         id: "sh",
@@ -819,7 +589,7 @@ export const FiltersBySeries = meta.story({
   },
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /^(Série|Series)/ }),
+      canvas.getByRole("button", { name: /^(Coleção|Collection)/ }),
     );
     await userEvent.click(canvas.getByRole("option", { name: "Haikyuu!!" }));
     await waitFor(() =>
@@ -827,5 +597,99 @@ export const FiltersBySeries = meta.story({
     );
     await expect(canvas.getByText(/3, 5–6/)).toBeVisible();
     await expect(canvas.queryByText("Something else")).toBeNull();
+  },
+});
+
+/** Stands for a reload: the library is thrown away and built again, with the same place to keep its choices. */
+function ReloadingLibrary({ books }: { books: Book[] }) {
+  const [round, setRound] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setRound((n) => n + 1)}>
+        Reload
+      </button>
+      <Library key={round} books={books} persistKey="story-reload" />
+    </>
+  );
+}
+
+/** The sheet she chose and the menu choice are still there after a reload (or a change of language). */
+export const RemembersTheSheetAfterAReload = meta.story({
+  tags: ["!dev"],
+  render: (args) => <ReloadingLibrary books={args.books} />,
+  play: async ({ canvas }) => {
+    for (const key of ["sheet", "shelf", "list"])
+      localStorage.removeItem(`story-reload-${key}`);
+    await userEvent.click(canvas.getByRole("tab", { name: /Lista|List/ }));
+    await chooseInMenu(canvas, /^Lidos$|^Read$/);
+    await userEvent.click(canvas.getByRole("button", { name: "Reload" }));
+    await expect(
+      canvas.getByRole("tab", { name: /Lista|List/ }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(
+      canvas.getByRole("button", { name: /Mostrar|Show/ }),
+    ).toHaveTextContent(/Lidos|Read/);
+    for (const key of ["sheet", "shelf", "list"])
+      localStorage.removeItem(`story-reload-${key}`);
+  },
+});
+
+/** Regression: a view kept on the device by the old version ("carousel" or "grid") opens the shelf instead of breaking. */
+export const OpensTheShelfForAnOldKeptView = meta.story({
+  tags: ["!dev"],
+  render: (args) => {
+    localStorage.setItem("story-old-sheet", JSON.stringify("carousel"));
+    return <Library books={args.books} persistKey="story-old" />;
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("tab", { name: /Estante|Shelves/ }),
+    ).toHaveAttribute("aria-selected", "true");
+    localStorage.removeItem("story-old-sheet");
+  },
+});
+
+/** A cover as a picture of a given shape (an SVG with a grid and a frame, so stretching or cutting shows). */
+const picture = (width: number, height: number, color: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${color}"/><rect x="6" y="6" width="${width - 12}" height="${height - 12}" fill="none" stroke="white" stroke-width="6"/><circle cx="${width / 2}" cy="${height / 2}" r="${width / 4}" fill="white"/></svg>`,
+  )}`;
+
+/** Covers keep their proportion on the shelf: a tall manga, a square one (cut to the widest cover), and a very thin one (cut to the narrowest). The circles stay round. */
+export const CoversKeepTheirProportion = meta.story({
+  args: {
+    books: [
+      {
+        ...shelf[0]!,
+        id: "m",
+        title: "Tall",
+        coverUrl: picture(300, 440, "#2f6b70"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[1]!,
+        id: "s",
+        title: "Square",
+        coverUrl: picture(400, 400, "#a5452d"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[2]!,
+        id: "t",
+        title: "Thin",
+        coverUrl: picture(200, 600, "#d6a23e"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[3]!,
+        id: "n",
+        title: "Normal",
+        coverUrl: picture(300, 450, "#2d5a3d"),
+        coverImage: undefined,
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(bookButtons(canvas)).toHaveLength(4);
   },
 });

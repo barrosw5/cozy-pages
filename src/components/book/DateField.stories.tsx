@@ -25,17 +25,31 @@ const meta = preview.meta({
   args: { initial: "" },
 });
 
+/** The button of one of the three choices (its name starts with what it is for). */
 const pick = (
-  canvas: { getByLabelText: (t: RegExp) => HTMLElement },
+  canvas: { getByRole: (r: string, o?: object) => HTMLElement },
   name: RegExp,
-) => canvas.getByLabelText(name) as HTMLSelectElement;
+) => canvas.getByRole("button", { name });
+
+/** Opens one of the choices and picks an option by its text. */
+async function choose(
+  canvas: Parameters<typeof pick>[0] & {
+    findByRole: (r: string, o?: object) => Promise<HTMLElement>;
+  },
+  name: RegExp,
+  option: string,
+) {
+  await userEvent.click(pick(canvas, name));
+  await userEvent.click(
+    await canvas.findByRole("option", { name: new RegExp(`^${option}$`, "i") }),
+  );
+}
 
 /** No date: three choices, day, month and year in that order. */
 export const Empty = meta.story({
   play: async ({ canvas }) => {
-    await expect(pick(canvas, /Dia|Day/)).toHaveValue("");
-    await expect(pick(canvas, /Mês|Month/)).toHaveValue("");
-    await expect(pick(canvas, /Ano|Year/)).toHaveValue("");
+    for (const name of [/^(Dia|Day):/, /^(Mês|Month):/, /^(Ano|Year):/])
+      await expect(pick(canvas, name)).toHaveTextContent("—");
   },
 });
 
@@ -43,9 +57,11 @@ export const Empty = meta.story({
 export const Filled = meta.story({
   args: { initial: "2026-02-10" },
   play: async ({ canvas }) => {
-    await expect(pick(canvas, /Dia|Day/)).toHaveValue("10");
-    await expect(pick(canvas, /Mês|Month/)).toHaveValue("2");
-    await expect(pick(canvas, /Ano|Year/)).toHaveValue("2026");
+    await expect(pick(canvas, /^(Dia|Day):/)).toHaveTextContent("10");
+    await expect(pick(canvas, /^(Mês|Month):/)).toHaveTextContent(
+      /fevereiro|February/,
+    );
+    await expect(pick(canvas, /^(Ano|Year):/)).toHaveTextContent("2026");
   },
 });
 
@@ -53,7 +69,7 @@ export const Filled = meta.story({
 export const Incomplete = meta.story({
   args: { initial: "2026--", error: "Enter a valid date." },
   play: async ({ canvas }) => {
-    await expect(pick(canvas, /Mês|Month/)).toHaveValue("");
+    await expect(pick(canvas, /^(Mês|Month):/)).toHaveTextContent("—");
     await expect(canvas.getByRole("alert")).toBeVisible();
   },
 });
@@ -68,16 +84,15 @@ export const Night = meta.story({
 export const BuildsTheDate = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
-    await userEvent.selectOptions(pick(canvas, /Ano|Year/), "2026");
-    await userEvent.selectOptions(pick(canvas, /Mês|Month/), "1");
-    await userEvent.selectOptions(pick(canvas, /Dia|Day/), "31");
+    await choose(canvas, /^(Ano|Year):/, "2026");
+    await choose(canvas, /^(Mês|Month):/, "(janeiro|january)");
+    await choose(canvas, /^(Dia|Day):/, "31");
     await expect(canvas.getByLabelText("value")).toHaveTextContent(
       "2026-01-31",
     );
-    await userEvent.selectOptions(pick(canvas, /Mês|Month/), "2");
+    await choose(canvas, /^(Mês|Month):/, "(fevereiro|february)");
     await expect(canvas.getByLabelText("value")).toHaveTextContent(
       "2026-02-28",
     );
-    await expect(pick(canvas, /Dia|Day/).options).toHaveLength(29);
   },
 });

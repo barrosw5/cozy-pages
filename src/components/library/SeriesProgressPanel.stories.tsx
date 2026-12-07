@@ -55,7 +55,7 @@ export const AsksToEdit = meta.story({
   tags: ["!dev"],
   play: async ({ canvas, args }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /Editar série|Edit series/ }),
+      canvas.getByRole("button", { name: /Editar coleção|Edit collection/ }),
     );
     await expect(args.onEdit).toHaveBeenCalledTimes(1);
   },

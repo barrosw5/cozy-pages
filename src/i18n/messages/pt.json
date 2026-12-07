@@ -53,7 +53,7 @@
     "search": {
       "eyebrow": "Encontrar",
       "title": "Encontra qualquer livro num instante",
-      "text": "Pesquisa por título, autor ou género, sem acentos nem maiúsculas. Filtra por estado ou género, ordena por título, autor, ano ou avaliação, ou mantém a tua ordem.",
+      "text": "Pesquisa por título, autor ou género, sem acentos nem maiúsculas, e escolhe o que ver: o que estás a ler, TBR, lidos ou a lista de desejos.",
       "label": "Pesquisar nos livros de exemplo",
       "placeholder": "Experimenta “eca” ou “jane”",
       "none": "Nenhum livro encontrado. Experimenta outras palavras.",
@@ -62,14 +62,14 @@
     "reorder": {
       "eyebrow": "A tua ordem",
       "title": "Põe-nos pela tua ordem",
-      "text": "Arrasta um livro para outro sítio, na estante ou na grelha, e ele fica lá. Com o teclado, usa Alt e as setas.",
+      "text": "Arrasta um livro para outro sítio na estante e ele fica lá. Com o teclado, usa Alt e as setas.",
       "label": "Livros de exemplo que podes arrastar",
       "hint": "Arrasta um livro para cima de outro"
     },
     "card": {
       "eyebrow": "As tuas notas",
       "title": "Avaliações, sinopses e notas",
-      "text": "Dá a cada livro estrelas, uma sinopse e notas tuas, e muda o estado com um toque: lista de desejos, tenho, a ler ou lido. Cada livro tem a sua página, onde se edita tudo.",
+      "text": "Dá a cada livro estrelas e notas tuas, e muda o estado com um toque: lista de desejos, TBR, a ler ou lido. A estante, a lista e as estatísticas são três páginas, como as folhas de um Excel.",
       "sampleNote": "Voltar a ler todos os invernos."
     },
     "offline": {
@@ -107,7 +107,6 @@
   "Library": {
     "shelfLabel": "Os teus livros numa prateleira",
     "gridLabel": "Os teus livros em cartões",
-    "carouselLabel": "Os teus livros numa fila",
     "empty": "Ainda não tens livros. Junta o primeiro para começar a tua prateleira.",
     "openBook": "Abrir {title}",
     "closeBook": "Fechar",
@@ -118,15 +117,9 @@
     "notes": "Notas",
     "status": {
       "wishlist": "Lista de desejos",
-      "owned": "Tenho",
+      "owned": "TBR",
       "reading": "A ler",
       "read": "Lido"
-    },
-    "view": {
-      "label": "Vista",
-      "shelf": "Estante",
-      "grid": "Grelha",
-      "carousel": "Carrossel"
     },
     "loading": "A abrir a tua biblioteca…",
     "noWebGL": "Este navegador não consegue desenhar a estante em 3D. Aqui estão os teus livros em lista.",
@@ -134,63 +127,60 @@
     "name": "Cozypages",
     "search": "Pesquisar livros",
     "searchPlaceholder": "Título, autor ou género",
-    "statusFilter": "Estado",
-    "genreFilter": "Género",
-    "allGenres": "Todos os géneros",
-    "clearFilters": "Limpar filtros",
-    "noResults": "Nenhum livro encontrado. Experimenta outras palavras ou limpa os filtros.",
+    "noResults": "Nenhum livro encontrado. Experimenta outras palavras ou outra escolha no menu.",
     "genres": "Géneros",
-    "nChosen": "{count} escolhidos",
     "demoNote": "Estes são livros de demonstração. Os teus aparecem aqui quando juntares alguns.",
     "ratingValue": "Avaliação: {rating} em 5",
     "changeStatus": "Mudar o estado",
     "notSyncedYet": "Ainda não sincronizado",
-    "seeDetails": "Ver detalhes",
-    "synopsis": "Sinopse",
-    "sortBy": "Ordenar por",
-    "sort": {
-      "custom": "A minha ordem",
-      "title": "Título",
-      "author": "Autor",
-      "added": "Adicionados há pouco",
-      "year": "Ano",
-      "rating": "Avaliação"
-    },
     "addBook": "Adicionar um livro",
     "loadFailed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
-    "showMore": "Mostrar mais livros",
-    "reorderHint": "Arrasta um livro para outro sítio. Com o teclado, usa Alt e as setas.",
     "movedTo": "{title} passou para a posição {position} de {count}",
-    "wishlistApart": "A tua lista de desejos fica à parte da biblioteca. Escolhe «Lista de desejos» no filtro de estado para a ver.",
-    "movedToWishlist": "{title} passou para a lista de desejos, que fica à parte. Escolhe «Lista de desejos» no filtro de estado para a ver.",
+    "wishlistApart": "Só tens livros na lista de desejos, que tem a sua própria página. Abre «Lista» para os ver.",
+    "movedToWishlist": "{title} passou para a lista de desejos, que fica na página «Lista».",
     "backupLink": "Importar e cópia de segurança",
     "seriesVolume": "{series}, n.º {volume}",
-    "progress": "Página {page} de {pages}",
-    "progressPage": "Na página {page}",
-    "progressLabel": "Progresso da leitura",
     "startedOn": "Comecei a {date}",
     "finishedOn": "Acabei a {date}",
-    "review": "Opinião",
-    "statsLink": "Estatísticas",
-    "seriesFilter": "Série",
-    "allSeries": "Todas as séries",
+    "seriesFilter": "Coleção",
+    "allSeries": "Todas as coleções",
     "series": {
       "progress": "— tens {have} de {total} volumes.",
       "progressNoTotal": "— tens {have} volumes.",
       "missing": "Faltam: {list}.",
-      "complete": "A série está completa.",
-      "edit": "Editar série",
-      "editTitle": "Editar série",
-      "name": "Nome da série",
+      "complete": "A coleção está completa.",
+      "edit": "Editar coleção",
+      "editTitle": "Editar coleção",
+      "name": "Nome da coleção",
       "total": "Quantos volumes tem no total (se souberes)",
       "save": "Guardar",
       "cancel": "Cancelar",
-      "problemEdit": "Escreve o nome da série e, se indicares o total, um número inteiro.",
-      "remove": "Apagar série",
-      "removeAsk": "Apagar a série «{name}»? Os livros ficam na biblioteca, com o número do volume, mas deixam de pertencer à série.",
+      "problemEdit": "Escreve o nome da coleção e, se indicares o total, um número inteiro.",
+      "remove": "Apagar coleção",
+      "removeAsk": "Apagar a coleção «{name}»? Os livros ficam na biblioteca, com o número do volume, mas deixam de pertencer à coleção.",
       "removeNo": "Manter",
-      "removeYes": "Apagar série"
-    }
+      "removeYes": "Apagar coleção"
+    },
+    "scrollShelves": "Percorrer as estantes",
+    "sheets": {
+      "label": "Páginas da biblioteca",
+      "shelf": "Estante",
+      "list": "Lista",
+      "stats": "Estatísticas"
+    },
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todos os que tenho",
+      "read": "Lidos",
+      "year": "Lidos em {year}"
+    },
+    "account": {
+      "label": "Conta",
+      "language": "Idioma",
+      "home": "Página inicial do Cozypages"
+    },
+    "emptyList": "Ainda não há livros aqui. Junta um com o botão +.",
+    "editBook": "Editar"
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -218,12 +208,13 @@
       "synopsis": "Sinopse",
       "rating": "A minha avaliação",
       "notes": "As minhas notas",
-      "series": "Série",
-      "volume": "Número na série",
+      "series": "Coleção",
+      "volume": "Número na coleção",
       "startedAt": "Comecei a ler",
       "finishedAt": "Acabei de ler",
       "currentPage": "Página em que vou",
-      "review": "A minha opinião"
+      "review": "A minha opinião",
+      "cover": "Capa"
     },
     "hints": {
       "list": "Separa com vírgulas"
@@ -247,7 +238,7 @@
       "finishedAt": "Indica uma data válida, que não seja antes de começares.",
       "currentPage": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
       "review": "A opinião é demasiado longa (até 5000 caracteres).",
-      "seriesId": "Escolhe uma série da lista."
+      "seriesId": "Escolhe uma coleção da lista."
     },
     "lookup": {
       "title": "Adicionar por ISBN",
@@ -293,11 +284,6 @@
       "urlInvalid": "Indica um endereço web que começa por http:// ou https://.",
       "addressToggle": "Usar o endereço de uma imagem"
     },
-    "sections": {
-      "book": "O livro",
-      "shelf": "Na tua estante",
-      "reading": "A tua leitura"
-    },
     "preview": {
       "label": "Como o livro vai ficar",
       "caption": "Como vai ficar na estante",
@@ -308,9 +294,9 @@
     },
     "errorsSummary": "Alguns campos precisam de atenção: estão assinalados acima.",
     "genrePicker": {
-      "genres": "Géneros",
+      "genres": "Tipo",
       "genresHint": "Escolhe até 10",
-      "genresNone": "Escolher géneros",
+      "genresNone": "Escolher o tipo",
       "genresPicked": "{count} escolhidos"
     },
     "finder": {
@@ -352,19 +338,19 @@
       "year": "Ano"
     },
     "series": {
-      "label": "Série",
+      "label": "Coleção",
       "none": "Nenhuma",
-      "create": "Criar uma série nova…",
-      "name": "Nome da série",
+      "create": "Criar uma coleção nova…",
+      "name": "Nome da coleção",
       "total": "Quantos volumes tem no total (se souberes)",
       "totalHint": "Podes deixar vazio e preencher mais tarde.",
-      "createButton": "Criar série",
+      "createButton": "Criar coleção",
       "cancel": "Cancelar",
-      "problem": "Escreve o nome da série.",
+      "problem": "Escreve o nome da coleção.",
       "progress": "Tens {have} de {total} volumes.",
       "progressNoTotal": "Tens {have} volumes.",
       "missing": "Faltam: {list}.",
-      "complete": "A série está completa."
+      "complete": "A coleção está completa."
     }
   },
   "Errors": {
@@ -381,8 +367,9 @@
     "classic": "Clássico",
     "fantasy": "Fantasia",
     "scifi": "Ficção científica",
+    "dystopia": "Distopia",
     "mystery": "Policial e mistério",
-    "thriller": "Thriller",
+    "thriller": "Suspense",
     "horror": "Terror",
     "adventure": "Aventura",
     "historicalFiction": "Romance histórico",
@@ -455,8 +442,8 @@
       "synopsis": "Sinopse",
       "notes": "Notas",
       "coverUrl": "Endereço da capa",
-      "series": "Série",
-      "volume": "Número na série",
+      "series": "Coleção",
+      "volume": "Número na coleção",
       "started": "Início da leitura",
       "finished": "Fim da leitura",
       "currentPage": "Página atual",
@@ -520,27 +507,24 @@
     "books": "Livros da lista de desejos"
   },
   "Stats": {
-    "title": "A tua leitura em números",
-    "back": "Voltar à biblioteca",
-    "loading": "A contar os teus livros…",
-    "failed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
-    "demo": "Ainda só tens os livros de demonstração. Junta os teus e marca as datas em que os acabas de ler para ver as estatísticas.",
-    "empty": "Ainda não há leituras acabadas para contar. Quando marcas um livro como lido (ou preenches «Acabei de ler»), ele aparece aqui.",
-    "year": "Ano",
-    "books": "Livros lidos",
-    "pages": "Páginas lidas",
-    "withoutPages": "{count, plural, one {falta o número de páginas de # livro} other {falta o número de páginas de # livros}}",
-    "averageRating": "Avaliação média",
-    "rereads": "Releituras",
-    "summaryTitle": "O teu {year}",
-    "summary": "{books, plural, =0 {Não acabaste nenhum livro} one {Acabaste # livro} other {Acabaste # livros}} e leste {pages, plural, one {# página} other {# páginas}}.",
-    "longest": "O mais longo: {title} ({pages} páginas).",
-    "shortest": "O mais curto: {title} ({pages} páginas).",
-    "best": "O que mais gostaste: {title} ({rating} em 5).",
-    "perMonth": "Livros acabados por mês",
-    "byGenre": "Por género",
-    "perYear": "Livros por ano",
-    "howWeCount": "Conta cada leitura acabada no ano da data em que a acabaste; reler um livro conta outra vez. Livros por ler, a ler ou na lista de desejos não contam.",
+    "title": "Estatísticas",
+    "empty": "Ainda não há leituras acabadas para contar. Quando marcas um livro como lido (e preenches «Acabei de ler»), ele aparece aqui.",
+    "topAuthors": "Top 5 autores",
+    "noAuthors": "Ainda não há autores para contar.",
+    "readings": "{count, plural, one {# leitura} other {# leituras}}",
+    "favorite": "Livro favorito",
+    "noFavorite": "Dá uma avaliação a um livro lido para ele ser o teu favorito.",
+    "genres": "Géneros",
+    "others": "Outros",
+    "noGenres": "Os livros que leste ainda não têm género.",
+    "yearMostRead": "Ano em que mais li",
+    "noYear": "Ainda não acabaste nenhum livro.",
+    "booksInYear": "{count, plural, one {# livro} other {# livros}}",
+    "calendar": "Dias em que acabei um livro",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Mês seguinte",
+    "dayRead": "Acabaste um livro neste dia",
+    "howWeCount": "Conta cada leitura acabada no dia da data em que a acabaste; reler um livro conta outra vez. Livros por ler, a ler ou na lista de desejos não contam.",
     "undated": "{count, plural, one {# livro lido não tem data de fim e por isso não está contado.} other {# livros lidos não têm data de fim e por isso não estão contados.}}"
   },
   "Pwa": {

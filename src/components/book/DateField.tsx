@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import {
   changeDatePart,
   daysInMonth,
@@ -9,9 +10,6 @@ import {
   yearChoices,
   type DateParts,
 } from "@/lib/dateParts";
-
-const select =
-  "min-h-11 w-full rounded-card border border-border bg-surface px-2 font-sans text-base text-foreground focus-visible:ring-2 focus-visible:ring-accent aria-invalid:border-danger";
 
 /**
  * A date as three choices, always in the same order (day, month, year), whatever
@@ -55,25 +53,28 @@ export function DateField({
     name: string,
     options: { value: string; label: string }[],
   ) => (
-    <label className="flex min-w-0 flex-1 flex-col gap-1 font-sans text-xs text-muted">
-      {name}
-      <select
-        value={parts[key] === "" ? "" : String(Number(parts[key]))}
-        aria-invalid={error !== undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        onChange={(event) =>
-          onChange(changeDatePart(value, key, event.target.value))
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <p className="font-sans text-xs text-muted">{name}</p>
+      <Dropdown
+        variant="field"
+        label={name}
+        placeholder="—"
+        invalid={error !== undefined}
+        summary={
+          options.find((option) => option.value === String(Number(parts[key])))
+            ?.label ?? ""
         }
-        className={select}
-      >
-        <option value="">—</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={[
+          { value: "", label: "—", selected: parts[key] === "" },
+          ...options.map((option) => ({
+            ...option,
+            selected:
+              parts[key] !== "" && option.value === String(Number(parts[key])),
+          })),
+        ]}
+        onChoose={(next) => onChange(changeDatePart(value, key, next))}
+      />
+    </div>
   );
 
   return (

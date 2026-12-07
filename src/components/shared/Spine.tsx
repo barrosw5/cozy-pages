@@ -1,4 +1,4 @@
-import { coverTone } from "@/components/library/BookCover";
+import { coverTone } from "@/lib/coverTone";
 import type { Book } from "@/lib/books";
 
 /**

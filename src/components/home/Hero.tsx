@@ -31,7 +31,7 @@ export function Hero() {
         <div
           role="group"
           aria-label={t("hero.sceneLabel")}
-          className="flex flex-col overflow-hidden rounded-card border border-border bg-background shadow-xl md:h-144"
+          className="flex flex-col overflow-hidden rounded-card border border-border bg-background shadow-xl h-128 md:h-144"
         >
           <DemoLibrary embedded />
         </div>

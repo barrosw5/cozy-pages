@@ -9,10 +9,10 @@ describe("precachePages", () => {
   it("lists the app's pages in every language", () => {
     const pages = precachePages(["pt", "en"]);
     expect(pages).toContain("/pt/library");
-    expect(pages).toContain("/en/books/new");
+    expect(pages).not.toContain("/en/books/new");
     expect(pages).toContain("/en");
-    expect(pages).toHaveLength(14);
-    expect(new Set(pages).size).toBe(14);
+    expect(pages).toHaveLength(10);
+    expect(new Set(pages).size).toBe(10);
   });
 });
 

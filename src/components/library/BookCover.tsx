@@ -1,44 +1,9 @@
+"use client";
+
+import { useCachedCover } from "@/hooks/useCachedCover";
 import type { Book } from "@/lib/books";
 import { coverSource } from "@/lib/cover";
-import { readableTextOn } from "@/lib/color";
-import { spineLook, type SpineColor } from "@/lib/spine";
-
-// Full class names, so Tailwind can see them.
-const FALLBACK_COLORS: Record<SpineColor, string> = {
-  forest: "bg-spine-forest text-spine-on-dark",
-  wood: "bg-spine-wood text-spine-on-dark",
-  ink: "bg-spine-ink text-spine-on-dark",
-  beige: "bg-spine-beige text-spine-on-light",
-  cream: "bg-spine-cream text-spine-on-light",
-  terracotta: "bg-spine-terracotta text-spine-on-dark",
-  teal: "bg-spine-teal text-spine-on-dark",
-  mustard: "bg-spine-mustard text-spine-on-light",
-  navy: "bg-spine-navy text-spine-on-dark",
-  sage: "bg-spine-sage text-spine-on-light",
-};
-
-/**
- * The colours of a book's cover and spine: the colour taken from its cover
- * image when it has one, otherwise one from the palette.
- *
- * @param book - The book.
- * @returns Classes for the background and the text on it, and an inline
- *   background when the colour comes from the cover.
- */
-export function coverTone(
-  book: Pick<Book, "title" | "authors" | "pageCount" | "spineColor">,
-): { className: string; style?: { backgroundColor: string } } {
-  if (book.spineColor) {
-    return {
-      className:
-        readableTextOn(book.spineColor) === "light"
-          ? "text-spine-on-dark"
-          : "text-spine-on-light",
-      style: { backgroundColor: book.spineColor },
-    };
-  }
-  return { className: FALLBACK_COLORS[spineLook(book).color] };
-}
+import { coverTone } from "@/lib/coverTone";
 
 /**
  * A book's cover: the cover image when there is one. Without it, a plain
@@ -60,7 +25,7 @@ export function BookCover({
   const frame =
     "relative aspect-2/3 w-full overflow-hidden rounded-card shadow-lg";
 
-  const source = coverSource(book);
+  const source = useCachedCover(coverSource(book));
   if (source) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites
@@ -68,6 +33,8 @@ export function BookCover({
         src={source}
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         draggable={false}
         // The picture keeps its own proportion: it is never cut or stretched to a fixed shape.
         className="block h-auto w-full rounded-card shadow-lg"

@@ -16,12 +16,20 @@ export type DropdownOption = {
  * of options (the "listbox" pattern): the arrow keys, Home and End move
  * through the options, Enter or Space choose one, Escape or a click outside
  * closes it. With `multiple`, several options can be chosen and the list stays open.
+ *
+ * It has two looks, both drawn with the theme's colours (so they follow the time of day): `toolbar`,
+ * a solid button that shows its name and what is chosen (for the menus over the shelf), and `field`,
+ * a form field as wide as its column that shows only what is chosen (the name is then the label
+ * above it, which the page draws, and is still read out by screen readers).
  */
 export function Dropdown({
   label,
   summary,
   options,
   multiple = false,
+  variant = "toolbar",
+  placeholder = "",
+  invalid = false,
   onChoose,
 }: {
   /** What the dropdown is for (for example "Genre"). Shown on the button and read by screen readers. */
@@ -30,9 +38,15 @@ export function Dropdown({
   summary: string;
   options: DropdownOption[];
   multiple?: boolean;
+  variant?: "toolbar" | "field";
+  /** What a `field` shows when nothing is chosen (for example "Choose"). */
+  placeholder?: string;
+  /** Marks a `field` as wrong (a red border). */
+  invalid?: boolean;
   /** Called with the value of the option the person chose. */
   onChoose: (value: string) => void;
 }) {
+  const field = variant === "field";
   const dropdown = useDropdown(
     options.length,
     (index) => {
@@ -54,7 +68,7 @@ export function Dropdown({
   return (
     <div
       ref={(element) => dropdown.setContainer(element)}
-      className="relative"
+      className={field ? "relative min-w-0 flex-1" : "relative"}
       onKeyDown={dropdown.onKeyDown}
     >
       <button
@@ -64,12 +78,25 @@ export function Dropdown({
         aria-expanded={dropdown.open}
         aria-controls={dropdown.open ? dropdown.listId : undefined}
         onClick={dropdown.toggle}
-        className={`flex min-h-11 items-center gap-2 rounded-card border px-3 font-sans text-sm text-foreground transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
-          summary ? "border-accent" : "border-border"
+        className={`flex min-h-11 items-center gap-2 rounded-card border bg-surface px-3 font-sans text-foreground transition-colors hover:border-foreground focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
+          field
+            ? `w-full justify-between text-base ${invalid ? "border-danger" : "border-border"}`
+            : `text-sm shadow-lg ${summary ? "border-accent" : "border-border"}`
         }`}
       >
-        <span className="text-muted">{label}</span>
-        {summary && <span className="font-medium">{summary}</span>}
+        {field ? (
+          <>
+            <span className="sr-only">{label}: </span>
+            <span className={`min-w-0 truncate ${summary ? "" : "text-muted"}`}>
+              {summary || placeholder || " "}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="text-muted">{label}</span>
+            {summary && <span className="font-medium">{summary}</span>}
+          </>
+        )}
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -78,7 +105,7 @@ export function Dropdown({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`size-4 transition-transform duration-(--duration-open) ease-open motion-reduce:transition-none ${
+          className={`size-4 shrink-0 transition-transform duration-(--duration-open) ease-open motion-reduce:transition-none ${
             dropdown.open ? "rotate-180" : ""
           }`}
         >
@@ -95,7 +122,7 @@ export function Dropdown({
           // Focusable, as a list that scrolls must be (the keyboard moves through it).
           tabIndex={0}
           ref={(element) => element?.focus({ preventScroll: true })}
-          className="absolute left-0 top-full z-30 mt-2 flex max-h-72 min-w-48 origin-top-left animate-menu flex-col gap-1 overflow-y-auto rounded-card border border-border bg-surface p-1 shadow-xl outline-none"
+          className={`absolute left-0 top-full z-30 mt-2 flex max-h-72 origin-top-left animate-menu flex-col gap-1 overflow-y-auto rounded-card border border-border bg-surface p-1 shadow-xl outline-none ${field ? "w-full" : "min-w-48"}`}
         >
           {options.map((option, index) => (
             <li

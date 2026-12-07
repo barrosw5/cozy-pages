@@ -21,3 +21,17 @@ export const Default = meta.story({
     ).toBeVisible();
   },
 });
+
+/** Regression: shown in a window on the home page, the library keeps the height of its frame (everything inside it is laid over the picture, so without a height it collapsed to nothing on a phone). */
+export const KeepsTheHeightOfItsFrame = meta.story({
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex h-128 flex-col overflow-hidden rounded-card border border-border md:h-144">
+      <DemoLibrary embedded />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const page = canvas.getByRole("tabpanel");
+    await expect(page.getBoundingClientRect().height).toBeGreaterThan(300);
+  },
+});

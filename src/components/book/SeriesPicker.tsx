@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { buttonStyles } from "@/components/ui/buttonStyles";
+import { Dropdown } from "@/components/ui/Dropdown";
 import type { Book } from "@/lib/books";
 import {
   formatRanges,
@@ -46,7 +47,6 @@ export function SeriesPicker({
   onVolumeSuggestion: (volume: number) => void;
 }) {
   const t = useTranslations("Book.series");
-  const id = useId();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [total, setTotal] = useState("");
@@ -95,23 +95,22 @@ export function SeriesPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="font-sans text-sm text-foreground">
-        {t("label")}
-      </label>
-      <select
-        id={id}
-        value={creating ? NEW : value}
-        onChange={(event) => choose(event.target.value)}
-        className={control}
-      >
-        <option value="">{t("none")}</option>
-        {tools.series.map((series) => (
-          <option key={series.id} value={series.id}>
-            {series.name}
-          </option>
-        ))}
-        <option value={NEW}>{t("create")}</option>
-      </select>
+      <p className="font-sans text-sm text-foreground">{t("label")}</p>
+      <Dropdown
+        variant="field"
+        label={t("label")}
+        summary={creating ? t("create") : (chosen?.name ?? t("none"))}
+        options={[
+          { value: "", label: t("none"), selected: !creating && value === "" },
+          ...tools.series.map((series) => ({
+            value: series.id,
+            label: series.name,
+            selected: !creating && value === series.id,
+          })),
+          { value: NEW, label: t("create"), selected: creating },
+        ]}
+        onChoose={choose}
+      />
       {progress && chosen && (
         <p className="font-sans text-sm text-muted">
           {chosen.totalVolumes !== undefined

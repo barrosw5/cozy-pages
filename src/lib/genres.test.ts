@@ -23,6 +23,8 @@ describe("genreFor", () => {
   it("reads Google Books categories", () => {
     expect(genreFor("Fiction / Romance / General")).toBe("lovestory");
     expect(genreFor("Fiction / Science Fiction / General")).toBe("scifi");
+    expect(genreFor("Fiction / Dystopian")).toBe("dystopia");
+    expect(genreFor("Distopia")).toBe("dystopia");
     expect(genreFor("Juvenile Fiction")).toBe("children");
     expect(genreFor("Biography & Autobiography")).toBe("biography");
     expect(genreFor("History")).toBe("history");

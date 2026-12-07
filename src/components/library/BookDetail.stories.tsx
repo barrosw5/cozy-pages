@@ -11,7 +11,7 @@ const meta = preview.meta({
   args: { book, onClose: () => {} },
 });
 
-/** Read-only: the title, authors, year, rating, synopsis and a link to the book's page. */
+/** Read-only: the title, authors, rating and a link to edit the book. */
 export const ReadOnly = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("article")).toBeVisible();
@@ -19,9 +19,20 @@ export const ReadOnly = meta.story({
       canvas.getByRole("img", { name: /Avaliação|Rated/ }),
     ).toBeVisible();
     await expect(canvas.queryByRole("radiogroup")).toBeNull();
+    // Without an edit handler (the demo) there is no Edit button.
     await expect(
-      canvas.getByRole("link", { name: /Ver detalhes|See details/ }),
-    ).toHaveAttribute("href", expect.stringContaining("/books/1"));
+      canvas.queryByRole("button", { name: /Editar|Edit/ }),
+    ).toBeNull();
+  },
+});
+
+/** With a handler, Edit asks the page to open the edit sheet. */
+export const Edits = meta.story({
+  tags: ["!dev"],
+  args: { onEdit: fn() },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Editar|Edit/ }));
+    await expect(args.onEdit).toHaveBeenCalledTimes(1);
   },
 });
 
@@ -33,7 +44,7 @@ export const ChangeableStatus = meta.story({
   },
 });
 
-/** A book with no synopsis, rating or year shows only what it has. */
+/** A book with no rating shows only what it has. */
 export const Bare = meta.story({
   args: { book: sampleBooks[11]! },
   play: async ({ canvas }) => {

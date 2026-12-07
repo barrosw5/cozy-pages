@@ -42,3 +42,55 @@ export const sampleBooks: Book[] = [
     spineColor: spineColor ?? book.spineColor,
   };
 });
+
+/** Books she has read, with the dates, the rating, the authors and the genres that the list and the statistics show. */
+export const readBooks: Book[] = [
+  {
+    id: "r1",
+    title: "Quincas Borba",
+    authors: ["Machado de Assis"],
+    status: "read",
+    rating: 5,
+    genres: ["classic", "novel"],
+    startedAt: "2026-02-20",
+    finishedAt: "2026-03-10",
+    createdAt: 1_700_000_000_000,
+    updatedAt: 1_700_000_000_000,
+  },
+  {
+    id: "r2",
+    title: "Memórias Póstumas de Brás Cubas",
+    authors: ["Machado de Assis"],
+    status: "read",
+    rating: 4,
+    genres: ["classic"],
+    startedAt: "2026-03-12",
+    finishedAt: "2026-03-30",
+    createdAt: 1_700_000_000_001,
+    updatedAt: 1_700_000_000_001,
+  },
+  {
+    id: "r3",
+    title: "1984",
+    authors: ["George Orwell"],
+    status: "read",
+    rating: 4,
+    genres: ["dystopia", "fiction"],
+    startedAt: "2026-05-01",
+    finishedAt: "2026-05-15",
+    createdAt: 1_700_000_000_002,
+    updatedAt: 1_700_000_000_002,
+  },
+  {
+    id: "r4",
+    title: "Os Maias",
+    authors: ["Eça de Queirós"],
+    status: "read",
+    rating: 3,
+    genres: ["novel"],
+    startedAt: "2025-07-01",
+    finishedAt: "2025-08-20",
+    createdAt: 1_700_000_000_003,
+    updatedAt: 1_700_000_000_003,
+  },
+];

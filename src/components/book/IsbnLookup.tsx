@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { useIsbnLookup, type LookupDeps } from "@/hooks/useIsbnLookup";
+import { CoverThumb } from "./CoverThumb";
 import type { LookupResult } from "@/lib/bookLookup";
 import { BarcodeScanner } from "./BarcodeScanner";
 
@@ -136,12 +137,11 @@ export function IsbnLookup({
                 }}
                 className="sr-only"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites */}
-              <img
-                src={cover.url}
-                alt={t("coverOption", { n: index + 1 })}
-                className="h-28 w-auto rounded-card"
-              />
+              <CoverThumb url={cover.url} className="h-28 w-20" />
+              {/* The label of the choice stays even when the picture cannot be loaded. */}
+              <span className="sr-only">
+                {t("coverOption", { n: index + 1 })}
+              </span>
             </label>
           ))}
         </div>

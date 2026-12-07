@@ -12,15 +12,12 @@ import type { Book } from "@/lib/books";
 export function BookList({
   books,
   openId,
-  currentId = null,
   visible = false,
   onToggle,
   onFocusBook,
 }: {
   books: Book[];
   openId: string | null;
-  /** The book in the middle of the carousel, if any. */
-  currentId?: string | null;
   visible?: boolean;
   onToggle: (id: string) => void;
   /** Called with the book that has keyboard focus, or `null` when focus leaves. */
@@ -43,7 +40,6 @@ export function BookList({
           <button
             type="button"
             aria-expanded={book.id === openId}
-            aria-current={book.id === currentId ? "true" : undefined}
             onClick={() => onToggle(book.id)}
             onFocus={() => onFocusBook?.(book.id)}
             onBlur={() => onFocusBook?.(null)}

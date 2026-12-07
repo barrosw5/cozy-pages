@@ -24,7 +24,7 @@ const dialog = (el: HTMLElement) => within(el.querySelector("dialog")!);
 export const Default = meta.story({
   play: async ({ canvasElement }) => {
     await expect(
-      dialog(canvasElement).getByLabelText(/Nome da série|Series name/),
+      dialog(canvasElement).getByLabelText(/Nome da coleção|Collection name/),
     ).toHaveValue("Haikyuu!!");
     await expect(
       dialog(canvasElement).getByLabelText(/Quantos volumes|How many volumes/),
@@ -58,7 +58,7 @@ export const NeedsAName = meta.story({
   tags: ["!dev"],
   play: async ({ canvasElement, args }) => {
     const d = dialog(canvasElement);
-    await userEvent.clear(d.getByLabelText(/Nome da série|Series name/));
+    await userEvent.clear(d.getByLabelText(/Nome da coleção|Collection name/));
     await userEvent.click(d.getByRole("button", { name: /^(Guardar|Save)$/ }));
     await expect(d.getByRole("alert")).toBeVisible();
     await expect(args.onSave).not.toHaveBeenCalled();
@@ -71,13 +71,13 @@ export const AsksBeforeDeleting = meta.story({
   play: async ({ canvasElement, args }) => {
     const d = dialog(canvasElement);
     await userEvent.click(
-      d.getByRole("button", { name: /Apagar série|Delete series/ }),
+      d.getByRole("button", { name: /Apagar coleção|Delete collection/ }),
     );
     await expect(d.getByText(/Os livros ficam|The books stay/)).toBeVisible();
     await expect(args.onRemove).not.toHaveBeenCalled();
     await userEvent.click(
       d.getByRole("button", {
-        name: /^(Apagar série|Delete series)$/,
+        name: /^(Apagar coleção|Delete collection)$/,
         description: undefined,
       }),
     );

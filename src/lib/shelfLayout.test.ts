@@ -5,9 +5,10 @@ import {
   cameraDistance,
   COVER_ASPECT,
   coverAspectOf,
-  coverFlowPose,
+  cameraFrame,
+  MIN_SHELVES,
+  lookHeight,
   openPose,
-  phoneOpenPose,
   placeBooks,
   floorY,
   LEAN_ROOM,
@@ -74,8 +75,8 @@ describe("planShelves", () => {
   });
 
   it("fits fewer thick books than thin ones on a shelf", () => {
-    const thin = planShelves(1200, many(20, 120));
-    const thick = planShelves(1200, many(20, 900));
+    const thin = planShelves(1200, many(60, 120));
+    const thick = planShelves(1200, many(60, 900));
     expect(thick.shelfCount).toBeGreaterThan(thin.shelfCount);
   });
 
@@ -103,8 +104,20 @@ describe("planShelves", () => {
     expect(planShelves(1200, many(2)).shelves[0]?.leansLast).toBe(false);
   });
 
-  it("always has a shelf, even with no books", () => {
-    expect(planShelves(1000, [])).toMatchObject({ shelfCount: 1 });
+  it("makes the shelves of a wide view as long as the view is, up to a limit", () => {
+    const wide = planShelves(1280, many(4), 1.8);
+    expect(wide.shelfWidth).toBeGreaterThan(
+      planShelves(1280, many(4)).shelfWidth,
+    );
+    expect(planShelves(2560, many(4), 5).shelfWidth).toBeLessThanOrEqual(15.1);
+    // A phone keeps its own length.
+    expect(planShelves(390, many(4), 0.5).shelfWidth).toBe(
+      planShelves(390, many(4)).shelfWidth,
+    );
+  });
+
+  it("always has a few shelves, even with no books", () => {
+    expect(planShelves(1000, [])).toMatchObject({ shelfCount: MIN_SHELVES });
   });
 });
 
@@ -202,40 +215,61 @@ describe("cameraDistance and openPose", () => {
   });
 });
 
-describe("coverFlowPose", () => {
-  it("faces the middle book to the camera, big and in front", () => {
-    const middle = coverFlowPose(0);
-    expect(middle.x).toBe(0);
-    expect(middle.rotY).toBeCloseTo(-Math.PI / 2);
-    expect(middle.z).toBeGreaterThan(0);
-    expect(middle.scale).toBeGreaterThan(coverFlowPose(1).scale);
+describe("cameraFrame", () => {
+  const wall = (shelves: number) => ({
+    width: 6.7,
+    height: shelves * 2.9 + 0.6,
   });
 
-  it("lines the other books up on each side, turned towards the middle, further back", () => {
-    const right = coverFlowPose(2);
-    const left = coverFlowPose(-2);
-    expect(right.x).toBeCloseTo(-left.x);
-    expect(right.z).toBeLessThan(coverFlowPose(1).z + 1e-9);
-    expect(coverFlowPose(1).z).toBeLessThan(coverFlowPose(0).z);
-    // Never behind the wall, or the book would disappear into it.
-    for (let d = -12; d <= 12; d += 0.5) {
-      // (half of a turned book's depth still sticks out behind its middle.)
-      expect(coverFlowPose(d).z).toBeGreaterThan(-0.75 + 0.4);
-    }
-    expect(right.rotY).toBeLessThan(-Math.PI / 2);
-    expect(left.rotY).toBeGreaterThan(-Math.PI / 2);
+  it("scrolls a tall wall and shows a short one whole", () => {
+    expect(cameraFrame(wall(10), 1.8).scrollRange).toBeGreaterThan(0);
+    expect(cameraFrame(wall(3), 1.8).scrollRange).toBe(0);
   });
 
-  it("moves smoothly: a tiny step changes the pose only a tiny bit", () => {
-    for (let d = -4; d <= 4; d += 0.1) {
-      const a = coverFlowPose(d);
-      const b = coverFlowPose(d + 0.01);
-      expect(Math.abs(a.x - b.x)).toBeLessThan(0.05);
-      expect(Math.abs(a.rotY - b.rotY)).toBeLessThan(0.05);
-      expect(Math.abs(a.scale - b.scale)).toBeLessThan(0.02);
-    }
+  it("stands at the same distance however tall the wall is (about three shelves in view)", () => {
+    expect(cameraFrame(wall(10), 1.8).distance).toBeCloseTo(
+      cameraFrame(wall(30), 1.8).distance,
+    );
+  });
+
+  it("stands further back for a narrow view, so the shelf's width fits", () => {
+    expect(cameraFrame(wall(6), 0.5).distance).toBeGreaterThan(
+      cameraFrame(wall(6), 1.8).distance,
+    );
   });
 });
+
+describe("lookHeight", () => {
+  it("looks at the top of the wall at 0 and the bottom at 1, and stays in the middle when all fits", () => {
+    const tall = wall10();
+    const frame = cameraFrame(tall, 1.8);
+    const top = lookHeight(tall.height, frame, 0);
+    const bottom = lookHeight(tall.height, frame, 1);
+    expect(top).toBeGreaterThan(bottom);
+    // At the top, the top of the view is the top of the wall (and its margin).
+    expect(top + frame.visibleHeight / 2).toBeCloseTo(tall.height / 2 + 0.45);
+    expect(bottom - frame.visibleHeight / 2).toBeCloseTo(
+      -tall.height / 2 - 0.45,
+    );
+    const short = { width: 6.7, height: 9.3 };
+    expect(lookHeight(short.height, cameraFrame(short, 1.8), 0.5)).toBe(0);
+  });
+
+  it("never goes past the ends for a scroll outside 0 to 1", () => {
+    const tall = wall10();
+    const frame = cameraFrame(tall, 1.8);
+    expect(lookHeight(tall.height, frame, -3)).toBe(
+      lookHeight(tall.height, frame, 0),
+    );
+    expect(lookHeight(tall.height, frame, 7)).toBe(
+      lookHeight(tall.height, frame, 1),
+    );
+  });
+});
+
+function wall10() {
+  return { width: 6.7, height: 10 * 2.9 + 0.6 };
+}
 
 describe("covers keep their proportion", () => {
   it("takes the picture's own proportion, kept between the limits", () => {
@@ -276,23 +310,5 @@ describe("covers keep their proportion", () => {
     expect(wide.z - wide.depth / 2).toBeCloseTo(a.z - a.depth / 2);
     // A book with no picture is left as it was.
     expect(other).toEqual(b);
-  });
-});
-
-describe("phoneOpenPose", () => {
-  it("keeps the height and the place, comes forward and grows a little", () => {
-    const base = { x: 2.5, y: 3.1, z: 0.07, scale: 1 };
-    const open = phoneOpenPose(base);
-    expect(open.x).toBe(base.x);
-    expect(open.y).toBe(base.y);
-    expect(open.scale).toBeCloseTo(1.25);
-    // In front of the plank, so it never goes through the other books.
-    expect(open.z).toBeGreaterThan(0.75);
-  });
-
-  it("does not move a book that is already further forward backwards", () => {
-    expect(phoneOpenPose({ x: 0, y: 0, z: 3, scale: 0.8 }).z).toBeGreaterThan(
-      3,
-    );
   });
 });

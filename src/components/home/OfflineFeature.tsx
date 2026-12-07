@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { coverTone } from "@/components/library/BookCover";
+import { coverTone } from "@/lib/coverTone";
 import { demoBooksForLocale } from "@/lib/demoBooks";
 import { FeatureSection } from "./FeatureSection";
 

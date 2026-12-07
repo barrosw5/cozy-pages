@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { useTitleSearch, type TitleSearchDeps } from "@/hooks/useTitleSearch";
 import type { LookupResult } from "@/lib/bookLookup";
+import { CoverThumb } from "./CoverThumb";
 
 /** What happened when a result was added straight to the wishlist. */
 export type WishlistOutcome = "added" | "duplicate";
@@ -96,12 +97,7 @@ export function TitleSearch({
               className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-background p-2"
             >
               {result.covers[0] ? (
-                // eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites
-                <img
-                  src={result.covers[0].url}
-                  alt=""
-                  className="h-16 w-11 shrink-0 rounded-card object-cover"
-                />
+                <CoverThumb url={result.covers[0].url} className="h-16 w-11" />
               ) : (
                 <span
                   aria-hidden="true"

@@ -3,10 +3,11 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/buttonStyles";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 /**
- * A "Delete book" button that asks first. A deleted book cannot be brought
- * back, so the question names the book and the safe answer ("Keep it") comes first.
+ * A "Delete book" button that asks first, in a small alert over the page. A deleted book cannot be
+ * brought back, so the question names the book and the safe answer ("Keep it") comes first.
  */
 export function DeleteBook({
   title,
@@ -18,42 +19,29 @@ export function DeleteBook({
   const t = useTranslations("Book");
   const [asking, setAsking] = useState(false);
 
-  if (!asking) {
-    return (
+  return (
+    <>
       <button
         type="button"
         onClick={() => setAsking(true)}
+        aria-haspopup="dialog"
         className={buttonStyles.danger}
       >
         {t("delete")}
       </button>
-    );
-  }
-
-  return (
-    <div
-      role="alertdialog"
-      aria-label={t("delete")}
-      className="flex flex-col gap-3 rounded-card border border-danger p-4"
-    >
-      <p className="font-serif">{t("deleteAsk", { title })}</p>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          autoFocus
-          onClick={() => setAsking(false)}
-          className={buttonStyles.outline}
-        >
-          {t("deleteNo")}
-        </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          className={`${buttonStyles.danger} bg-danger text-background`}
-        >
-          {t("deleteYes")}
-        </button>
-      </div>
-    </div>
+      {asking && (
+        <ConfirmDialog
+          title={t("delete")}
+          message={t("deleteAsk", { title })}
+          cancelLabel={t("deleteNo")}
+          confirmLabel={t("deleteYes")}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            onDelete();
+          }}
+        />
+      )}
+    </>
   );
 }

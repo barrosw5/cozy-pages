@@ -50,14 +50,27 @@ const meta = preview.meta({
   args: { onCreate: fn(() => "snew") },
 });
 
-const select = (canvas: { getByLabelText: (t: RegExp) => HTMLElement }) =>
-  canvas.getByLabelText(/^(Série|Series)$/) as HTMLSelectElement;
+const select = (canvas: {
+  getByRole: (r: string, o?: object) => HTMLElement;
+}) => canvas.getByRole("button", { name: /^(Coleção|Collection):/ });
+
+/** Opens the dropdown and chooses an option by its name. */
+async function choose(
+  canvas: Parameters<typeof select>[0] & {
+    findByRole: (r: string, o?: object) => Promise<HTMLElement>;
+  },
+  option: string | RegExp,
+) {
+  await userEvent.click(select(canvas));
+  await userEvent.click(await canvas.findByRole("option", { name: option }));
+}
 
 /** No series chosen: the series she has, and "create a new one". */
 export const Empty = meta.story({
   play: async ({ canvas }) => {
-    await expect(select(canvas)).toHaveValue("");
-    await expect(select(canvas).options).toHaveLength(4);
+    await expect(select(canvas)).toHaveTextContent(/Nenhuma|None/);
+    await userEvent.click(select(canvas));
+    await expect(canvas.getAllByRole("option")).toHaveLength(4);
   },
 });
 
@@ -88,7 +101,7 @@ export const Night = meta.story({
 export const OffersTheNextVolume = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
-    await userEvent.selectOptions(select(canvas), "sh");
+    await choose(canvas, /Haikyuu/);
     await expect(canvas.getByLabelText("suggested")).toHaveTextContent("3");
   },
 });
@@ -97,9 +110,9 @@ export const OffersTheNextVolume = meta.story({
 export const CreatesASeries = meta.story({
   tags: ["!dev"],
   play: async ({ canvas, args }) => {
-    await userEvent.selectOptions(select(canvas), "__new__");
+    await choose(canvas, /Criar uma|Create a new/);
     await userEvent.type(
-      canvas.getByLabelText(/Nome da série|Series name/),
+      canvas.getByLabelText(/Nome da coleção|Collection name/),
       "One Piece",
     );
     await userEvent.type(
@@ -107,7 +120,7 @@ export const CreatesASeries = meta.story({
       "110",
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: /Criar série|Create series/ }),
+      canvas.getByRole("button", { name: /Criar coleção|Create collection/ }),
     );
     await expect(args.onCreate).toHaveBeenCalledWith({
       name: "One Piece",
@@ -124,9 +137,9 @@ export const NeedsAName = meta.story({
   tags: ["!dev"],
   args: { onCreate: fn(() => null) },
   play: async ({ canvas }) => {
-    await userEvent.selectOptions(select(canvas), "__new__");
+    await choose(canvas, /Criar uma|Create a new/);
     await userEvent.click(
-      canvas.getByRole("button", { name: /Criar série|Create series/ }),
+      canvas.getByRole("button", { name: /Criar coleção|Create collection/ }),
     );
     await expect(canvas.getByRole("alert")).toBeVisible();
   },

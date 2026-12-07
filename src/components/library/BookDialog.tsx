@@ -1,57 +1,46 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import { useSheet } from "@/hooks/useSheet";
 import { BookCover } from "./BookCover";
 import { BookDetail } from "./BookDetail";
 
 /**
- * The open book in the grid: its cover on the left and its card on the right,
- * in a modal dialog (so Escape closes it, focus stays inside and goes back to
- * the card afterwards). The 3D views do the same with the book itself.
- *
- * Every way of closing it (Escape, the backdrop, the Close button) goes through
- * the dialog's own `close()`, so the browser hands the focus back, and then tell
- * the page with `onClose` (once; Escape reaches it through the dialog's `close` event).
+ * A book opened from the list: its cover on the left and its card on the right, in a sheet that
+ * rises from the bottom (so Escape closes it, focus stays inside and goes back to the row afterwards).
+ * Every way of closing it (Escape, the dimmed page, the Close button, a swipe down on the top edge)
+ * slides it back down and then tells the page once. The shelf does the same with the book itself.
  */
 export function BookDialog(props: ComponentProps<typeof BookDetail>) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const told = useRef(false);
-  const { onClose } = props;
-  // The page is told once, whether the dialog closed by a button (we tell it at once) or by
-  // Escape (the browser's `close` event does): it never depends on the event's timing.
-  const tell = () => {
-    if (told.current) return;
-    told.current = true;
-    onClose?.();
-  };
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
-
-  const close = () => {
-    dialog.current?.close();
-    tell();
-  };
+  const sheet = useSheet(() => props.onClose?.());
 
   return (
     <dialog
-      ref={dialog}
+      ref={(element) => sheet.setDialog(element)}
       aria-label={props.book.title}
-      onClose={tell}
+      onCancel={sheet.onCancel}
+      onClose={sheet.onNativeClose}
       onClick={(event) => {
-        // A click on the dark backdrop (the dialog itself) closes it.
-        if (event.target === dialog.current) close();
+        // A click on the dimmed page (the dialog itself) closes it.
+        if (event.target === event.currentTarget) sheet.close();
       }}
-      className="m-auto w-full max-h-svh max-w-dialog animate-dialog overflow-y-auto rounded-card bg-transparent p-4 text-foreground backdrop:bg-background/80"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 mx-auto w-full max-w-dialog animate-sheet overflow-hidden rounded-t-sheet border border-b-0 border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-background/80 open:flex open:max-h-[calc(100svh-2rem)] open:flex-col"
     >
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+      <div
+        {...sheet.pull}
+        className="flex shrink-0 cursor-grab touch-none justify-center pb-1 pt-2"
+      >
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-10 rounded-full bg-border"
+        />
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:flex-row md:items-start md:p-6">
         <div className="mx-auto w-40 shrink-0 md:w-64">
           <BookCover book={props.book} />
         </div>
         <div className="min-w-0 flex-1">
-          <BookDetail {...props} onClose={close} />
+          <BookDetail {...props} onClose={sheet.close} />
         </div>
       </div>
     </dialog>

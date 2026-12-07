@@ -35,6 +35,38 @@ export const Chosen = meta.story({
   },
 });
 
+/** As a form field: as wide as its column, showing only what is chosen (its name is the label above). */
+export const Field = meta.story({
+  args: { variant: "field", summary: "", placeholder: "Choose a genre" },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: /Genre/ });
+    await expect(button).toHaveTextContent("Choose a genre");
+    // It fills the width of its container.
+    await expect(button.getBoundingClientRect().width).toBeCloseTo(
+      button.parentElement!.getBoundingClientRect().width,
+      0,
+    );
+  },
+});
+
+/** The solid look over the shelf: its background is opaque, so it reads over any picture. */
+export const SolidOverThePicture = meta.story({
+  decorators: [
+    (Story) => (
+      <div className="bg-wood p-6">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const background = getComputedStyle(
+      canvas.getByRole("button", { name: /Genre/ }),
+    ).backgroundColor;
+    // Not transparent.
+    await expect(background).not.toMatch(/rgba\(.*, 0\)|transparent/);
+  },
+});
+
 /** At night. */
 export const Night = meta.story({
   globals: { time: "night" },
