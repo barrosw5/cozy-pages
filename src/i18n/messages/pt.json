@@ -171,7 +171,26 @@
     "startedOn": "Comecei a {date}",
     "finishedOn": "Acabei a {date}",
     "review": "Opinião",
-    "statsLink": "Estatísticas"
+    "statsLink": "Estatísticas",
+    "seriesFilter": "Série",
+    "allSeries": "Todas as séries",
+    "series": {
+      "progress": "— tens {have} de {total} volumes.",
+      "progressNoTotal": "— tens {have} volumes.",
+      "missing": "Faltam: {list}.",
+      "complete": "A série está completa.",
+      "edit": "Editar série",
+      "editTitle": "Editar série",
+      "name": "Nome da série",
+      "total": "Quantos volumes tem no total (se souberes)",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "problemEdit": "Escreve o nome da série e, se indicares o total, um número inteiro.",
+      "remove": "Apagar série",
+      "removeAsk": "Apagar a série «{name}»? Os livros ficam na biblioteca, com o número do volume, mas deixam de pertencer à série.",
+      "removeNo": "Manter",
+      "removeYes": "Apagar série"
+    }
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -223,12 +242,12 @@
       "notes": "As notas são demasiado longas (até 5000 caracteres).",
       "coverUrl": "Indica um endereço web que começa por http:// ou https://.",
       "coverImage": "Não foi possível usar a imagem.",
-      "series": "O nome da série é demasiado longo.",
       "volume": "Indica um número inteiro de 1 a 999, ou deixa vazio.",
       "startedAt": "Indica uma data válida.",
       "finishedAt": "Indica uma data válida, que não seja antes de começares.",
       "currentPage": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
-      "review": "A opinião é demasiado longa (até 5000 caracteres)."
+      "review": "A opinião é demasiado longa (até 5000 caracteres).",
+      "seriesId": "Escolhe uma série da lista."
     },
     "lookup": {
       "title": "Adicionar por ISBN",
@@ -331,6 +350,21 @@
       "day": "Dia",
       "month": "Mês",
       "year": "Ano"
+    },
+    "series": {
+      "label": "Série",
+      "none": "Nenhuma",
+      "create": "Criar uma série nova…",
+      "name": "Nome da série",
+      "total": "Quantos volumes tem no total (se souberes)",
+      "totalHint": "Podes deixar vazio e preencher mais tarde.",
+      "createButton": "Criar série",
+      "cancel": "Cancelar",
+      "problem": "Escreve o nome da série.",
+      "progress": "Tens {have} de {total} volumes.",
+      "progressNoTotal": "Tens {have} volumes.",
+      "missing": "Faltam: {list}.",
+      "complete": "A série está completa."
     }
   },
   "Errors": {

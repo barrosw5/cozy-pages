@@ -4,6 +4,7 @@ import { buttonStyles } from "../ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import { bookStatusSchema, type BookStatus } from "@/lib/books";
 import type { BookFilters } from "@/lib/filterBooks";
+import type { Series } from "@/lib/series";
 import { isGenre } from "@/lib/genres";
 import { SORT_KEYS, type SortKey } from "@/lib/sortBooks";
 import { Dropdown } from "../ui/Dropdown";
@@ -16,17 +17,21 @@ import { Dropdown } from "../ui/Dropdown";
 export function LibraryFilters({
   filters,
   genres,
+  series,
   active,
   sort,
   onSort,
   onQuery,
   onToggleStatus,
   onGenre,
+  onSeries,
   onClear,
 }: {
   filters: BookFilters;
   /** Every genre that exists in the library. */
   genres: string[];
+  /** Her series, to filter by. */
+  series: Series[];
   /** Whether any filter is on (shows "Clear filters"). */
   active: boolean;
   sort: SortKey;
@@ -34,6 +39,7 @@ export function LibraryFilters({
   onQuery: (query: string) => void;
   onToggleStatus: (status: BookStatus) => void;
   onGenre: (genre: string | null) => void;
+  onSeries: (seriesId: string | null) => void;
   onClear: () => void;
 }) {
   const t = useTranslations("Library");
@@ -94,6 +100,31 @@ export function LibraryFilters({
                 })),
             ]}
             onChoose={(value) => onGenre(value === ALL ? null : value)}
+          />
+        )}
+        {series.length > 0 && (
+          <Dropdown
+            label={t("seriesFilter")}
+            summary={series.find((s) => s.id === filters.seriesId)?.name ?? ""}
+            options={[
+              {
+                value: ALL,
+                label: t("allSeries"),
+                selected: filters.seriesId === null,
+              },
+              ...[...series]
+                .sort((a, b) =>
+                  a.name.localeCompare(b.name, undefined, {
+                    sensitivity: "base",
+                  }),
+                )
+                .map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                  selected: filters.seriesId === s.id,
+                })),
+            ]}
+            onChoose={(value) => onSeries(value === ALL ? null : value)}
           />
         )}
         <Dropdown

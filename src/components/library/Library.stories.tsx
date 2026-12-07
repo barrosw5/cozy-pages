@@ -777,3 +777,55 @@ export const CoversKeepTheirProportion = meta.story({
     await expect(bookButtons(canvas)).toHaveLength(4);
   },
 });
+
+/** Series: filtering by one shows what she has of it and which volumes are missing. */
+export const FiltersBySeries = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    series: [
+      {
+        id: "sh",
+        name: "Haikyuu!!",
+        totalVolumes: 6,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ],
+    books: [
+      {
+        ...shelf[0]!,
+        id: "h1",
+        title: "Haikyuu!! 1",
+        seriesId: "sh",
+        volume: 1,
+      },
+      {
+        ...shelf[1]!,
+        id: "h2",
+        title: "Haikyuu!! 2",
+        seriesId: "sh",
+        volume: 2,
+      },
+      {
+        ...shelf[2]!,
+        id: "h4",
+        title: "Haikyuu!! 4",
+        seriesId: "sh",
+        volume: 4,
+      },
+      { ...shelf[3]!, id: "x", title: "Something else" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^(Série|Series)/ }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "Haikyuu!!" }));
+    await waitFor(() =>
+      expect(canvas.getAllByRole("listitem")).toHaveLength(3),
+    );
+    await expect(canvas.getByText(/3, 5–6/)).toBeVisible();
+    await expect(canvas.queryByText("Something else")).toBeNull();
+  },
+});

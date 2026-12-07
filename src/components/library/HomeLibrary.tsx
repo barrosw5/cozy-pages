@@ -17,8 +17,18 @@ import { Library } from "./Library";
  */
 export function HomeLibrary() {
   const t = useTranslations("Library");
-  const { books, demo, loading, failed, pendingIds, update, move } =
-    useLibraryBooks();
+  const {
+    books,
+    demo,
+    loading,
+    failed,
+    pendingIds,
+    update,
+    move,
+    series,
+    editSeries,
+    removeSeries,
+  } = useLibraryBooks();
 
   if (loading) {
     return (
@@ -42,6 +52,9 @@ export function HomeLibrary() {
       pendingIds={pendingIds}
       onUpdateBook={update}
       onMoveBook={move}
+      series={series}
+      onEditSeries={editSeries}
+      onRemoveSeries={removeSeries}
       // `?home` keeps the home page from sending a signed-in person straight back here.
       homeHref="/?home"
       // She comes back to the same view and filters after a reload or a change of language.

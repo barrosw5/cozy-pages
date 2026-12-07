@@ -93,6 +93,9 @@ const bookFields = {
   // Her rating, from 1 to 5 stars. No rating means she has not rated it.
   rating: z.number().int().min(1).max(BOOK_LIMITS.rating).optional(),
   // The series it belongs to and its number in it (the number is shown at the foot of the spine).
+  // The series it belongs to (see `series.ts`). `series` is only the name as plain text: older books and
+  // imports have it, and the app turns it into a link to a series by itself, then removes it.
+  seriesId: z.string().min(1).max(64).optional(),
   series: z.string().trim().min(1).max(BOOK_LIMITS.series).optional(),
   volume: z.number().int().min(1).max(BOOK_LIMITS.volume).optional(),
   // The reading in progress, or the latest one: when it started and ended, the page she is on and what she thought.

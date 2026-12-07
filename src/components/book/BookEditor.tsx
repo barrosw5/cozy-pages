@@ -7,6 +7,7 @@ import { BackLink } from "@/components/ui/BackLink";
 import { bookToFormValues } from "@/lib/bookForm";
 import type { Book, BookPatch } from "@/lib/books";
 import { BookForm } from "./BookForm";
+import type { SeriesTools } from "./SeriesPicker";
 import { DeleteBook } from "./DeleteBook";
 import { ReadingHistory } from "./ReadingHistory";
 
@@ -22,6 +23,7 @@ export function BookEditor({
   onDelete,
   onReread,
   onCancel,
+  seriesTools,
 }: {
   state: "loading" | "failed" | "ready";
   /** The book, or `null` when it is not in the library. */
@@ -31,6 +33,8 @@ export function BookEditor({
   /** Called when she starts reading the book again. */
   onReread: () => void;
   onCancel: () => void;
+  /** Her series, to choose from. */
+  seriesTools?: SeriesTools;
 }) {
   const t = useTranslations("Book");
   const library = useTranslations("Library");
@@ -69,6 +73,8 @@ export function BookEditor({
         submitLabel={t("save")}
         onSave={onSave}
         onCancel={onCancel}
+        seriesTools={seriesTools}
+        bookId={book.id}
       />
       <ReadingHistory book={book} onReread={onReread} />
       <DeleteBook title={book.title} onDelete={onDelete} />

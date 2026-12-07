@@ -131,7 +131,7 @@ function ChoosingHarness() {
       ...EMPTY_BOOK_FORM,
       title: "Old book",
       notes: "Old notes",
-      series: "Old series",
+      seriesId: "sold",
     },
     () => {},
   );
@@ -168,7 +168,7 @@ export const ChoosingReplacesEverything = meta.story({
       canvas.getByRole("textbox", { name: /notas|notes/i }),
     ).toHaveValue("");
     await expect(
-      canvas.getByRole("textbox", { name: /Série|Series/ }),
+      canvas.getByRole("combobox", { name: /^(Série|Series)$/ }),
     ).toHaveValue("");
   },
 });

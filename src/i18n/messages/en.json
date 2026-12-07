@@ -171,7 +171,26 @@
     "startedOn": "Started {date}",
     "finishedOn": "Finished {date}",
     "review": "Review",
-    "statsLink": "Statistics"
+    "statsLink": "Statistics",
+    "seriesFilter": "Series",
+    "allSeries": "All series",
+    "series": {
+      "progress": "— you have {have} of {total} volumes.",
+      "progressNoTotal": "— you have {have} volumes.",
+      "missing": "Missing: {list}.",
+      "complete": "The series is complete.",
+      "edit": "Edit series",
+      "editTitle": "Edit series",
+      "name": "Series name",
+      "total": "How many volumes it has in total (if you know)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "problemEdit": "Enter the series name and, if you give the total, a whole number.",
+      "remove": "Delete series",
+      "removeAsk": "Delete the series “{name}”? The books stay in the library, with their volume number, but no longer belong to the series.",
+      "removeNo": "Keep it",
+      "removeYes": "Delete series"
+    }
   },
   "Book": {
     "back": "Back to the library",
@@ -223,12 +242,12 @@
       "notes": "The notes are too long (up to 5000 characters).",
       "coverUrl": "Enter a web address that starts with http:// or https://.",
       "coverImage": "The picture could not be used.",
-      "series": "The series name is too long.",
       "volume": "Enter a whole number from 1 to 999, or leave it empty.",
       "startedAt": "Enter a valid date.",
       "finishedAt": "Enter a valid date, not before you started.",
       "currentPage": "Enter a whole number from 1 to 100000, or leave it empty.",
-      "review": "The review is too long (up to 5000 characters)."
+      "review": "The review is too long (up to 5000 characters).",
+      "seriesId": "Choose a series from the list."
     },
     "lookup": {
       "title": "Add by ISBN",
@@ -331,6 +350,21 @@
       "day": "Day",
       "month": "Month",
       "year": "Year"
+    },
+    "series": {
+      "label": "Series",
+      "none": "None",
+      "create": "Create a new series…",
+      "name": "Series name",
+      "total": "How many volumes it has in total (if you know)",
+      "totalHint": "You can leave it empty and fill it in later.",
+      "createButton": "Create series",
+      "cancel": "Cancel",
+      "problem": "Enter the series name.",
+      "progress": "You have {have} of {total} volumes.",
+      "progressNoTotal": "You have {have} volumes.",
+      "missing": "Missing: {list}.",
+      "complete": "The series is complete."
     }
   },
   "Errors": {

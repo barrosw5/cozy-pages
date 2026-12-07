@@ -40,7 +40,7 @@ export function NewBookPage() {
 function NewBookForm() {
   const t = useTranslations("Book");
   const router = useRouter();
-  const { books, demo, add, update } = useLibraryBooks();
+  const { books, demo, add, update, series, saveSeries } = useLibraryBooks();
   // The cover that the lookup put in the form, so choosing another one may replace it
   // (but a cover she typed herself is never replaced).
   const [suggestedCover, setSuggestedCover] = useState("");
@@ -133,6 +133,7 @@ function NewBookForm() {
       <BookFields
         form={form}
         submitLabel={t("add")}
+        seriesTools={{ series, books: demo ? [] : books, onCreate: saveSeries }}
         onCancel={() => router.push("/library")}
       />
     </main>

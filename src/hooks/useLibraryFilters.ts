@@ -21,6 +21,7 @@ const keptSchema = z.object({
   sort: z.enum(SORT_KEYS),
   statuses: z.array(bookStatusSchema),
   genre: z.string().nullable(),
+  seriesId: z.string().nullable().catch(null),
 });
 
 /**
@@ -47,6 +48,7 @@ export function useLibraryFilters(
   setQuery: (query: string) => void;
   toggleStatus: (status: BookStatus) => void;
   setGenre: (genre: string | null) => void;
+  setSeries: (seriesId: string | null) => void;
   clear: () => void;
 } {
   const genreNames = useTranslations("Genres");
@@ -59,6 +61,7 @@ export function useLibraryFilters(
             sort: "custom",
             statuses: [],
             genre: null,
+            seriesId: null,
           })
         : null,
     [persistKey],
@@ -75,9 +78,10 @@ export function useLibraryFilters(
         sort,
         statuses: filters.statuses,
         genre: filters.genre,
+        seriesId: filters.seriesId,
       });
     }
-  }, [persistKey, sort, filters.statuses, filters.genre]);
+  }, [persistKey, sort, filters.statuses, filters.genre, filters.seriesId]);
   // The wishlist is a shelf of its own: it is part of the library only when its status is chosen.
   const shelf = useMemo(() => shelfBooks(books, filters), [books, filters]);
   const sorted = useMemo(() => sortBooks(shelf, sort), [shelf, sort]);
@@ -106,6 +110,7 @@ export function useLibraryFilters(
           : [...f.statuses, status],
       })),
     setGenre: (genre) => setFilters((f) => ({ ...f, genre })),
+    setSeries: (seriesId) => setFilters((f) => ({ ...f, seriesId })),
     clear: () => setFilters(NO_FILTERS),
   };
 }

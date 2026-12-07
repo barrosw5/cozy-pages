@@ -11,6 +11,7 @@ import { useGridDrag } from "@/hooks/useGridDrag";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
+import type { Series, SeriesInput } from "@/lib/series";
 import { statusChangePatch, todayIso } from "@/lib/reading";
 import { Wordmark } from "@/components/shared/Wordmark";
 import { Link } from "@/i18n/navigation";
@@ -18,6 +19,8 @@ import { BookDialog } from "./BookDialog";
 import { BookGrid } from "./BookGrid";
 import { LibraryStage } from "./LibraryStage";
 import { LibraryFilters } from "./LibraryFilters";
+import { SeriesDialog } from "./SeriesDialog";
+import { SeriesProgressPanel } from "./SeriesProgressPanel";
 import { ViewIcon } from "./ViewIcon";
 
 /** How many cards the grid shows at first, and how many more each "Show more" adds. */
@@ -34,6 +37,9 @@ export function Library({
   detailsHref,
   embedded = false,
   persistKey,
+  series = [],
+  onEditSeries,
+  onRemoveSeries,
   notice,
   actions,
   toolbarAction,
@@ -60,6 +66,12 @@ export function Library({
   pendingIds?: ReadonlySet<string>;
   /** Where "See details" goes in a book's card. Defaults to the book's own page; `null` hides it (the demo has no pages). */
   detailsHref?: string | null;
+  /** Her series: to filter by and to name the books' series. */
+  series?: Series[];
+  /** Renames a series or changes its total; returns the id it has now (a new name is a new id). Without it the series cannot be edited here. */
+  onEditSeries?: (id: string, input: SeriesInput) => string | null;
+  /** Deletes a series (its books stay). */
+  onRemoveSeries?: (id: string) => void;
   /** Where to keep the view, the sort and the filters on this device, so a reload or a change of language comes back to the same place. Leave out to keep nothing (the demo and the home page). */
   persistKey?: string;
   /** Shown inside another page (the home page) instead of filling the screen: it takes the height of its frame and skips the full-screen loading screen. */
@@ -88,6 +100,8 @@ export function Library({
   // The wishlist is a shelf of its own: a library that only holds wishlist books looks empty until that status is chosen.
   const onlyWishlist =
     books.length > 0 && search.sorted.length === 0 && !search.active;
+  const chosenSeries = series.find((s) => s.id === search.filters.seriesId);
+  const [editingSeries, setEditingSeries] = useState(false);
   const noMatches =
     books.length > 0 && search.results.length === 0 && !onlyWishlist;
   // The order can be changed only in her own order, and when no filter hides books from it.
@@ -102,6 +116,7 @@ export function Library({
     book,
     pending: pendingIds?.has(book.id),
     detailsHref,
+    seriesName: series.find((s) => s.id === book.seriesId)?.name,
     onStatus:
       onUpdateBook &&
       ((status: Book["status"]) => {
@@ -171,6 +186,7 @@ export function Library({
         <LibraryFilters
           filters={search.filters}
           genres={search.genres}
+          series={series}
           active={search.active}
           sort={search.sort}
           onSort={(sort) => transition.run(() => search.setSort(sort))}
@@ -179,6 +195,7 @@ export function Library({
             transition.run(() => search.toggleStatus(status))
           }
           onGenre={(genre) => transition.run(() => search.setGenre(genre))}
+          onSeries={(id) => transition.run(() => search.setSeries(id))}
           onClear={() => transition.run(search.clear)}
         />
         {/* Right beside the filters; the view switch stays at the far end. */}
@@ -231,6 +248,28 @@ export function Library({
           </div>
         </div>
       </div>
+      {chosenSeries && (
+        <SeriesProgressPanel
+          series={chosenSeries}
+          books={books}
+          onEdit={onEditSeries ? () => setEditingSeries(true) : undefined}
+        />
+      )}
+      {editingSeries && chosenSeries && onEditSeries && (
+        <SeriesDialog
+          series={chosenSeries}
+          onSave={(input) => {
+            // A new name is a new series: the filter follows it.
+            const id = onEditSeries(chosenSeries.id, input);
+            if (id) search.setSeries(id);
+          }}
+          onRemove={() => {
+            onRemoveSeries?.(chosenSeries.id);
+            search.setSeries(null);
+          }}
+          onClose={() => setEditingSeries(false)}
+        />
+      )}
       {notice && (
         <p className="px-4 pt-2 font-serif text-sm italic text-muted md:px-6">
           {notice}

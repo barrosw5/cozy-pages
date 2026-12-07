@@ -30,12 +30,14 @@ export function SearchFeature() {
         <LibraryFilters
           filters={search.filters}
           genres={search.genres}
+          series={[]}
           active={search.active}
           sort={search.sort}
           onSort={search.setSort}
           onQuery={search.setQuery}
           onToggleStatus={search.toggleStatus}
           onGenre={search.setGenre}
+          onSeries={search.setSeries}
           onClear={search.clear}
         />
         <p role="status" className="font-sans text-sm tabular-nums text-muted">

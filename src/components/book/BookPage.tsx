@@ -16,7 +16,8 @@ import { BookEditor } from "./BookEditor";
 export function BookPage() {
   const bookId = useBookId();
   const router = useRouter();
-  const { books, loading, failed, update, remove } = useLibraryBooks();
+  const { books, loading, failed, update, remove, series, saveSeries } =
+    useLibraryBooks();
   const book = books.find((candidate) => candidate.id === bookId) ?? null;
 
   return (
@@ -55,6 +56,7 @@ export function BookPage() {
         update(book.id, rereadPatch(book, todayIso()));
       }}
       onCancel={() => router.push("/library")}
+      seriesTools={{ series, books, onCreate: saveSeries }}
     />
   );
 }
