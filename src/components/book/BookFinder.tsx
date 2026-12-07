@@ -11,13 +11,16 @@ import { TitleSearch } from "./TitleSearch";
  */
 export function BookFinder({
   onFound,
+  onChoose,
   onPickCover,
   onWishlist,
   isbnDeps,
   titleDeps,
 }: {
-  /** Called with the book that was found (by either way). */
+  /** Called with the book an ISBN lookup found. */
   onFound: ComponentProps<typeof IsbnLookup>["onFound"];
+  /** Called with the book she chose from the list of a search by name. */
+  onChoose: ComponentProps<typeof TitleSearch>["onChoose"];
   onPickCover: ComponentProps<typeof IsbnLookup>["onPickCover"];
   /** Called with a book from the title search that she wants on the wishlist. */
   onWishlist?: ComponentProps<typeof TitleSearch>["onWishlist"];
@@ -54,7 +57,7 @@ export function BookFinder({
       </div>
       {way === "title" ? (
         <TitleSearch
-          onChoose={onFound}
+          onChoose={onChoose}
           onWishlist={onWishlist}
           deps={titleDeps}
         />
