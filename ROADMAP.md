@@ -79,11 +79,12 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 8. Add by ISBN and by barcode
 
-- [ ] Validate and convert ISBNs (10 ↔ 13)
-- [ ] A route handler that asks Google Books with the key kept on the server, open only to signed-in users
-- [ ] Covers (her own, Google, Open Library) and, if it works, PORBASE for publishers
-- [ ] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
-- [ ] A barcode scanner using the camera, with typing the ISBN as a fallback
+- [x] Validate and convert ISBNs (10 ↔ 13)
+- [x] A route handler that asks Google Books with the key kept on the server, open only to signed-in users
+- [x] Covers (her own, Google, Open Library); the spine colour is taken once through our server
+- [ ] PORBASE for publishers, if it works
+- [x] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
+- [x] A barcode scanner using the camera, with typing the ISBN as a fallback
 - [ ] Test on Android and iPhone
 
 **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.

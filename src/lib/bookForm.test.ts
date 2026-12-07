@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { demoBooks } from "./demoBooks";
-import { bookToFormValues, EMPTY_BOOK_FORM, parseBookForm } from "./bookForm";
+import {
+  bookToFormValues,
+  EMPTY_BOOK_FORM,
+  fillEmpty,
+  lookupToFormValues,
+  parseBookForm,
+} from "./bookForm";
 
 const filled = { ...EMPTY_BOOK_FORM, title: "Dom Casmurro" };
 
@@ -33,6 +39,17 @@ describe("parseBookForm", () => {
         genres: ["Romance", "Clássico"],
         rating: 4,
       },
+    });
+  });
+
+  it("saves an ISBN-10 as an ISBN-13, and refuses a wrong check digit", () => {
+    expect(parseBookForm({ ...filled, isbn: "0-14-143951-3" })).toMatchObject({
+      ok: true,
+      value: { isbn: "9780141439518" },
+    });
+    expect(parseBookForm({ ...filled, isbn: "9780141439519" })).toEqual({
+      ok: false,
+      errors: { isbn: true },
     });
   });
 
@@ -81,5 +98,68 @@ describe("bookToFormValues", () => {
         synopsis: book.synopsis,
       },
     });
+  });
+});
+
+describe("lookupToFormValues and fillEmpty", () => {
+  const found = lookupToFormValues({
+    isbn: "9780141439518",
+    title: "Pride and Prejudice",
+    authors: ["Jane Austen", "Other"],
+    publishedYear: 2003,
+    pageCount: 435,
+    genres: ["Fiction"],
+    covers: [
+      {
+        source: "openlibrary",
+        url: "https://covers.openlibrary.org/b/id/1-L.jpg",
+      },
+    ],
+  });
+
+  it("turns a lookup into form text", () => {
+    expect(found).toMatchObject({
+      isbn: "9780141439518",
+      authors: "Jane Austen, Other",
+      year: "2003",
+      pages: "435",
+      genres: "Fiction",
+      coverUrl: "https://covers.openlibrary.org/b/id/1-L.jpg",
+      publisher: "",
+    });
+  });
+
+  it("fills the empty fields", () => {
+    expect(fillEmpty(EMPTY_BOOK_FORM, found)).toMatchObject({
+      title: "Pride and Prejudice",
+      pages: "435",
+    });
+  });
+
+  it("never overwrites what was typed, nor the status or the rating", () => {
+    const typed = {
+      ...EMPTY_BOOK_FORM,
+      title: "My own title",
+      pages: "300",
+      status: "read",
+      rating: "5",
+    };
+    const result = fillEmpty(typed, {
+      ...found,
+      status: "wishlist",
+      rating: "1",
+    });
+    expect(result).toMatchObject({
+      title: "My own title",
+      pages: "300",
+      status: "read",
+      rating: "5",
+      authors: "Jane Austen, Other",
+    });
+  });
+
+  it("does not blank a field when the lookup has nothing for it", () => {
+    const typed = { ...EMPTY_BOOK_FORM, publisher: "Typed" };
+    expect(fillEmpty(typed, found).publisher).toBe("Typed");
   });
 });

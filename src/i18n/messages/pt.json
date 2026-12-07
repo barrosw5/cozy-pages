@@ -209,6 +209,37 @@
       "rating": "Escolhe uma avaliação de 1 a 5, ou nenhuma.",
       "notes": "As notas são demasiado longas (até 5000 caracteres).",
       "coverUrl": "Indica um endereço web que começa por http:// ou https://."
+    },
+    "lookup": {
+      "title": "Adicionar por ISBN",
+      "isbnLabel": "ISBN",
+      "button": "Procurar",
+      "scan": "Ler o código de barras",
+      "closeScan": "Fechar o leitor",
+      "hint": "Escreve o ISBN ou lê o código de barras na contracapa. O título, os autores e a capa são preenchidos, e o que escreveres nunca é substituído.",
+      "loading": "A procurar…",
+      "found": "Encontrado: {title}",
+      "coversLabel": "Escolhe uma capa",
+      "coverOption": "Capa {n}",
+      "errors": {
+        "invalid": "Este ISBN não é válido. Confirma os dígitos (10 ou 13).",
+        "not_found": "Não encontrei nenhum livro com este ISBN. Podes preencher o formulário à mão.",
+        "unavailable": "Não foi possível falar com os serviços de livros. Tenta de novo, ou preenche o formulário à mão.",
+        "offline": "Estás sem ligação. Procurar precisa de internet, mas podes preencher o formulário à mão.",
+        "unauthorized": "A tua sessão terminou. Entra de novo."
+      }
+    },
+    "scanner": {
+      "label": "Imagem da câmara para ler um código de barras",
+      "starting": "A ligar a câmara…",
+      "scanning": "Aponta a câmara ao código de barras na contracapa do livro.",
+      "denied": "A câmara está bloqueada. Permite-a nas definições do navegador, ou escreve o ISBN.",
+      "unsupported": "Este navegador não consegue usar a câmara aqui. Escreve o ISBN.",
+      "failed": "Não foi possível ligar a câmara. Escreve o ISBN."
+    },
+    "duplicate": {
+      "warning": "Já tens “{title}” na tua biblioteca.",
+      "open": "Abrir"
     }
   }
 }

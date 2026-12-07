@@ -1,4 +1,6 @@
 import { bookPatchSchema, type Book, type BookPatch } from "./books";
+import type { LookupResult } from "./bookLookup";
+import { toIsbn13 } from "./isbn";
 
 /** What the book form holds: every field as the text she sees and types. */
 export type BookFormValues = {
@@ -115,8 +117,11 @@ export function parseBookForm(
     status: values.status,
     publishedYear: numberOrUndefined(values.year),
     pageCount: numberOrUndefined(values.pages),
-    // ISBNs are often typed with hyphens or spaces: keep only the digits (and a final X).
-    isbn: textOrUndefined(values.isbn.replace(/[\s-]/g, "").toUpperCase()),
+    // ISBNs are often typed with hyphens or spaces, and as ISBN-10: it is saved as an ISBN-13.
+    // One with a wrong check digit is refused (the text "invalid" cannot pass the schema).
+    isbn: textOrUndefined(
+      values.isbn.trim() === "" ? "" : (toIsbn13(values.isbn) ?? "invalid"),
+    ),
     publisher: textOrUndefined(values.publisher),
     genres: values.genres.trim() === "" ? undefined : splitList(values.genres),
     synopsis: textOrUndefined(values.synopsis),
@@ -140,4 +145,48 @@ export function parseBookForm(
   }
   // Zod drops the keys that are undefined: put them back, so editing removes those fields.
   return { ok: true, value: { ...candidate, ...parsed.data } as BookPatch };
+}
+
+/**
+ * Turns what a lookup found into form text.
+ *
+ * @param result - What the lookup by ISBN found.
+ * @returns The fields it can fill: the ISBN, title, authors, publisher, year, pages, genres and the first cover.
+ */
+export function lookupToFormValues(
+  result: LookupResult,
+): Partial<BookFormValues> {
+  return {
+    isbn: result.isbn,
+    title: result.title,
+    authors: result.authors.join(", "),
+    publisher: result.publisher ?? "",
+    year: result.publishedYear?.toString() ?? "",
+    pages: result.pageCount?.toString() ?? "",
+    genres: (result.genres ?? []).join(", "),
+    coverUrl: result.covers[0]?.url ?? "",
+  };
+}
+
+/**
+ * Puts new text in the form's empty fields only: whatever she already typed
+ * (or chose, like the status) is never overwritten.
+ *
+ * @param current - What is in the form now.
+ * @param found - The text to add, for example from `lookupToFormValues`.
+ * @returns The form values with the empty fields filled in. The status is never touched.
+ */
+export function fillEmpty(
+  current: BookFormValues,
+  found: Partial<BookFormValues>,
+): BookFormValues {
+  const next = { ...current };
+  for (const field of BOOK_FORM_FIELDS) {
+    if (field === "status" || field === "rating") continue;
+    const value = found[field];
+    if (value !== undefined && value !== "" && current[field].trim() === "") {
+      next[field] = value;
+    }
+  }
+  return next;
 }

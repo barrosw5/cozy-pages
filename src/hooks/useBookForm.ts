@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import {
+  fillEmpty,
   parseBookForm,
   type BookFormField,
   type BookFormValues,
@@ -23,6 +24,8 @@ export function useBookForm(
   values: BookFormValues;
   errors: Partial<Record<BookFormField, true>>;
   change: (field: BookFormField, value: string) => void;
+  /** Fills the empty fields with what a lookup found; whatever she typed stays. */
+  fillEmpty: (found: Partial<BookFormValues>) => void;
   submit: (event: FormEvent) => void;
 } {
   const [values, setValues] = useState(initial);
@@ -41,6 +44,7 @@ export function useBookForm(
         return next;
       });
     },
+    fillEmpty: (found) => setValues((current) => fillEmpty(current, found)),
     submit: (event) => {
       event.preventDefault();
       const result = parseBookForm(values);
@@ -53,3 +57,6 @@ export function useBookForm(
     },
   };
 }
+
+/** The form state that `useBookForm` gives, as a type, for components that only show it. */
+export type BookFormState = ReturnType<typeof useBookForm>;
