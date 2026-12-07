@@ -254,5 +254,12 @@
       "urlLabel": "Or the address of an image",
       "urlInvalid": "Enter a web address that starts with http:// or https://."
     }
+  },
+  "Errors": {
+    "write": {
+      "refused": "A change could not be saved: the database refused it. If this keeps happening, the database rules may be out of date.",
+      "failed": "A change could not be saved. Check your connection and try again.",
+      "dismiss": "Dismiss"
+    }
   }
 }

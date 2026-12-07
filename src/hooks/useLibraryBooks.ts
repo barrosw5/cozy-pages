@@ -20,6 +20,7 @@ import {
 import type { BookRepository } from "@/lib/repo/bookRepository";
 import { createFirestoreBookRepository } from "@/lib/repo/firestoreBookRepository";
 import { positionForMove, sortBooks } from "@/lib/sortBooks";
+import { reportWriteError } from "@/lib/writeErrors";
 import { useAuth } from "./useAuth";
 
 /** What the library hook gives to the screens. */
@@ -44,11 +45,10 @@ export type LibraryBooks = {
 const NONE: ReadonlySet<string> = new Set();
 
 /**
- * The server refused a change (the rules, or a bad connection that gave up). The
- * screen goes back to what the server has, as the book list is read again; here we
- * only make sure the refusal is not left unhandled.
+ * The server did not keep a change (the rules refused it, or it failed). The
+ * book list goes back to what the server has; this makes sure she is told.
  */
-function refused(): void {}
+const refused = reportWriteError;
 
 /**
  * The signed-in person's books, followed in real time (they work offline too).

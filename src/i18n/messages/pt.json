@@ -254,5 +254,12 @@
       "urlLabel": "Ou o endereço de uma imagem",
       "urlInvalid": "Indica um endereço web que começa por http:// ou https://."
     }
+  },
+  "Errors": {
+    "write": {
+      "refused": "Não foi possível guardar uma alteração: a base de dados recusou-a. Se continuar a acontecer, as regras da base de dados podem estar desatualizadas.",
+      "failed": "Não foi possível guardar uma alteração. Verifica a ligação e tenta de novo.",
+      "dismiss": "Fechar"
+    }
   }
 }
