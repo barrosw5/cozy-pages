@@ -147,6 +147,9 @@ const HEADERS: Record<ImportField, string[]> = {
     "data de fim",
     "terminei",
     "data de leitura",
+    "data m a",
+    "data mes ano",
+    "mes ano",
     "date read",
     "date finished",
     "lido em",
@@ -240,12 +243,14 @@ export function detectColumns(headers: readonly string[]): ImportColumns {
 
 /** A sheet read from a file, before it is turned into books. */
 export type ImportTable = {
-  /** The first row. */
+  /** The row with the column names. */
   headers: string[];
   /** The other rows, each as long as the headers. */
   rows: string[][];
   /** The columns found from the headers (she can change them). */
   columns: ImportColumns;
+  /** The row the headers are on, as the spreadsheet numbers it (1 for the first row). The books are the rows after it. */
+  headerLine: number;
 };
 
 /** What reading a sheet gives. */
@@ -259,7 +264,10 @@ export type ImportTableRead =
  * @returns The sheet, or why it cannot be used (no rows, or more than `MAX_IMPORT_ROWS`).
  */
 export function readTable(text: string): ImportTableRead {
-  const [headers, ...rows] = parseCsv(text);
+  const all = parseCsv(text);
+  const headerIndex = findHeaderRow(all);
+  const headers = all[headerIndex];
+  const rows = all.slice(headerIndex + 1);
   if (!headers || rows.length === 0) return { ok: false, reason: "empty" };
   if (rows.length > MAX_IMPORT_ROWS) return { ok: false, reason: "tooMany" };
   const width = Math.max(headers.length, ...rows.map((row) => row.length));
@@ -273,8 +281,30 @@ export function readTable(text: string): ImportTableRead {
       headers: pad(headers),
       rows: rows.map(pad),
       columns: detectColumns(headers),
+      headerLine: headerIndex + 1,
     },
   };
+}
+
+/** How many of the first rows are looked at to find the header (a sheet often starts with a title). */
+const HEADER_SEARCH_ROWS = 10;
+
+/**
+ * Finds the row that holds the column names. A sheet may start with a title
+ * ("Books I read") or empty rows above them, so the first rows are searched for the
+ * one that names a title and at least one more known column.
+ *
+ * @param rows - The rows of the sheet.
+ * @returns The index of the header row (the first row when none looks like one).
+ */
+function findHeaderRow(rows: readonly string[][]): number {
+  const last = Math.min(HEADER_SEARCH_ROWS, rows.length - 1);
+  for (let i = 0; i < last; i++) {
+    const columns = detectColumns(rows[i]!);
+    const known = IMPORT_FIELDS.filter((field) => columns[field] !== null);
+    if (columns.title !== null && known.length >= 2) return i;
+  }
+  return 0;
 }
 
 /** What is wrong with a cell. */
@@ -288,7 +318,7 @@ export type ImportIssue = {
 
 /** One row of the sheet, read as a book. */
 export type PlannedRow = {
-  /** The row as the spreadsheet numbers it (the header is row 1). */
+  /** The row as the spreadsheet numbers it. */
   line: number;
   /** The book to add, or `null` when the row has an error. */
   input: BookInput | null;
@@ -334,13 +364,93 @@ export function readDate(text: string): string | undefined {
   const match =
     /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:\D.*)?$/.exec(text) ??
     /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:\D.*)?$/.exec(text);
-  if (!match) return undefined;
+  if (!match) return readMonthAndYear(text);
   const [a, b, c] = [match[1]!, match[2]!, match[3]!];
   const iso =
     a.length === 4
       ? `${a}-${b.padStart(2, "0")}-${c.padStart(2, "0")}`
       : `${c}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`;
   return dateSchema.safeParse(iso).success ? iso : undefined;
+}
+
+/** The months by name, with no accents, in Portuguese and English (the short forms too). */
+const MONTHS: Record<string, number> = {
+  janeiro: 1,
+  jan: 1,
+  january: 1,
+  fevereiro: 2,
+  fev: 2,
+  february: 2,
+  feb: 2,
+  marco: 3,
+  mar: 3,
+  march: 3,
+  abril: 4,
+  abr: 4,
+  april: 4,
+  apr: 4,
+  maio: 5,
+  mai: 5,
+  may: 5,
+  junho: 6,
+  jun: 6,
+  june: 6,
+  julho: 7,
+  jul: 7,
+  july: 7,
+  agosto: 8,
+  ago: 8,
+  august: 8,
+  aug: 8,
+  setembro: 9,
+  set: 9,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  outubro: 10,
+  out: 10,
+  october: 10,
+  oct: 10,
+  novembro: 11,
+  nov: 11,
+  november: 11,
+  dezembro: 12,
+  dez: 12,
+  december: 12,
+  dec: 12,
+};
+
+/**
+ * Reads a date that has no day, as a reading log often does: a month and a
+ * year (`julho/2026`, `jul 2026`, `07/2026`) or only a year (`2023`). The day is
+ * not known, so the first of the month is used, and for a year alone the first of January:
+ * the year (and the month, when it is there) are right, which is what the statistics count.
+ *
+ * @param text - The cell.
+ * @returns `YYYY-MM-DD`, or `undefined` when it is none of those.
+ */
+function readMonthAndYear(text: string): string | undefined {
+  const clean = normalizeText(text).replace(/\./g, "");
+  const year = /^(\d{4})$/.exec(clean);
+  const numeric = /^(\d{1,2})\s*[/-]\s*(\d{4})$/.exec(clean);
+  const named = /^([a-z]+)\s*[/ -]\s*(\d{4})$/.exec(clean);
+  let month: number | undefined = 1;
+  let yearText: string | undefined;
+  if (year) yearText = year[1];
+  else if (numeric) {
+    month = Number(numeric[1]);
+    yearText = numeric[2];
+  } else if (named) {
+    month = MONTHS[named[1]!];
+    yearText = named[2];
+  }
+  if (!yearText || !month) return undefined;
+  const iso = `${yearText}-${String(month).padStart(2, "0")}-01`;
+  // A year before 1900 or after 2100 is a typo, not a reading date.
+  const y = Number(yearText);
+  return y >= 1900 && y <= 2100 && dateSchema.safeParse(iso).success
+    ? iso
+    : undefined;
 }
 
 /** Reads a status word ("Lido", "to read"), or `undefined` when it is none of them. */
@@ -434,7 +544,7 @@ export function planBooks(
  * @returns One planned row for each row with something in it, and the counts.
  */
 export function planImport(
-  table: Pick<ImportTable, "rows">,
+  table: Pick<ImportTable, "rows" | "headerLine">,
   columns: ImportColumns,
   existing: readonly Book[],
 ): ImportPlan {
@@ -447,7 +557,8 @@ export function planImport(
       return column === null ? "" : cellText(cells[column]);
     };
     if (cells.every((value) => value.trim() === "")) return;
-    const line = index + 2;
+    // The row as the spreadsheet numbers it: the header is on `headerLine`, the books come after it.
+    const line = table.headerLine + 1 + index;
     const warnings: ImportIssue[] = [];
     const errors: ImportIssue[] = [];
     const warn = (
@@ -502,7 +613,11 @@ export function planImport(
 
     const rating = cell("rating");
     if (rating !== "") {
-      const value = Math.round(parseFloat(rating.replace(",", ".")));
+      // Stars (★★★☆☆): the filled ones are the rating, and none filled is no rating.
+      const stars = /[★☆]/.test(rating)
+        ? [...rating].filter((char) => char === "★").length
+        : undefined;
+      const value = stars ?? Math.round(parseFloat(rating.replace(",", ".")));
       if (Number.isNaN(value) || value < 0 || value > 5) {
         warn("rating", "invalid", rating);
       } else if (value > 0) {
@@ -549,6 +664,11 @@ export function planImport(
     ] as const) {
       const value = cell(field);
       if (value !== "") raw[key] = value;
+    }
+
+    // A reading log with no status column, but with the day each book was finished, lists books that are read.
+    if (columns.status === null && raw.finishedAt !== undefined) {
+      raw.status = "read";
     }
 
     // The same rules as a book she types: what fails is left out (the title is the only thing that cannot be).
