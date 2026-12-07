@@ -106,9 +106,9 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 11. Reading
 
-- [ ] Dates, rating, review, current page and notes
-- [ ] Re-reads and series
-- [ ] Statistics (books per year and per genre, pages read) and a yearly summary
+- [x] Dates, rating, review, current page and notes
+- [x] Re-reads and series (a series number shows at the foot of the spine)
+- [x] Statistics (books per year and per genre, pages read) and a yearly summary
 
 **Done when:** the numbers match a manual count of a small sample.
 

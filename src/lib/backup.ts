@@ -10,7 +10,7 @@ export const BACKUP_FORMAT = "cozypages-backup";
 /** The version of the backup layout. A newer one than this app knows is refused, never half-read. */
 export const BACKUP_VERSION = 1;
 
-/** The columns of the CSV export, in order. The importer knows these names too, so an export can be imported back. */
+/** The columns of the CSV export, in order (earlier readings travel only in the JSON backup). The importer knows these names too, so an export can be imported back. */
 export const CSV_COLUMNS = [
   "title",
   "authors",
@@ -24,6 +24,12 @@ export const CSV_COLUMNS = [
   "synopsis",
   "notes",
   "coverUrl",
+  "series",
+  "volume",
+  "started",
+  "finished",
+  "currentPage",
+  "review",
 ] as const;
 
 /** What a book keeps in a backup: everything she can edit, where it stands in her order and when it was added. */
@@ -44,6 +50,13 @@ function toBackupBook(book: Book): BookInput {
     coverUrl: book.coverUrl,
     coverImage: book.coverImage,
     spineColor: book.spineColor,
+    series: book.series,
+    volume: book.volume,
+    startedAt: book.startedAt,
+    finishedAt: book.finishedAt,
+    currentPage: book.currentPage,
+    review: book.review,
+    previousReadings: book.previousReadings,
     position: positionOf(book),
     createdAt: book.createdAt,
   };
@@ -93,6 +106,12 @@ export function exportCsv(books: readonly Book[]): string {
       synopsis: book.synopsis ?? "",
       notes: book.notes ?? "",
       coverUrl: book.coverUrl ?? "",
+      series: book.series ?? "",
+      volume: book.volume?.toString() ?? "",
+      started: book.startedAt ?? "",
+      finished: book.finishedAt ?? "",
+      currentPage: book.currentPage?.toString() ?? "",
+      review: book.review ?? "",
     };
     return CSV_COLUMNS.map((column) => cell[column]);
   });

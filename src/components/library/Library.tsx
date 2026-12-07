@@ -11,6 +11,7 @@ import { useGridDrag } from "@/hooks/useGridDrag";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
+import { statusChangePatch, todayIso } from "@/lib/reading";
 import { Wordmark } from "@/components/shared/Wordmark";
 import { Link } from "@/i18n/navigation";
 import { BookDialog } from "./BookDialog";
@@ -95,7 +96,7 @@ export function Library({
     onStatus:
       onUpdateBook &&
       ((status: Book["status"]) => {
-        onUpdateBook(book.id, { status });
+        onUpdateBook(book.id, statusChangePatch(book, status, todayIso()));
         // The book leaves the shelf for the wishlist: say so, or it would just vanish.
         if (
           status === "wishlist" &&
@@ -149,10 +150,10 @@ export function Library({
               href={homeHref}
               className="rounded-card focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Wordmark />
+              <Wordmark nameClassName="max-sm:sr-only" />
             </Link>
           ) : (
-            <Wordmark />
+            <Wordmark nameClassName="max-sm:sr-only" />
           )}
           <div className="flex items-center gap-1 sm:gap-2">{actions}</div>
         </header>

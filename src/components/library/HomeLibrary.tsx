@@ -6,6 +6,7 @@ import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { AddBookLink } from "./AddBookLink";
 import { BackupLink } from "./BackupLink";
+import { StatsLink } from "./StatsLink";
 import { Library } from "./Library";
 
 /**
@@ -48,6 +49,7 @@ export function HomeLibrary() {
       toolbarAction={<AddBookLink />}
       actions={
         <>
+          <StatsLink />
           <BackupLink />
           <LanguageToggle />
           <SignOutButton />

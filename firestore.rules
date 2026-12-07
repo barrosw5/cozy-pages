@@ -76,6 +76,7 @@ service cloud.firestore {
           'title', 'authors', 'status', 'isbn', 'publisher',
           'publishedYear', 'pageCount', 'notes', 'coverUrl', 'coverImage', 'spineColor', 'genres',
           'synopsis', 'rating', 'position',
+          'series', 'volume', 'startedAt', 'finishedAt', 'currentPage', 'review', 'previousReadings',
           'createdAt', 'updatedAt'
         ])
         && book.keys().hasAll(['title', 'authors', 'status', 'createdAt', 'updatedAt'])
@@ -91,6 +92,14 @@ service cloud.firestore {
         && (!('synopsis' in book) || (book.synopsis is string && book.synopsis.size() >= 1 && book.synopsis.size() <= 5000))
         && (!('rating' in book) || (book.rating is int && book.rating >= 1 && book.rating <= 5))
         && (!('position' in book) || book.position is number)
+        && (!('series' in book) || (book.series is string && book.series.size() >= 1 && book.series.size() <= 200))
+        && (!('volume' in book) || (book.volume is int && book.volume >= 1 && book.volume <= 999))
+        && (!('startedAt' in book) || (book.startedAt is string && book.startedAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('finishedAt' in book) || (book.finishedAt is string && book.finishedAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('currentPage' in book) || (book.currentPage is int && book.currentPage >= 1 && book.currentPage <= 100000))
+        && (!('review' in book) || (book.review is string && book.review.size() >= 1 && book.review.size() <= 5000))
+        // Each earlier reading is checked by the app (zod): the rules cannot look inside a list.
+        && (!('previousReadings' in book) || (book.previousReadings is list && book.previousReadings.size() <= 50))
         && (!('genres' in book) || (book.genres is list && book.genres.size() <= 10))
         && (!('coverUrl' in book) || (book.coverUrl is string && book.coverUrl.matches('^https?://.*') && book.coverUrl.size() <= 2000))
         && (!('coverImage' in book) || (book.coverImage is string && book.coverImage.matches('^data:image/(jpeg|png|webp);base64,.*') && book.coverImage.size() <= 200000))

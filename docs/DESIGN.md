@@ -98,6 +98,21 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Manter as cópias certas** (`useWishlistSync`, dentro de `useLibraryBooks`, por isso corre em todas as páginas com sessão): ouve as cópias que existem de verdade e escreve só a diferença para o que a lista de desejos devia mostrar (`diffCopies`). Assim todos os caminhos (cartão, formulário, importação, apagar, edições feitas sem internet) ficam cobertos e dois separadores ou aparelhos concordam em vez de lutarem. Os livros de demonstração nunca se partilham.
 - **Regras para publicar:** o `firestore.rules` muda neste passo e o CI não o publica: é preciso `firebase deploy --only firestore:rules`, senão a partilha não funciona em produção.
 
+## Leitura, séries e estatísticas
+
+- **O que se regista de uma leitura:** no formulário, em "A tua leitura": quando começou e quando acabou (datas), a página em que vai e a opinião; a avaliação e as notas já existiam. As datas são texto `YYYY-MM-DD` (validado nas regras e no zod) e escrevem-se com `Intl` em UTC, por isso nunca andam um dia para trás ou para a frente com o fuso horário. Acabar antes de começar é erro. Passar um livro para "A ler" no cartão preenche o início com hoje, e para "Lido" preenche o fim com hoje, mas só se estiverem vazios: o que ela escreveu nunca é substituído. No cartão do livro aparecem o progresso ("Página 120 de 300", com barra), as datas e a opinião.
+- **Reler:** "Ler outra vez" (na página do livro, só num livro lido) guarda a leitura atual (datas, avaliação e opinião) em `previousReadings` (a mais antiga primeiro, até 50) e começa uma nova hoje, com o estado "A ler". As notas ficam, porque são sobre o livro. As regras do Firestore só verificam que `previousReadings` é uma lista de até 50; cada leitura é validada pelo zod (as regras não vão dentro de listas).
+- **Séries:** `series` (nome) e `volume` (número inteiro de 1 a 999). O número aparece em baixo na lombada, direito (na estante 3D, dentro do anel da marca da editora nas brochuras e entre o título e as faixas douradas nas capas duras; na lombada em HTML e na pré-visualização do formulário também).
+- **Cópia de segurança e CSV:** o JSON leva tudo (incluindo as leituras anteriores e a data em que cada livro foi juntado); o CSV leva série, número, datas, página e opinião, mas não as leituras anteriores. A importação reconhece datas `2026-02-10`, `10/02/2026`, `10-02-2026` e `10.02.2026` (dia primeiro, como em Portugal) e avisa das que não são datas.
+- **Estatísticas** (`/library/stats`, `src/lib/stats.ts`, uma barra de topo com o ícone de barras). As regras de contagem, escritas para a conta bater com a de quem conta à mão:
+  - Uma leitura conta quando tem data de fim. A leitura atual de um livro só conta com o estado "Lido"; as leituras anteriores contam sempre.
+  - Conta no ano da data de fim. Reler conta outra vez (outro livro lido nesse ano). Lista de desejos, "Tenho" e "A ler" não contam.
+  - Páginas: a soma das páginas dos livros acabados nesse ano; os que não têm número de páginas ficam de fora e o cartão diz quantos.
+  - A avaliação média é a média das leituras avaliadas do ano, com uma casa decimal. Por género, um livro com dois géneros conta nos dois.
+  - Os livros lidos sem data de fim não têm ano: não entram, mas a página diz quantos são, para ela poder acertar a conta.
+  - Os livros de demonstração não contam.
+  - O desenho segue o `dataviz`: uma só série, por isso um só tom (o do tema, `accent`), números escritos em cada barra (nada de legenda nem de adivinhar), barras finas com o fim arredondado, listas semânticas para os leitores de ecrã.
+
 ## Realismo (3D)
 
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.

@@ -174,6 +174,7 @@ export function Book3D({
             inks,
             colors.foil,
             shared.maxTexture,
+            book.volume,
           )
         : null,
       printed: hard
@@ -186,12 +187,14 @@ export function Book3D({
             inks,
             hashOf(book.title),
             shared.maxTexture,
+            book.volume,
           ),
       fallback: fallbackCoverTexture(book.title, book.authors, color, inks),
     }),
     [
       book.title,
       book.authors,
+      book.volume,
       color,
       H,
       T,

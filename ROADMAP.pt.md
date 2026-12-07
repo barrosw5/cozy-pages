@@ -107,9 +107,9 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 11. Leitura
 
-- [ ] Datas, avaliação, opinião, página atual e notas
-- [ ] Releituras e séries
-- [ ] Estatísticas (livros por ano e por género, páginas lidas) e resumo do ano
+- [x] Datas, avaliação, opinião, página atual e notas
+- [x] Releituras e séries (o número da série aparece em baixo na lombada)
+- [x] Estatísticas (livros por ano e por género, páginas lidas) e resumo do ano
 
 **Feito quando:** os números batem com uma contagem à mão de uma amostra.
 

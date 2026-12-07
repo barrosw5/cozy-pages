@@ -219,3 +219,65 @@ describe("lookupToWishlistBook", () => {
     expect(bookInputSchema.parse(input).isbn).toBe("9780141439518");
   });
 });
+
+describe("reading fields in the form", () => {
+  it("round-trips series, volume, dates, page and review", () => {
+    const values = {
+      ...filled,
+      series: "Dune",
+      volume: "2",
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: "120",
+      review: "Great end.",
+    };
+    const parsed = parseBookForm(values);
+    if (!parsed.ok) throw new Error("not valid");
+    expect(parsed.value).toMatchObject({
+      series: "Dune",
+      volume: 2,
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: 120,
+      review: "Great end.",
+    });
+    expect(
+      bookToFormValues({
+        id: "1",
+        title: "Dune",
+        authors: [],
+        status: "reading",
+        series: "Dune",
+        volume: 2,
+        startedAt: "2026-01-05",
+        currentPage: 120,
+        createdAt: 1,
+        updatedAt: 1,
+      }),
+    ).toMatchObject({
+      series: "Dune",
+      volume: "2",
+      startedAt: "2026-01-05",
+      currentPage: "120",
+    });
+  });
+
+  it("removes a date she cleared when editing", () => {
+    const parsed = parseBookForm({ ...filled, startedAt: "" });
+    expect(parsed.ok && "startedAt" in parsed.value).toBe(true);
+  });
+
+  it("refuses a reading that ends before it starts, and a volume that is not a number", () => {
+    expect(
+      parseBookForm({
+        ...filled,
+        startedAt: "2026-02-10",
+        finishedAt: "2026-01-05",
+      }),
+    ).toEqual({ ok: false, errors: { finishedAt: true } });
+    expect(parseBookForm({ ...filled, volume: "two" })).toMatchObject({
+      ok: false,
+      errors: { volume: true },
+    });
+  });
+});
