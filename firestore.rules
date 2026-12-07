@@ -11,12 +11,63 @@ service cloud.firestore {
       allow update: if isOwner(uid) && isValidBook(request.resource.data);
     }
 
+    // A shared wishlist. The link holds the id of the share, which is long and random (the secret).
+    // Anyone with it can read the share and the copies of the wishlist books, in real time; nobody can
+    // list the shares (except their owner, to find their own), and only the owner writes.
+    match /shares/{shareId} {
+      allow get: if true;
+      allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null && isValidShare(shareId, request.resource.data);
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      // No update: a share never changes hands.
+    }
+
+    // The public copies of the wishlist books, under their owner (so the owner's writes need no lookups,
+    // which keeps big batches within the limits). A visitor can read a copy only while its share exists
+    // and belongs to that owner, so stopping the share closes the copies at once; the owner always can
+    // (to tidy them up after stopping).
+    match /users/{uid}/shares/{shareId}/books/{bookId} {
+      allow read: if isOwner(uid)
+        || (exists(/databases/$(database)/documents/shares/$(shareId))
+        && get(/databases/$(database)/documents/shares/$(shareId)).data.ownerUid == uid);
+      allow create, update: if isOwner(uid) && isValidCopy(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
 
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Mirrors the zod schema in src/lib/share.ts: keep both in sync.
+    function isValidShare(shareId, share) {
+      return shareId.size() >= 20 && shareId.size() <= 128
+        && share.keys().hasOnly(['ownerUid', 'createdAt'])
+        && share.keys().hasAll(['ownerUid', 'createdAt'])
+        && share.ownerUid == request.auth.uid
+        && share.createdAt is int;
+    }
+
+    // What a visitor may see of a book: the facts, never her rating, notes or synopsis. Mirrors `publicBookSchema`.
+    function isValidCopy(book) {
+      return book.keys().hasOnly([
+          'title', 'authors', 'isbn', 'publisher', 'publishedYear', 'pageCount',
+          'genres', 'coverUrl', 'spineColor', 'updatedAt'
+        ])
+        && book.keys().hasAll(['title', 'authors', 'updatedAt'])
+        && book.title is string && book.title.size() >= 1 && book.title.size() <= 300
+        && book.authors is list && book.authors.size() <= 20
+        && book.updatedAt is int
+        && (!('isbn' in book) || (book.isbn is string && book.isbn.matches('^([0-9]{9}[0-9X]|[0-9]{13})$')))
+        && (!('publisher' in book) || (book.publisher is string && book.publisher.size() >= 1 && book.publisher.size() <= 200))
+        && (!('publishedYear' in book) || (book.publishedYear is int && book.publishedYear >= 1 && book.publishedYear <= 9999))
+        && (!('pageCount' in book) || (book.pageCount is int && book.pageCount >= 1 && book.pageCount <= 100000))
+        && (!('genres' in book) || (book.genres is list && book.genres.size() <= 10))
+        && (!('coverUrl' in book) || (book.coverUrl is string && book.coverUrl.matches('^https?://.*') && book.coverUrl.size() <= 2000))
+        && (!('spineColor' in book) || (book.spineColor is string && book.spineColor.matches('^#[0-9a-f]{6}$')));
     }
 
     // Mirrors the zod schema in src/lib/books.ts: keep both in sync.

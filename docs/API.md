@@ -83,7 +83,7 @@ Não recebem dados e não precisam de autenticação; são geradas pelo Next.js 
 
 - **Autenticação:** nenhuma
 - **Pedido:** nenhum
-- **Respostas:** 200, texto: tudo permitido exceto `/pt|en/library`, `/books`, `/try` e `/login`; indica o sitemap
+- **Respostas:** 200, texto: tudo permitido exceto `/pt|en/library`, `/books`, `/w` (listas partilhadas), `/try` e `/login`; indica o sitemap
 - **Erros:** nenhum
 - **Exemplo:** `curl https://cozy-pages.vercel.app/robots.txt`
 

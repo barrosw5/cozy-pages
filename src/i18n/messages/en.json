@@ -163,7 +163,8 @@
     "movedTo": "{title} moved to position {position} of {count}",
     "wishlistApart": "Your wishlist is kept apart from the library. Choose “Wishlist” in the status filter to see it.",
     "movedToWishlist": "{title} moved to the wishlist, which is kept apart. Choose “Wishlist” in the status filter to see it.",
-    "backupLink": "Import and backup"
+    "backupLink": "Import and backup",
+    "shareWishlist": "Share the wishlist"
   },
   "Book": {
     "back": "Back to the library",
@@ -417,5 +418,33 @@
       },
       "note": "We search by title and author, and only accept a sure match. Synopses are not imported: only you write them."
     }
+  },
+  "Share": {
+    "title": "Share your wishlist",
+    "back": "Back to the library",
+    "loading": "Checking whether you share it already…",
+    "demo": "You only have the demo books so far. Add your own books to the wishlist to be able to share it.",
+    "intro": "Make a link and send it to whoever you like. Whoever opens it sees your wishlist (title, authors and cover) without needing an account, and sees changes as you make them. We never show your notes, ratings or synopses, nor the books you already own. You can stop sharing whenever you like.",
+    "notSharing": "You are not sharing yet. Your wishlist has {count, plural, =0 {no books} one {# book} other {# books}}.",
+    "start": "Make a link to share",
+    "sharing": "You are sharing {count, plural, =0 {an empty wishlist} one {# book} other {# books}}. Whoever has the link sees the list always up to date.",
+    "linkLabel": "The link to send",
+    "copy": "Copy the link",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy. Select the link and copy it by hand.",
+    "stop": "Stop sharing",
+    "stopNote": "When you stop sharing, the link stops working at once. If you share again, the link is a new one.",
+    "failed": "Could not finish. Check your connection and try again."
+  },
+  "Shared": {
+    "title": "A wishlist",
+    "loading": "Opening the wishlist…",
+    "count": "{count, plural, one {# book} other {# books}} on the wishlist.",
+    "empty": "This wishlist has no books yet.",
+    "missing": "This link does not work any more. The person may have stopped sharing the list, or the link is incomplete.",
+    "failed": "Could not open the wishlist. Check your connection and try again.",
+    "footer": "Made with Cozypages, a personal book library.",
+    "footerLink": "Find out more",
+    "books": "Wishlist books"
   }
 }

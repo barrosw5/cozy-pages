@@ -163,7 +163,8 @@
     "movedTo": "{title} passou para a posição {position} de {count}",
     "wishlistApart": "A tua lista de desejos fica à parte da biblioteca. Escolhe «Lista de desejos» no filtro de estado para a ver.",
     "movedToWishlist": "{title} passou para a lista de desejos, que fica à parte. Escolhe «Lista de desejos» no filtro de estado para a ver.",
-    "backupLink": "Importar e cópia de segurança"
+    "backupLink": "Importar e cópia de segurança",
+    "shareWishlist": "Partilhar a lista de desejos"
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -417,5 +418,33 @@
       },
       "note": "Procuramos pelo título e pelo autor, e só aceitamos uma correspondência certa. As sinopses não se importam: só as escreves tu."
     }
+  },
+  "Share": {
+    "title": "Partilhar a lista de desejos",
+    "back": "Voltar à biblioteca",
+    "loading": "A ver se já a partilhas…",
+    "demo": "Ainda só tens os livros de demonstração. Junta os teus à lista de desejos para a poderes partilhar.",
+    "intro": "Cria um link e envia-o a quem quiseres. Quem o abrir vê a tua lista de desejos (título, autores e capa) sem precisar de conta, e vê as mudanças assim que as fazes. Nunca mostramos as tuas notas, avaliações nem sinopses, nem os livros que já tens. Podes deixar de partilhar quando quiseres.",
+    "notSharing": "Ainda não estás a partilhar. A tua lista de desejos tem {count, plural, =0 {nenhum livro} one {# livro} other {# livros}}.",
+    "start": "Criar um link para partilhar",
+    "sharing": "Estás a partilhar {count, plural, =0 {uma lista de desejos vazia} one {# livro} other {# livros}}. Quem tem o link vê a lista sempre atualizada.",
+    "linkLabel": "O link para enviar",
+    "copy": "Copiar o link",
+    "copied": "Link copiado.",
+    "copyFailed": "Não foi possível copiar. Seleciona o link e copia-o à mão.",
+    "stop": "Deixar de partilhar",
+    "stopNote": "Ao deixares de partilhar, o link deixa de funcionar de imediato. Se voltares a partilhar, o link é outro.",
+    "failed": "Não foi possível concluir. Verifica a ligação e tenta de novo."
+  },
+  "Shared": {
+    "title": "Uma lista de desejos",
+    "loading": "A abrir a lista de desejos…",
+    "count": "{count, plural, one {# livro} other {# livros}} na lista de desejos.",
+    "empty": "Esta lista de desejos ainda não tem livros.",
+    "missing": "Este link já não funciona. A pessoa pode ter deixado de partilhar a lista, ou o link está incompleto.",
+    "failed": "Não foi possível abrir a lista de desejos. Verifica a ligação e tenta de novo.",
+    "footer": "Feita com o Cozypages, uma biblioteca pessoal de livros.",
+    "footerLink": "Saber mais",
+    "books": "Livros da lista de desejos"
   }
 }

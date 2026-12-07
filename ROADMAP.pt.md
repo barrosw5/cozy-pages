@@ -99,9 +99,9 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 10. Wishlist partilhada
 
-- [ ] Link com um id aleatório, que ela pode criar e deixar de partilhar
-- [ ] Página só de leitura, em tempo real, que abre sem conta
-- [ ] Regras e testes: quem tem o link vê, ninguém lista, só a dona escreve
+- [x] Link com um id aleatório, que ela pode criar e deixar de partilhar
+- [x] Página só de leitura, em tempo real, que abre sem conta
+- [x] Regras e testes: quem tem o link vê, ninguém lista, só a dona escreve
 
 **Feito quando:** uma amiga abre o link sem conta e vê as alterações em tempo real.
 

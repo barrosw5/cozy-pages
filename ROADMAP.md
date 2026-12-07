@@ -98,9 +98,9 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 10. Shared wishlist
 
-- [ ] A link with a random id, which she can create and stop sharing
-- [ ] A read-only, real-time page that opens with no account
-- [ ] Rules and tests: anyone with the link can view, nobody can list, only the owner can write
+- [x] A link with a random id, which she can create and stop sharing
+- [x] A read-only, real-time page that opens with no account
+- [x] Rules and tests: anyone with the link can view, nobody can list, only the owner can write
 
 **Done when:** a friend opens the link with no account and sees changes as they happen.
 

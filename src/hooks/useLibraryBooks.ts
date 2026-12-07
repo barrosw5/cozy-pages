@@ -19,9 +19,11 @@ import {
 } from "@/lib/demoStore";
 import type { BookRepository } from "@/lib/repo/bookRepository";
 import { createFirestoreBookRepository } from "@/lib/repo/firestoreBookRepository";
+import { createFirestoreShareRepository } from "@/lib/repo/firestoreShareRepository";
 import { positionForShelfMove } from "@/lib/sortBooks";
 import { reportWriteError } from "@/lib/writeErrors";
 import { useAuth } from "./useAuth";
+import { useWishlistSync } from "./useWishlistSync";
 
 /** What the library hook gives to the screens. */
 export type LibraryBooks = {
@@ -77,6 +79,14 @@ export function useLibraryBooks(): LibraryBooks {
     () => (uid ? createFirestoreBookRepository(getFirebase().db, uid) : null),
     [uid],
   );
+
+  const shareRepository = useMemo(
+    () => (uid ? createFirestoreShareRepository(getFirebase().db, uid) : null),
+    [uid],
+  );
+  // If she shares her wishlist, the public copies follow her books from every page.
+  // The demo books are not hers, so they are never shared.
+  useWishlistSync(shareRepository, failed ? null : mine);
 
   useEffect(() => {
     if (!repository) return;

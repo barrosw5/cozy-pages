@@ -43,6 +43,8 @@ export function HomeLibrary() {
       // `?home` keeps the home page from sending a signed-in person straight back here.
       homeHref="/?home"
       notice={demo ? t("demoNote") : undefined}
+      // Sharing the wishlist makes no sense for the demo books.
+      shareHref={demo ? undefined : "/library/share"}
       toolbarAction={<AddBookLink />}
       actions={
         <>

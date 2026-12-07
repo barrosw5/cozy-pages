@@ -35,6 +35,7 @@ export function Library({
   notice,
   actions,
   toolbarAction,
+  shareHref,
   homeHref,
 }: {
   books: Book[];
@@ -44,6 +45,8 @@ export function Library({
   notice?: string;
   /** Where the name in the top bar goes (the product page). Without it, the name is not a link. */
   homeHref?: string;
+  /** Where "Share the wishlist" goes. It shows while the wishlist is on screen; without it there is no such link. */
+  shareHref?: string;
   /** The main action, beside the filters (add a book). */
   toolbarAction?: ReactNode;
   /** The buttons at the end of the top bar (backup, language, sign out...). Without them there is no top bar. */
@@ -218,6 +221,16 @@ export function Library({
       {notice && (
         <p className="px-4 pt-2 font-serif text-sm italic text-muted md:px-6">
           {notice}
+        </p>
+      )}
+      {shareHref && search.filters.statuses.includes("wishlist") && (
+        <p className="px-4 pt-2 font-sans text-sm md:px-6">
+          <Link
+            href={shareHref}
+            className="rounded-card underline hover:text-muted focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t("shareWishlist")}
+          </Link>
         </p>
       )}
       {canReorder && (

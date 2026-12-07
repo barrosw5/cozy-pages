@@ -90,6 +90,14 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Ordem:** os livros importados ficam no fim da biblioteca, pela ordem do ficheiro (ou pela ordem que o JSON guardava). São escritos em lotes (400 livros ou 2 milhões de caracteres), validados todos antes do primeiro.
 - **Capas:** depois de importar uma folha, procura-se a capa de cada livro sem capa, devagar, pelo título e autor (`/api/books/search`). Só entra uma correspondência certa, e a lombada ganha a cor dessa capa. Para sozinha se ficar sem internet, e pode ser parada. As sinopses não se importam (ver `docs/API.md`).
 
+## Lista de desejos partilhada
+
+- **Como se usa:** com o filtro de estado em "Lista de desejos", aparece "Partilhar a lista de desejos" (`/library/share`). Cria-se um link, copia-se e envia-se; quem o abre (`/w/<id>`) vê a lista sem conta, em tempo real, só para ler (cartões sem botões). Deixar de partilhar fecha o link de imediato; partilhar outra vez dá um link novo.
+- **O que se vê:** só factos (título, autores, ISBN, editora, ano, páginas, géneros, endereço da capa e cor da lombada). Nunca notas, avaliação, sinopse, nem a imagem que ela escolheu no aparelho (é grande, e o endereço da capa chega). Os livros que já tem também não aparecem.
+- **Como funciona:** o segredo é o id do link (22 caracteres, 128 bits aleatórios do `crypto`). `shares/{id}` guarda só `{ ownerUid, createdAt }`; as cópias públicas dos livros ficam em `users/{uid}/shares/{id}/books/{bookId}`, debaixo da dona, por isso as escritas dela não precisam de `get()` nas regras (o Firestore limita-os a 20 por lote). Qualquer pessoa lê uma partilha e as cópias dela _enquanto a partilha existe e é dessa dona_; ninguém lista as partilhas (só a dona procura as suas); só a dona escreve; uma partilha nunca muda de dona.
+- **Manter as cópias certas** (`useWishlistSync`, dentro de `useLibraryBooks`, por isso corre em todas as páginas com sessão): ouve as cópias que existem de verdade e escreve só a diferença para o que a lista de desejos devia mostrar (`diffCopies`). Assim todos os caminhos (cartão, formulário, importação, apagar, edições feitas sem internet) ficam cobertos e dois separadores ou aparelhos concordam em vez de lutarem. Os livros de demonstração nunca se partilham.
+- **Regras para publicar:** o `firestore.rules` muda neste passo e o CI não o publica: é preciso `firebase deploy --only firestore:rules`, senão a partilha não funciona em produção.
+
 ## Realismo (3D)
 
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.
