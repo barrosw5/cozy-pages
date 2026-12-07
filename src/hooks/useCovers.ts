@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { SRGBColorSpace, TextureLoader, type Texture } from "three";
 import type { Book } from "@/lib/books";
+import { coverSource } from "@/lib/cover";
 import { coverKey } from "@/lib/coverKey";
 
 /**
  * Loads the cover images of some books as 3D textures.
  *
- * @param books - The books. A book with no `coverUrl`, or whose image fails to load, just has no texture.
+ * @param books - The books. A book with no cover (neither `coverImage` nor `coverUrl`), or whose image fails to load, just has no texture.
  * @returns The textures by book id, and `done` once every image has loaded or failed.
  *   After the first load `done` stays true while a changed set of covers loads (the
  *   old textures stay until the new ones are ready), so the scene never blinks out.
@@ -30,9 +31,10 @@ export function useCovers(books: Book[]): {
     loader.setCrossOrigin("anonymous");
     Promise.all(
       books.map(async (book) => {
-        if (!book.coverUrl) return null;
+        const source = coverSource(book);
+        if (!source) return null;
         try {
-          const texture = await loader.loadAsync(book.coverUrl);
+          const texture = await loader.loadAsync(source);
           texture.colorSpace = SRGBColorSpace;
           texture.anisotropy = 8;
           return [book.id, texture] as const;

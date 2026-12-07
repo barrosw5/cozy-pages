@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
+import { CoverField } from "./CoverField";
 import { useBookForm, type BookFormState } from "@/hooks/useBookForm";
 import type { BookFormField, BookFormValues } from "@/lib/bookForm";
 import { bookStatusSchema, type BookPatch } from "@/lib/books";
@@ -149,7 +150,13 @@ export function BookFields({
       </Field>
       {area("synopsis", t("fields.synopsis"))}
       {area("notes", t("fields.notes"))}
-      {text("coverUrl", t("fields.coverUrl"), t("hints.coverUrl"))}
+      <CoverField
+        url={form.values.coverUrl}
+        image={form.values.coverImage}
+        urlInvalid={form.errors.coverUrl === true}
+        onUrl={(url) => form.change("coverUrl", url)}
+        onImage={(image) => form.change("coverImage", image)}
+      />
       <div className="flex flex-wrap gap-2">
         <button
           type="submit"

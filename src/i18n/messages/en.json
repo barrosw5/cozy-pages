@@ -189,12 +189,10 @@
       "genres": "Genres",
       "synopsis": "Synopsis",
       "rating": "My rating",
-      "notes": "My notes",
-      "coverUrl": "Cover image address"
+      "notes": "My notes"
     },
     "hints": {
-      "list": "Separate with commas",
-      "coverUrl": "A web address that starts with https://"
+      "list": "Separate with commas"
     },
     "errors": {
       "title": "Write a title (up to 300 characters).",
@@ -208,7 +206,8 @@
       "synopsis": "The synopsis is too long (up to 5000 characters).",
       "rating": "Choose a rating from 1 to 5, or none.",
       "notes": "The notes are too long (up to 5000 characters).",
-      "coverUrl": "Enter a web address that starts with http:// or https://."
+      "coverUrl": "Enter a web address that starts with http:// or https://.",
+      "coverImage": "The picture could not be used."
     },
     "lookup": {
       "title": "Add by ISBN",
@@ -227,7 +226,8 @@
         "unavailable": "The book services could not be reached. Try again, or fill in the form by hand.",
         "offline": "You are offline. Looking up needs internet, but you can still fill in the form by hand.",
         "unauthorized": "Your session ended. Sign in again."
-      }
+      },
+      "noCoverFound": "No cover was found: you can choose a picture from your device below."
     },
     "scanner": {
       "label": "Camera view for scanning a barcode",
@@ -240,6 +240,19 @@
     "duplicate": {
       "warning": "You already have “{title}” in your library.",
       "open": "Open it"
+    },
+    "cover": {
+      "legend": "Cover",
+      "preview": "The cover of the book",
+      "none": "No cover",
+      "choose": "Choose a picture",
+      "change": "Choose another picture",
+      "remove": "Remove the picture",
+      "hint": "A photo or an image from your device. On a phone you can take the photo now.",
+      "ownWins": "Your picture is used instead of the address below.",
+      "failed": "This file could not be used as a picture. Choose a photo or an image.",
+      "urlLabel": "Or the address of an image",
+      "urlInvalid": "Enter a web address that starts with http:// or https://."
     }
   }
 }

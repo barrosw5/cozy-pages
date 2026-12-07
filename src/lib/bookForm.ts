@@ -16,6 +16,8 @@ export type BookFormValues = {
   rating: string;
   notes: string;
   coverUrl: string;
+  /** A picture from her device, as a data address (not typed: chosen with the file button). */
+  coverImage: string;
 };
 
 /** The fields of the form, in the order they are shown. */
@@ -32,6 +34,7 @@ export const BOOK_FORM_FIELDS = [
   "rating",
   "notes",
   "coverUrl",
+  "coverImage",
 ] as const;
 export type BookFormField = (typeof BOOK_FORM_FIELDS)[number];
 
@@ -49,6 +52,7 @@ export const EMPTY_BOOK_FORM: BookFormValues = {
   rating: "",
   notes: "",
   coverUrl: "",
+  coverImage: "",
 };
 
 /**
@@ -71,6 +75,7 @@ export function bookToFormValues(book: Book): BookFormValues {
     rating: book.rating?.toString() ?? "",
     notes: book.notes ?? "",
     coverUrl: book.coverUrl ?? "",
+    coverImage: book.coverImage ?? "",
   };
 }
 
@@ -128,6 +133,7 @@ export function parseBookForm(
     rating: numberOrUndefined(values.rating),
     notes: textOrUndefined(values.notes),
     coverUrl: textOrUndefined(values.coverUrl),
+    coverImage: textOrUndefined(values.coverImage),
   };
   const parsed = bookPatchSchema.safeParse(candidate);
   if (!parsed.success) {
@@ -182,7 +188,9 @@ export function fillEmpty(
 ): BookFormValues {
   const next = { ...current };
   for (const field of BOOK_FORM_FIELDS) {
-    if (field === "status" || field === "rating") continue;
+    // What she chose or rated, and her own picture, are never replaced.
+    if (field === "status" || field === "rating" || field === "coverImage")
+      continue;
     const value = found[field];
     if (value !== undefined && value !== "" && current[field].trim() === "") {
       next[field] = value;

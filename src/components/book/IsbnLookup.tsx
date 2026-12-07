@@ -108,7 +108,8 @@ export function IsbnLookup({
         className={`font-sans text-sm ${failed ? "text-danger" : "text-muted"}`}
       >
         {state.status === "loading" && t("loading")}
-        {state.status === "found" && t("found", { title: state.result.title })}
+        {state.status === "found" &&
+          `${t("found", { title: state.result.title })}${state.result.covers.length === 0 ? ` ${t("noCoverFound")}` : ""}`}
         {failed &&
           t(
             `errors.${state.status === "invalid_isbn" ? "invalid" : state.status}`,
