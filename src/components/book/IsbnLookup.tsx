@@ -137,11 +137,11 @@ export function IsbnLookup({
                 }}
                 className="sr-only"
               />
-              <CoverThumb
-                url={cover.url}
-                alt={t("coverOption", { n: index + 1 })}
-                className="h-28 w-20"
-              />
+              <CoverThumb url={cover.url} className="h-28 w-20" />
+              {/* The label of the choice stays even when the picture cannot be loaded. */}
+              <span className="sr-only">
+                {t("coverOption", { n: index + 1 })}
+              </span>
             </label>
           ))}
         </div>
