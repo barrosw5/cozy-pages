@@ -1,6 +1,6 @@
+import { useCachedCover } from "@/hooks/useCachedCover";
 import type { Book } from "@/lib/books";
 import { coverSource } from "@/lib/cover";
-import { thumbnailUrl } from "@/lib/coverSize";
 import { readableTextOn } from "@/lib/color";
 import { spineLook, type SpineColor } from "@/lib/spine";
 
@@ -61,12 +61,12 @@ export function BookCover({
   const frame =
     "relative aspect-2/3 w-full overflow-hidden rounded-card shadow-lg";
 
-  const source = coverSource(book);
+  const source = useCachedCover(coverSource(book));
   if (source) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites
       <img
-        src={small ? thumbnailUrl(source) : source}
+        src={source}
         alt=""
         aria-hidden="true"
         loading="lazy"

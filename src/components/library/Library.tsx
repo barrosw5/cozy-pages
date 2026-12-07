@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCoverWarmup } from "@/hooks/useCoverWarmup";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useLibrarySheet } from "@/hooks/useLibrarySheet";
 import type { LibrarySheet } from "@/lib/librarySheet";
@@ -91,6 +92,8 @@ export function Library({
     persistKey && `${persistKey}-sheet`,
   );
   const filters = useLibraryFilters(books, persistKey);
+  // The covers are kept on the device as soon as the library is open, so the list and the shelf never wait for them.
+  useCoverWarmup(books);
   const shelf = useOpenBook(defaultOpenId);
   const [listOpenId, setListOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SRGBColorSpace, TextureLoader, type Texture } from "three";
 import type { Book } from "@/lib/books";
 import { coverSource } from "@/lib/cover";
+import { coverAddress } from "@/lib/coverCache";
 import { coverKey } from "@/lib/coverKey";
 
 /** How long (ms) a cover may take before the scene stops waiting for it (it still joins if it arrives later). */
@@ -70,28 +71,31 @@ export function useCovers(books: Book[]): {
           resolve();
         };
         const timer = setTimeout(settle, COVER_WAIT_MS);
-        loader.load(
-          coverSource(book)!,
-          (texture) => {
-            texture.colorSpace = SRGBColorSpace;
-            texture.anisotropy = 8;
-            found[book.id] = texture;
-            // A cover that comes after the scene opened is added with the others that come at about the same time.
-            if (released && alive && gather === undefined) {
-              gather = setTimeout(() => {
-                gather = undefined;
-                publish();
-              }, GATHER_MS);
-            }
-            clearTimeout(timer);
-            settle();
-          },
-          undefined,
-          () => {
-            // A cover that fails to load leaves the plain cover.
-            clearTimeout(timer);
-            settle();
-          },
+        // The copy kept on the device (made at once the second time), so the shelf does not wait for the network.
+        void coverAddress(coverSource(book)!).then((address) =>
+          loader.load(
+            address,
+            (texture) => {
+              texture.colorSpace = SRGBColorSpace;
+              texture.anisotropy = 8;
+              found[book.id] = texture;
+              // A cover that comes after the scene opened is added with the others that come at about the same time.
+              if (released && alive && gather === undefined) {
+                gather = setTimeout(() => {
+                  gather = undefined;
+                  publish();
+                }, GATHER_MS);
+              }
+              clearTimeout(timer);
+              settle();
+            },
+            undefined,
+            () => {
+              // A cover that fails to load leaves the plain cover.
+              clearTimeout(timer);
+              settle();
+            },
+          ),
         );
       });
     const worker = async () => {
