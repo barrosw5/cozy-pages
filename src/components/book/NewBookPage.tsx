@@ -45,7 +45,7 @@ export function NewBookPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
       <div className="flex items-center justify-between">
         <Link
           href="/library"
@@ -55,9 +55,10 @@ export function NewBookPage() {
         </Link>
         <LanguageToggle />
       </div>
-      <h1 className="font-serif text-3xl font-bold leading-tight">
+      <h1 className="font-serif text-4xl font-bold leading-tight text-balance">
         {t("newTitle")}
       </h1>
+      <div aria-hidden="true" className="foil-rule" />
       <IsbnLookup
         onFound={(result) => {
           form.fillEmpty(lookupToFormValues(result));

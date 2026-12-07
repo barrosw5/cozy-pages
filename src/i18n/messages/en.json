@@ -171,7 +171,6 @@
     "saved": "Saved",
     "newTitle": "Add a book",
     "editTitle": "Edit {title}",
-    "noRating": "No rating",
     "loading": "Opening the book…",
     "notFound": "This book is not in your library.",
     "delete": "Delete book",
@@ -211,7 +210,7 @@
     },
     "lookup": {
       "title": "Add by ISBN",
-      "isbnLabel": "ISBN",
+      "isbnLabel": "ISBN to look up",
       "button": "Look up",
       "scan": "Scan the barcode",
       "closeScan": "Close the scanner",
@@ -243,17 +242,29 @@
     },
     "cover": {
       "legend": "Cover",
-      "preview": "The cover of the book",
-      "none": "No cover",
       "choose": "Choose a picture",
       "change": "Choose another picture",
       "remove": "Remove the picture",
       "hint": "A photo or an image from your device. On a phone you can take the photo now.",
       "ownWins": "Your picture is used instead of the address below.",
       "failed": "This file could not be used as a picture. Choose a photo or an image.",
-      "urlLabel": "Or the address of an image",
-      "urlInvalid": "Enter a web address that starts with http:// or https://."
-    }
+      "urlLabel": "Address of the image",
+      "urlInvalid": "Enter a web address that starts with http:// or https://.",
+      "addressToggle": "Use an image address instead"
+    },
+    "sections": {
+      "book": "The book",
+      "shelf": "On your shelf"
+    },
+    "preview": {
+      "label": "How the book will look",
+      "caption": "How it will stand on the shelf",
+      "untitled": "Untitled"
+    },
+    "rating": {
+      "clear": "Clear rating"
+    },
+    "errorsSummary": "Some fields need a look: they are marked above."
   },
   "Errors": {
     "write": {

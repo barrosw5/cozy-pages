@@ -94,3 +94,12 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Cursor:** tudo o que se carrega mostra a mãozinha (regra global em `globals.css`) e o que está desativado mostra o cursor de "não permitido".
 - **"Experimentar":** `/try` abre a biblioteca verdadeira com livros de exemplo, sem conta; o que se muda não fica guardado.
 - **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
+
+## Formulário do livro (adicionar e editar)
+
+- **Ideia:** o livro aparece enquanto o preenches. À esquerda, a capa e a lombada lado a lado, em cima de uma tábua, como vão ficar na estante: o título e o autor entram na capa e na lombada, as páginas engrossam a lombada e a cor da lombada vem da capa (`BookPreview`, `Spine`). No telemóvel a pré-visualização vem primeiro.
+- **Ordem:** procurar por ISBN ou câmara (só ao adicionar), depois "O livro" (título, autores, ano, páginas, editora, ISBN, géneros) e "Na tua estante" (estado, avaliação, sinopse, notas). Os campos curtos ficam lado a lado; cada grupo tem um título e um traço fino.
+- **Escolhas em vez de listas:** o estado são quatro botões (os mesmos do cartão do livro: `StatusChips`) e a avaliação são cinco estrelas que se carregam (`RatingInput`), ambos grupos de rádio acessíveis pelo teclado.
+- **Capa:** o botão "Escolher uma imagem" fica logo abaixo da pré-visualização; o endereço de uma imagem fica escondido atrás de "Usar o endereço de uma imagem", e abre sozinho quando já há um endereço.
+- **Guardar sempre à mão:** a barra com "Guardar" e "Cancelar" fica colada ao fundo do ecrã, por isso não é preciso descer o formulário todo. Se houver campos errados, diz que estão assinalados.
+- **Campos:** fundo de superfície (destacam-se da página), texto de 16 px (o teclado do telemóvel não faz zoom), teclado numérico em ano, páginas e ISBN.

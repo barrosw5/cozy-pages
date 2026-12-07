@@ -12,25 +12,25 @@ const meta = preview.meta({
   args: { url: "", image: "", urlInvalid: false, onUrl: fn(), onImage: fn() },
 });
 
-/** No cover yet: the box says so, and the picture button and the address field are there. */
+/** No cover yet: the picture button is there, and the address field is tucked away. */
 export const Empty = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(/Sem capa|No cover/)).toBeVisible();
     await expect(
       canvas.getByLabelText(/Escolher uma imagem|Choose a picture/),
     ).toBeInTheDocument();
+    await expect(
+      canvas.getByText(/Usar o endereço|Use an image address/),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: /Remover|Remove/ }),
+    ).toBeNull();
   },
 });
 
-/** Her own picture: it shows, can be replaced or removed, and wins over the address. */
+/** Her own picture: it can be replaced or removed, and it wins over the address. */
 export const WithOwnPicture = meta.story({
   args: { image: PIXEL, url: "https://example.test/cover.jpg" },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("img", {
-        name: /A capa do livro|The cover of the book/,
-      }),
-    ).toHaveAttribute("src", PIXEL);
     await expect(
       canvas.getByRole("button", { name: /Remover|Remove/ }),
     ).toBeVisible();
@@ -40,14 +40,15 @@ export const WithOwnPicture = meta.story({
   },
 });
 
-/** An address typed or found by a lookup shows as a preview. */
+/** An address typed or found by a lookup shows in its field, already open. */
 export const WithAddress = meta.story({
   args: { url: "https://example.test/cover.jpg" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("img")).toHaveAttribute(
-      "src",
-      "https://example.test/cover.jpg",
-    );
+    await expect(
+      canvas.getByRole("textbox", {
+        name: /endereço da imagem|Address of the image/i,
+      }),
+    ).toHaveValue("https://example.test/cover.jpg");
   },
 });
 
@@ -64,7 +65,9 @@ export const Night = meta.story({
   globals: { time: "night" },
   args: { image: PIXEL },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("img")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: /Remover|Remove/ }),
+    ).toBeVisible();
   },
 });
 

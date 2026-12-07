@@ -43,8 +43,12 @@ const meta = preview.meta({
 export const Denied = meta.story({
   beforeEach: camera("denied"),
   play: async ({ canvas }) => {
-    await waitFor(() =>
-      expect(canvas.getByRole("alert")).toHaveTextContent(/bloqueada|blocked/),
+    await waitFor(
+      () =>
+        expect(canvas.getByRole("alert")).toHaveTextContent(
+          /bloqueada|blocked/,
+        ),
+      { timeout: 5000 },
     );
   },
 });

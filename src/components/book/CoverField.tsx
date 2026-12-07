@@ -5,10 +5,10 @@ import { useId, useState } from "react";
 import { imageFileToDataUrl } from "@/lib/imageResize";
 
 /**
- * The cover of a book in the form: a preview, a button to choose a picture from
- * the device (on a phone this offers the camera too), and a field for an image
+ * The controls for a book's cover: a button to choose a picture from the device
+ * (on a phone this offers the camera too) and, tucked away, a field for an image
  * address. A picture from the device wins over the address. The picture is made
- * small here before it is sent up to the form.
+ * small here before it is sent up to the form. The preview is the book itself, next to the form.
  */
 export function CoverField({
   url,
@@ -29,13 +29,9 @@ export function CoverField({
   const t = useTranslations("Book.cover");
   const fileId = useId();
   const urlId = useId();
-  const messageId = useId();
   const [failed, setFailed] = useState(false);
-  const shown =
-    image ||
-    (url.startsWith("https://") || url.startsWith("http://") ? url : "");
   const button =
-    "min-h-11 rounded-card border border-border px-4 font-sans text-sm hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent has-focus-visible:ring-2 has-focus-visible:ring-accent";
+    "min-h-11 rounded-card border border-border px-4 font-sans text-sm transition-colors duration-(--duration-open) hover:border-foreground focus-visible:ring-2 focus-visible:ring-accent has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none";
 
   async function choose(file: File | undefined) {
     if (!file) return;
@@ -49,75 +45,59 @@ export function CoverField({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="font-sans text-sm text-muted">{t("legend")}</legend>
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="flex h-36 w-24 shrink-0 items-center justify-center overflow-hidden rounded-card border border-border bg-background">
-          {shown ? (
-            // eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites or her own device
-            <img
-              src={shown}
-              alt={t("preview")}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="px-2 text-center font-sans text-xs text-muted">
-              {t("none")}
-            </span>
+      <legend className="sr-only">{t("legend")}</legend>
+      <div className="flex flex-wrap gap-2">
+        <label htmlFor={fileId} className={`${button} flex items-center`}>
+          {image ? t("change") : t("choose")}
+        </label>
+        <input
+          id={fileId}
+          type="file"
+          accept="image/*"
+          onChange={(event) => {
+            void choose(event.target.files?.[0]);
+            // The same file may be chosen again after it was removed.
+            event.target.value = "";
+          }}
+          className="sr-only"
+        />
+        {image && (
+          <button type="button" onClick={() => onImage("")} className={button}>
+            {t("remove")}
+          </button>
+        )}
+      </div>
+      <p
+        role={failed ? "alert" : undefined}
+        className={`font-sans text-sm ${failed ? "text-danger" : "text-muted"}`}
+      >
+        {failed ? t("failed") : image ? t("ownWins") : t("hint")}
+      </p>
+      <details open={url !== "" || urlInvalid} className="group">
+        <summary className="min-h-11 w-fit list-none py-2 font-sans text-sm text-muted underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent">
+          {t("addressToggle")}
+        </summary>
+        <div className="flex flex-col gap-1 pt-1">
+          <label htmlFor={urlId} className="font-sans text-sm text-muted">
+            {t("urlLabel")}
+          </label>
+          <input
+            id={urlId}
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            value={url}
+            onChange={(event) => onUrl(event.target.value)}
+            aria-invalid={urlInvalid}
+            className="min-h-11 w-full rounded-card border border-border bg-surface px-3 font-sans text-foreground focus-visible:ring-2 focus-visible:ring-accent aria-invalid:border-danger"
+          />
+          {urlInvalid && (
+            <p role="alert" className="font-sans text-sm text-danger">
+              {t("urlInvalid")}
+            </p>
           )}
         </div>
-        <div className="flex min-w-48 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            <label htmlFor={fileId} className={`${button} flex items-center`}>
-              {image ? t("change") : t("choose")}
-            </label>
-            <input
-              id={fileId}
-              type="file"
-              accept="image/*"
-              onChange={(event) => {
-                void choose(event.target.files?.[0]);
-                // The same file may be chosen again after it was removed.
-                event.target.value = "";
-              }}
-              className="sr-only"
-            />
-            {image && (
-              <button
-                type="button"
-                onClick={() => onImage("")}
-                className={button}
-              >
-                {t("remove")}
-              </button>
-            )}
-          </div>
-          <p
-            id={messageId}
-            role={failed ? "alert" : undefined}
-            className={`font-sans text-sm ${failed ? "text-danger" : "text-muted"}`}
-          >
-            {failed ? t("failed") : image ? t("ownWins") : t("hint")}
-          </p>
-          <div className="flex flex-col gap-1">
-            <label htmlFor={urlId} className="font-sans text-sm text-muted">
-              {t("urlLabel")}
-            </label>
-            <input
-              id={urlId}
-              type="text"
-              value={url}
-              onChange={(event) => onUrl(event.target.value)}
-              aria-invalid={urlInvalid}
-              className="min-h-11 w-full rounded-card border border-border bg-background px-3 font-sans text-foreground focus-visible:ring-2 focus-visible:ring-accent aria-invalid:border-danger"
-            />
-            {urlInvalid && (
-              <p role="alert" className="font-sans text-sm text-danger">
-                {t("urlInvalid")}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
+      </details>
     </fieldset>
   );
 }

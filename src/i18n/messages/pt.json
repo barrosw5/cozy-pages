@@ -171,7 +171,6 @@
     "saved": "Guardado",
     "newTitle": "Adicionar um livro",
     "editTitle": "Editar {title}",
-    "noRating": "Sem avaliação",
     "loading": "A abrir o livro…",
     "notFound": "Este livro não está na tua biblioteca.",
     "delete": "Apagar livro",
@@ -211,7 +210,7 @@
     },
     "lookup": {
       "title": "Adicionar por ISBN",
-      "isbnLabel": "ISBN",
+      "isbnLabel": "ISBN para procurar",
       "button": "Procurar",
       "scan": "Ler o código de barras",
       "closeScan": "Fechar o leitor",
@@ -243,17 +242,29 @@
     },
     "cover": {
       "legend": "Capa",
-      "preview": "A capa do livro",
-      "none": "Sem capa",
       "choose": "Escolher uma imagem",
       "change": "Escolher outra imagem",
       "remove": "Remover a imagem",
       "hint": "Uma fotografia ou uma imagem do teu aparelho. No telemóvel podes tirar a fotografia agora.",
       "ownWins": "A tua imagem é usada em vez do endereço abaixo.",
       "failed": "Não foi possível usar este ficheiro como imagem. Escolhe uma fotografia ou uma imagem.",
-      "urlLabel": "Ou o endereço de uma imagem",
-      "urlInvalid": "Indica um endereço web que começa por http:// ou https://."
-    }
+      "urlLabel": "Endereço da imagem",
+      "urlInvalid": "Indica um endereço web que começa por http:// ou https://.",
+      "addressToggle": "Usar o endereço de uma imagem"
+    },
+    "sections": {
+      "book": "O livro",
+      "shelf": "Na tua estante"
+    },
+    "preview": {
+      "label": "Como o livro vai ficar",
+      "caption": "Como vai ficar na estante",
+      "untitled": "Sem título"
+    },
+    "rating": {
+      "clear": "Tirar a avaliação"
+    },
+    "errorsSummary": "Alguns campos precisam de atenção: estão assinalados acima."
   },
   "Errors": {
     "write": {

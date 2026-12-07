@@ -1,6 +1,6 @@
 # API
 
-Todos os endpoints (route handlers em `src/app/api/` e chamadas a serviços externos como o Google Books ou a PORBASE) ficam documentados aqui: método, caminho, autenticação, pedido, respostas e códigos de erro, com um exemplo.
+Todos os endpoints (route handlers em `src/app/api/` e chamadas a serviços externos como o Google Books ou a Open Library) ficam documentados aqui: método, caminho, autenticação, pedido, respostas e códigos de erro, com um exemplo.
 
 Alterar um endpoint implica atualizar este ficheiro no mesmo PR.
 

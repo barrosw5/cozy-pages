@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
+import { StatusChips } from "@/components/shared/StatusChips";
 import { Link } from "@/i18n/navigation";
-import { bookStatusSchema, type Book, type BookStatus } from "@/lib/books";
+import type { Book, BookStatus } from "@/lib/books";
 
 /**
  * The open book's card: title, authors, year, synopsis, her rating and notes,
@@ -64,28 +65,12 @@ export function BookDetail({
       )}
       <RatingStars rating={book.rating} />
       {onStatus ? (
-        <div
-          role="radiogroup"
-          aria-label={t("changeStatus")}
-          className="flex flex-wrap gap-2"
-        >
-          {bookStatusSchema.options.map((status) => (
-            <label
-              key={status}
-              className="flex min-h-11 cursor-pointer items-center rounded-card border border-border px-3 font-sans text-sm has-checked:border-accent has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-accent"
-            >
-              <input
-                type="radio"
-                name={`status-${book.id}`}
-                value={status}
-                checked={book.status === status}
-                onChange={() => onStatus(status)}
-                className="sr-only"
-              />
-              {t(`status.${status}`)}
-            </label>
-          ))}
-        </div>
+        <StatusChips
+          name={`status-${book.id}`}
+          label={t("changeStatus")}
+          value={book.status}
+          onChange={onStatus}
+        />
       ) : (
         <p className="w-fit rounded-card bg-accent px-2 py-1 font-sans text-xs font-medium text-accent-foreground">
           {t(`status.${book.status}`)}
