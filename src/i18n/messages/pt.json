@@ -75,5 +75,54 @@
     "addBook": "Adicionar um livro",
     "loadFailed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
     "showMore": "Mostrar mais livros"
+  },
+  "Book": {
+    "back": "Voltar à biblioteca",
+    "formLabel": "Detalhes do livro",
+    "save": "Guardar alterações",
+    "add": "Adicionar livro",
+    "cancel": "Cancelar",
+    "saved": "Guardado",
+    "newTitle": "Adicionar um livro",
+    "editTitle": "Editar {title}",
+    "noRating": "Sem avaliação",
+    "loading": "A abrir o livro…",
+    "notFound": "Este livro não está na tua biblioteca.",
+    "delete": "Apagar livro",
+    "deleteAsk": "Apagar {title}? Não se pode desfazer.",
+    "deleteYes": "Sim, apagar",
+    "deleteNo": "Manter",
+    "fields": {
+      "title": "Título",
+      "authors": "Autores",
+      "status": "Estado",
+      "year": "Ano de publicação",
+      "pages": "Páginas",
+      "isbn": "ISBN",
+      "publisher": "Editora",
+      "genres": "Géneros",
+      "synopsis": "Sinopse",
+      "rating": "A minha avaliação",
+      "notes": "As minhas notas",
+      "coverUrl": "Endereço da imagem da capa"
+    },
+    "hints": {
+      "list": "Separa com vírgulas",
+      "coverUrl": "Um endereço web que começa por https://"
+    },
+    "errors": {
+      "title": "Escreve um título (até 300 caracteres).",
+      "authors": "Verifica os autores: até 20 nomes.",
+      "status": "Escolhe um estado.",
+      "year": "Indica um ano de 1 a 9999, ou deixa vazio.",
+      "pages": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
+      "isbn": "Um ISBN tem 10 ou 13 dígitos (o último dos 10 pode ser X).",
+      "publisher": "A editora é demasiado longa.",
+      "genres": "No máximo 10 géneros.",
+      "synopsis": "A sinopse é demasiado longa (até 5000 caracteres).",
+      "rating": "Escolhe uma avaliação de 1 a 5, ou nenhuma.",
+      "notes": "As notas são demasiado longas (até 5000 caracteres).",
+      "coverUrl": "Indica um endereço web que começa por http:// ou https://."
+    }
   }
 }

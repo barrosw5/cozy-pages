@@ -75,5 +75,54 @@
     "addBook": "Add a book",
     "loadFailed": "Could not load your library. Check your connection and try again.",
     "showMore": "Show more books"
+  },
+  "Book": {
+    "back": "Back to the library",
+    "formLabel": "Book details",
+    "save": "Save changes",
+    "add": "Add book",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "newTitle": "Add a book",
+    "editTitle": "Edit {title}",
+    "noRating": "No rating",
+    "loading": "Opening the book…",
+    "notFound": "This book is not in your library.",
+    "delete": "Delete book",
+    "deleteAsk": "Delete {title}? This cannot be undone.",
+    "deleteYes": "Yes, delete",
+    "deleteNo": "Keep it",
+    "fields": {
+      "title": "Title",
+      "authors": "Authors",
+      "status": "Status",
+      "year": "Year of publication",
+      "pages": "Pages",
+      "isbn": "ISBN",
+      "publisher": "Publisher",
+      "genres": "Genres",
+      "synopsis": "Synopsis",
+      "rating": "My rating",
+      "notes": "My notes",
+      "coverUrl": "Cover image address"
+    },
+    "hints": {
+      "list": "Separate with commas",
+      "coverUrl": "A web address that starts with https://"
+    },
+    "errors": {
+      "title": "Write a title (up to 300 characters).",
+      "authors": "Check the authors: up to 20 names.",
+      "status": "Choose a status.",
+      "year": "Enter a year from 1 to 9999, or leave it empty.",
+      "pages": "Enter a whole number from 1 to 100000, or leave it empty.",
+      "isbn": "An ISBN has 10 or 13 digits (the last of 10 may be X).",
+      "publisher": "The publisher is too long.",
+      "genres": "Up to 10 genres.",
+      "synopsis": "The synopsis is too long (up to 5000 characters).",
+      "rating": "Choose a rating from 1 to 5, or none.",
+      "notes": "The notes are too long (up to 5000 characters).",
+      "coverUrl": "Enter a web address that starts with http:// or https://."
+    }
   }
 }
