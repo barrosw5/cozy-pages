@@ -53,7 +53,7 @@
     "search": {
       "eyebrow": "Finding",
       "title": "Find any book in a moment",
-      "text": "Search by title, author or genre, ignoring accents and capitals. Filter by status or genre, sort by title, author, year or rating, or keep your own order.",
+      "text": "Search by title, author or genre, ignoring accents and case, and choose what to see: what you are reading, TBR, read books or the wishlist.",
       "label": "Search the sample books",
       "placeholder": "Try “eca” or “jane”",
       "none": "No book matches. Try other words.",
@@ -62,14 +62,14 @@
     "reorder": {
       "eyebrow": "Your order",
       "title": "Put them in your order",
-      "text": "Drag a book to a new place, on the shelf or in the grid, and it stays there. With the keyboard, use Alt and the arrow keys.",
+      "text": "Drag a book to a new place on the shelf and it stays there. With the keyboard, use Alt and the arrow keys.",
       "label": "Sample books you can drag",
       "hint": "Drag a book onto another"
     },
     "card": {
       "eyebrow": "Your notes",
       "title": "Ratings, synopses and notes",
-      "text": "Give each book stars, a synopsis and notes of your own, and change its status in one tap: wishlist, to read, reading or read. Every book has its own page where you can edit everything.",
+      "text": "Give each book stars and notes of your own, and change its status in one tap: wishlist, TBR, reading or read. The shelves, the list and the statistics are three pages, like the sheets of a spreadsheet.",
       "sampleNote": "Read it again every winter."
     },
     "offline": {
@@ -107,7 +107,6 @@
   "Library": {
     "shelfLabel": "Your books on a shelf",
     "gridLabel": "Your books as cards",
-    "carouselLabel": "Your books in a row",
     "empty": "No books yet. Add the first one to start your shelf.",
     "openBook": "Open {title}",
     "closeBook": "Close",
@@ -122,56 +121,27 @@
       "reading": "Reading",
       "read": "Read"
     },
-    "view": {
-      "label": "View",
-      "shelf": "Shelf",
-      "grid": "Grid",
-      "carousel": "Carousel"
-    },
     "loading": "Opening your library…",
     "noWebGL": "This browser cannot draw the 3D shelf. Here are your books as a list.",
     "sceneFailed": "The shelf could not be drawn. Here are your books as a list.",
     "name": "Cozypages",
     "search": "Search books",
     "searchPlaceholder": "Title, author or genre",
-    "statusFilter": "Status",
-    "genreFilter": "Genre",
-    "allGenres": "All genres",
-    "clearFilters": "Clear filters",
-    "noResults": "No books match. Try other words or clear the filters.",
+    "noResults": "No books found. Try other words or another choice in the menu.",
     "genres": "Genres",
-    "nChosen": "{count} chosen",
     "demoNote": "These are demo books. Yours will show here once you add some.",
     "ratingValue": "Rated {rating} out of 5",
     "changeStatus": "Change status",
     "notSyncedYet": "Not synced yet",
-    "seeDetails": "See details",
-    "synopsis": "Synopsis",
-    "sortBy": "Sort by",
-    "sort": {
-      "custom": "My order",
-      "title": "Title",
-      "author": "Author",
-      "added": "Recently added",
-      "year": "Year",
-      "rating": "Rating"
-    },
     "addBook": "Add a book",
     "loadFailed": "Could not load your library. Check your connection and try again.",
-    "showMore": "Show more books",
-    "reorderHint": "Drag a book to a new place. With the keyboard, use Alt and the arrow keys.",
     "movedTo": "{title} moved to position {position} of {count}",
-    "wishlistApart": "Your wishlist is kept apart from the library. Choose “Wishlist” in the status filter to see it.",
-    "movedToWishlist": "{title} moved to the wishlist, which is kept apart. Choose “Wishlist” in the status filter to see it.",
+    "wishlistApart": "You only have wishlist books, and they have a page of their own. Open “List” to see them.",
+    "movedToWishlist": "{title} moved to the wishlist, which is on the “List” page.",
     "backupLink": "Import and backup",
     "seriesVolume": "{series}, number {volume}",
-    "progress": "Page {page} of {pages}",
-    "progressPage": "On page {page}",
-    "progressLabel": "Reading progress",
     "startedOn": "Started {date}",
     "finishedOn": "Finished {date}",
-    "review": "Review",
-    "statsLink": "Statistics",
     "seriesFilter": "Collection",
     "allSeries": "All collection",
     "series": {
@@ -190,7 +160,27 @@
       "removeAsk": "Delete the collection “{name}”? The books stay in the library, with their volume number, but no longer belong to the collection.",
       "removeNo": "Keep it",
       "removeYes": "Delete collection"
-    }
+    },
+    "scrollShelves": "Scroll the shelves",
+    "sheets": {
+      "label": "Library pages",
+      "shelf": "Shelves",
+      "list": "List",
+      "stats": "Statistics"
+    },
+    "filter": {
+      "label": "Show",
+      "all": "Everything I have",
+      "read": "Read",
+      "year": "Read in {year}"
+    },
+    "account": {
+      "label": "Account",
+      "language": "Language",
+      "home": "Cozypages home page"
+    },
+    "emptyList": "There are no books here yet. Add one with the + button.",
+    "editBook": "Edit"
   },
   "Book": {
     "back": "Back to the library",
@@ -223,7 +213,8 @@
       "startedAt": "Started reading",
       "finishedAt": "Finished reading",
       "currentPage": "Page I am on",
-      "review": "My review"
+      "review": "My review",
+      "cover": "Cover"
     },
     "hints": {
       "list": "Separate with commas"
@@ -308,9 +299,9 @@
     },
     "errorsSummary": "Some fields need a look: they are marked above.",
     "genrePicker": {
-      "genres": "Genres",
+      "genres": "Type",
       "genresHint": "Choose up to 10",
-      "genresNone": "Choose genres",
+      "genresNone": "Choose the type",
       "genresPicked": "{count} chosen"
     },
     "finder": {
@@ -521,27 +512,24 @@
     "books": "Wishlist books"
   },
   "Stats": {
-    "title": "Your reading in numbers",
-    "back": "Back to the library",
-    "loading": "Counting your books…",
-    "failed": "The library could not be loaded. Check your connection and try again.",
-    "demo": "You only have the demo books so far. Add your own and record the days you finish them to see the statistics.",
-    "empty": "There are no finished readings to count yet. When you mark a book as read (or fill in “Finished reading”), it shows up here.",
-    "year": "Year",
-    "books": "Books read",
-    "pages": "Pages read",
-    "withoutPages": "{count, plural, one {# book has no page count} other {# books have no page count}}",
-    "averageRating": "Average rating",
-    "rereads": "Re-reads",
-    "summaryTitle": "Your {year}",
-    "summary": "{books, plural, =0 {You finished no books} one {You finished # book} other {You finished # books}} and read {pages, plural, one {# page} other {# pages}}.",
-    "longest": "The longest: {title} ({pages} pages).",
-    "shortest": "The shortest: {title} ({pages} pages).",
-    "best": "Your favourite: {title} ({rating} out of 5).",
-    "perMonth": "Books finished per month",
-    "byGenre": "By genre",
-    "perYear": "Books per year",
-    "howWeCount": "Each finished reading counts in the year of the day you finished it; reading a book again counts again. Books you have not read, are reading or have on the wishlist do not count.",
+    "title": "Statistics",
+    "empty": "There are no finished readings to count yet. When you mark a book as read (and fill in “Finished”), it shows up here.",
+    "topAuthors": "Top 5 authors",
+    "noAuthors": "There are no authors to count yet.",
+    "readings": "{count, plural, one {# reading} other {# readings}}",
+    "favorite": "Favourite book",
+    "noFavorite": "Rate a book you have read and it can be your favourite.",
+    "genres": "Genres",
+    "others": "Others",
+    "noGenres": "The books you have read have no genre yet.",
+    "yearMostRead": "Year I read the most",
+    "noYear": "You have not finished a book yet.",
+    "booksInYear": "{count, plural, one {# book} other {# books}}",
+    "calendar": "Days I finished a book",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dayRead": "You finished a book on this day",
+    "howWeCount": "Each finished reading counts on the day you finished it; reading a book again counts again. Books to read, being read or on the wishlist do not count.",
     "undated": "{count, plural, one {# read book has no finish date, so it is not counted.} other {# read books have no finish date, so they are not counted.}}"
   },
   "Pwa": {

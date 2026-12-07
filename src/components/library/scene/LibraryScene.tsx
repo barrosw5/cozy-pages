@@ -1,7 +1,8 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ACESFilmicToneMapping,
   PCFShadowMap,
@@ -12,6 +13,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { useCovers } from "@/hooks/useCovers";
 import { useElementSize } from "@/hooks/useElementSize";
 import { useShelfDrag } from "@/hooks/useShelfDrag";
+import { useShelfScroll } from "@/hooks/useShelfScroll";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSky } from "@/hooks/useSky";
 import { useTouchScreen } from "@/hooks/useTouchScreen";
@@ -25,8 +27,9 @@ import {
 import type { Book } from "@/lib/books";
 import { moveItem } from "@/lib/sortBooks";
 import {
-  cameraDistance,
+  cameraFrame,
   FOV,
+  lookHeight,
   coverAspectOf,
   placeBooks,
   withCoverAspects,
@@ -36,11 +39,11 @@ import {
 import { setSceneEnvironment } from "@/lib/sceneEnvironment";
 import type { Sky } from "@/lib/sky";
 import { CozyLoading } from "../CozyLoading";
+import { ShelfScrollbar } from "../ShelfScrollbar";
 import {
   Book3D,
   SCENE_TOKENS,
   type SceneColors,
-  type SceneView,
   type SharedMaterials,
 } from "./Book3D";
 import { Room3D } from "./Room3D";
@@ -50,10 +53,19 @@ const FIRST_FRAMES = 4;
 /** How long (ms) the loading screen takes to fade away. */
 const FADE_MS = 500;
 /**
- * Keeps the camera where the whole wall fits, tilting it a little towards the
- * pointer so the room has depth. It never moves in on a book.
+ * Keeps the camera at the distance where about three shelves fit, looking at the
+ * height she has scrolled to, and tilts it a little towards the pointer so the room
+ * has depth. It never moves in on a book.
  */
-function CameraRig({ distance, still }: { distance: number; still: boolean }) {
+function CameraRig({
+  distance,
+  lookY,
+  still,
+}: {
+  distance: number;
+  lookY: number;
+  still: boolean;
+}) {
   const pointer = useThree((state) => state.pointer);
   const invalidate = useThree((state) => state.invalidate);
   const element = useThree((state) => state.gl.domElement);
@@ -63,21 +75,26 @@ function CameraRig({ distance, still }: { distance: number; still: boolean }) {
     element.addEventListener("pointermove", wake);
     return () => element.removeEventListener("pointermove", wake);
   }, [element, invalidate]);
-  useEffect(() => invalidate(), [distance, invalidate]);
+  useEffect(() => invalidate(), [distance, lookY, invalidate]);
+  // The height the camera looks at glides to where she scrolled.
+  const looking = useRef(lookY);
 
   useFrame((state, delta) => {
     const { camera } = state;
-    const targetX = still ? 0 : pointer.x * 0.35;
-    const targetY = still ? 0 : pointer.y * 0.22;
     const k = Math.min(1, delta * 4);
+    looking.current +=
+      (lookY - looking.current) * (still ? 1 : Math.min(1, delta * 9));
+    const targetX = still ? 0 : pointer.x * 0.35;
+    const targetY = looking.current + (still ? 0 : pointer.y * 0.22);
     camera.position.x += (targetX - camera.position.x) * k;
     camera.position.y += (targetY - camera.position.y) * k;
     camera.position.z = distance;
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(0, looking.current, 0);
     camera.updateProjectionMatrix();
     if (
       Math.abs(targetX - camera.position.x) > 0.002 ||
-      Math.abs(targetY - camera.position.y) > 0.002
+      Math.abs(targetY - camera.position.y) > 0.002 ||
+      Math.abs(lookY - looking.current) > 0.002
     ) {
       invalidate();
     }
@@ -169,10 +186,12 @@ type SceneProps = {
   colors: SceneColors;
   photos: PhotoTextures;
   covers: Record<string, Texture>;
-  view: SceneView;
   openId: string | null;
   focusId: string | null;
-  activeIndex: number;
+  /** How far she has scrolled the shelves: 0 is the top, 1 the bottom. */
+  scroll: number;
+  /** Whether a finger drag has just scrolled (so the click that ends it must not open a book). */
+  wasScrolled: () => boolean;
   width: number;
   aspect: number;
   still: boolean;
@@ -215,10 +234,10 @@ function SceneContents({
   colors,
   photos,
   covers,
-  view,
   openId,
   focusId,
-  activeIndex,
+  scroll,
+  wasScrolled,
   width,
   aspect,
   still,
@@ -232,7 +251,6 @@ function SceneContents({
   onPainted,
 }: Omit<SceneProps, "onClose">) {
   const gl = useThree((state) => state.gl);
-  const carouselPosition = useRef(activeIndex);
   const invalidate = useThree((state) => state.invalidate);
   // A picture wider or narrower than the limits is cut to fit the cover (centred), never stretched.
   useEffect(() => {
@@ -256,14 +274,6 @@ function SceneContents({
     if (frames.current < FIRST_FRAMES) invalidate();
     else if (frames.current === FIRST_FRAMES) requestAnimationFrame(onPainted);
   });
-  // The carousel glides to the wanted book: its position is a number that eases towards the index.
-  useEffect(() => invalidate(), [activeIndex, invalidate]);
-  useFrame((_, delta) => {
-    const k = still ? 1 : 1 - Math.exp(-5.5 * delta);
-    carouselPosition.current += (activeIndex - carouselPosition.current) * k;
-    if (Math.abs(activeIndex - carouselPosition.current) > 0.002) invalidate();
-    else carouselPosition.current = activeIndex;
-  });
 
   // What every book shares, made once.
   const shared = useMemo<SharedMaterials>(
@@ -286,13 +296,13 @@ function SceneContents({
   );
 
   const drag = useShelfDrag({
-    enabled: canReorder && view === "shelf" && openId === null,
+    enabled: canReorder && openId === null,
     // The nearest other book to the pointer: the dragged one goes before it or after it.
     indexAt: (id, x, y) => {
       const others = books.filter((book) => book.id !== id);
       const placed = placeBooks(
-        planShelves(width, others),
-        planShelves(width, books),
+        planShelves(width, others, aspect),
+        planShelves(width, books, aspect),
       );
       let nearest = -1;
       let best = Infinity;
@@ -313,11 +323,13 @@ function SceneContents({
   const ordered = drag.drag
     ? moveItem(books, drag.drag.id, drag.drag.index)
     : books;
-  const fullPlan = planShelves(width, ordered);
+  const fullPlan = planShelves(width, ordered, aspect);
   const wall = wallSize(fullPlan);
-  const distance = cameraDistance(wall, aspect);
+  const frame = cameraFrame(wall, aspect);
+  const distance = frame.distance;
+  const lookY = lookHeight(wall.height, frame, scroll);
   const shown = ordered.filter((book) => visibleIds.has(book.id));
-  const shownPlan = planShelves(width, shown);
+  const shownPlan = planShelves(width, shown, aspect);
   // The shelves keep the height of the whole library; the books pack into the top ones.
   const homes = new Map(
     withCoverAspects(placeBooks(shownPlan, fullPlan), aspects).map((placed) => [
@@ -333,24 +345,18 @@ function SceneContents({
     ]),
   );
   const shownIndex = new Map(shown.map((book, i) => [book.id, i]));
-  const stage = { distance, aspect, wide: width >= 768 };
+  const stage = { distance, aspect, wide: width >= 768, centerY: lookY };
 
   return (
     <>
-      <CameraRig distance={distance} still={still} />
+      <CameraRig distance={distance} lookY={lookY} still={still} />
       <RoomLight daylight={sky.daylight} />
       <Lights
         sky={sky}
         size={Math.max(wall.width, wall.height)}
         shadowSize={touch ? 1024 : 2048}
       />
-      <Room3D
-        colors={colors}
-        photos={photos}
-        plan={fullPlan}
-        shelvesShown={view === "shelf"}
-        still={still}
-      />
+      <Room3D colors={colors} photos={photos} plan={fullPlan} />
       {books.map((book) => {
         const home = homes.get(book.id) ?? fullHomes.get(book.id);
         if (!home) return null;
@@ -362,24 +368,20 @@ function SceneContents({
             shared={shared}
             cover={covers[book.id] ?? null}
             home={home}
-            view={view}
             index={shownIndex.get(book.id) ?? -1}
-            carouselPosition={carouselPosition}
             visible={revealed && visibleIds.has(book.id)}
             open={book.id === openId}
             lifted={book.id === focusId}
             stage={stage}
             still={still}
             onSelect={() => {
-              // The click that ends a drag must not open the book.
-              if (!drag.wasDragged()) onSelect(book.id);
+              // The click that ends a drag, or a finger scrolling the shelves, must not open the book.
+              if (!drag.wasDragged() && !wasScrolled()) onSelect(book.id);
             }}
             onHover={(hovered) => onHover(hovered ? book.id : null)}
             dragPoint={drag.point}
             onGrab={
-              canReorder && view === "shelf"
-                ? (event) => drag.grab(book.id, event)
-                : undefined
+              canReorder ? (event) => drag.grab(book.id, event) : undefined
             }
           />
         );
@@ -389,23 +391,20 @@ function SceneContents({
 }
 
 /**
- * The 3D library: one scene for the shelf and the carousel. Books stand side
- * by side on open wooden shelves, or line up in a carousel with the one in the
- * middle facing us; they glide from one layout to the other. A search puts
- * books aside (they lift off and shrink away) and the rest glide together.
- * The sun, the moon and a lamp light everything. The scene is hidden from
- * assistive technology (`LibraryStage` keeps real buttons for every book) and
- * it only draws when something changes, to save battery. A loading screen
- * covers the page until everything is ready.
+ * The 3D library: books side by side on open wooden shelves, filling the whole
+ * space it is given. About three shelves show at a time; a taller wall is scrolled
+ * with the mouse wheel, a finger, or the scrollbar at the right. A filter puts
+ * books aside (they fall off the shelf) and the rest glide together. The sun,
+ * the moon and a lamp light everything. The scene is hidden from assistive
+ * technology (`LibraryStage` keeps real buttons for every book) and it only draws
+ * when something changes, to save battery. A loading screen covers it until
+ * everything is ready.
  */
 export default function LibraryScene({
   books,
   visibleIds,
-  view,
   openId,
   focusId,
-  activeIndex,
-  detail,
   onSelect,
   onClose,
   onHover,
@@ -413,16 +412,11 @@ export default function LibraryScene({
   onMove,
 }: {
   books: Book[];
-  /** The books that match the search and filters; the others are put aside. */
+  /** The books that match the filter; the others are put aside. */
   visibleIds: ReadonlySet<string>;
-  view: SceneView;
   openId: string | null;
   /** The book the pointer or the keyboard is on. */
   focusId: string | null;
-  /** The book in the middle of the carousel, among the books shown. */
-  activeIndex: number;
-  /** The card of the open book. It fades in on the right (wide screens) or at the bottom (phones). */
-  detail: ReactNode;
   onSelect: (id: string) => void;
   /** Called when the wall is clicked, to put the open book back. */
   onClose: () => void;
@@ -432,6 +426,7 @@ export default function LibraryScene({
   /** Called with a book and the index it was dropped on. */
   onMove: (id: string, index: number) => void;
 }) {
+  const t = useTranslations("Library");
   const container = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(container);
   const colors = useTokenColors(SCENE_TOKENS);
@@ -462,84 +457,71 @@ export default function LibraryScene({
     return () => clearTimeout(timer);
   }, [leaving, gone]);
 
-  // The stage keeps the shape of the whole library, so switching views or
-  // searching never makes the picture jump.
-  const wall = wallSize(planShelves(width, books));
+  // The wall keeps the shape of the whole library, so filtering never makes the picture jump.
   const aspect = width / Math.max(1, height);
-  const small = width < 768;
+  const wall = wallSize(planShelves(width, books, aspect));
+  const frame = cameraFrame(wall, aspect);
+  const { scroll, setScroll, wasScrolled } = useShelfScroll(container, {
+    enabled: openId === null,
+    range: frame.scrollRange,
+    pixelsPerUnit: height / frame.visibleHeight,
+  });
 
   return (
-    <>
-      <div
-        ref={container}
-        // On a wide screen the stage fills the space left by the page, so the page does not scroll;
-        // on a phone it has the shape of the library and the page scrolls.
-        className="relative w-full overflow-hidden rounded-card shadow-xl md:min-h-0 md:flex-1"
-        style={
-          small ? { aspectRatio: `${wall.width} / ${wall.height}` } : undefined
-        }
-      >
-        {ready && colors && photos && (
-          <Canvas
-            aria-hidden="true"
-            // Fill the container even when its height comes from flex (a percentage height would not resolve).
-            style={{ position: "absolute", inset: 0 }}
-            frameloop="demand"
-            shadows={{ type: PCFShadowMap }}
-            // Phones draw fewer pixels, to save graphics memory and battery.
-            dpr={touch ? [1, 1.5] : [1, 2]}
-            camera={{ fov: FOV, near: 0.1, far: 80 }}
-            gl={{
-              antialias: true,
-              toneMapping: ACESFilmicToneMapping,
-              toneMappingExposure: 0.9,
-            }}
-            onPointerMissed={onClose}
-          >
-            <SceneContents
-              books={books}
-              visibleIds={visibleIds}
-              colors={colors}
-              photos={photos}
-              covers={covers}
-              view={view}
-              openId={openId}
-              focusId={focusId}
-              activeIndex={activeIndex}
-              width={width}
-              aspect={aspect}
-              still={still}
-              touch={touch}
-              sky={sky}
-              onSelect={onSelect}
-              onHover={onHover}
-              canReorder={canReorder}
-              onMove={onMove}
-              revealed={painted}
-              onPainted={() => setPainted(true)}
-            />
-          </Canvas>
-        )}
-        {!gone && <CozyLoading leaving={leaving} />}
-        {detail && !small && (
-          // On a wide screen the card floats over the right of the scene.
-          <div
-            key={openId}
-            className="pointer-events-none absolute right-6 top-1/2 w-5/12 -translate-y-1/2 animate-fade-in motion-reduce:animate-none"
-          >
-            <div className="pointer-events-auto">{detail}</div>
-          </div>
-        )}
-      </div>
-      {detail && small && (
-        // On a phone the scene is short, so the card goes below it, where it has room.
-        <div
-          key={openId}
-          className="mt-4 animate-fade-in motion-reduce:animate-none"
+    <div
+      ref={container}
+      // The shelves handle the finger themselves (they scroll), so the page never moves under it.
+      className="absolute inset-0 touch-none overflow-hidden"
+    >
+      {ready && colors && photos && (
+        <Canvas
+          aria-hidden="true"
+          // Fill the container even when its height comes from flex (a percentage height would not resolve).
+          style={{ position: "absolute", inset: 0 }}
+          frameloop="demand"
+          shadows={{ type: PCFShadowMap }}
+          // Phones draw fewer pixels, to save graphics memory and battery.
+          dpr={touch ? [1, 1.5] : [1, 2]}
+          camera={{ fov: FOV, near: 0.1, far: 80 }}
+          gl={{
+            antialias: true,
+            toneMapping: ACESFilmicToneMapping,
+            toneMappingExposure: 0.9,
+          }}
+          onPointerMissed={onClose}
         >
-          {detail}
-        </div>
+          <SceneContents
+            books={books}
+            visibleIds={visibleIds}
+            colors={colors}
+            photos={photos}
+            covers={covers}
+            openId={openId}
+            focusId={focusId}
+            scroll={scroll}
+            wasScrolled={wasScrolled}
+            width={width}
+            aspect={aspect}
+            still={still}
+            touch={touch}
+            sky={sky}
+            onSelect={onSelect}
+            onHover={onHover}
+            canReorder={canReorder}
+            onMove={onMove}
+            revealed={painted}
+            onPainted={() => setPainted(true)}
+          />
+        </Canvas>
       )}
-    </>
+      {!gone && <CozyLoading leaving={leaving} />}
+      {frame.scrollRange > 0 && openId === null && (
+        <ShelfScrollbar
+          label={t("scrollShelves")}
+          value={scroll}
+          onChange={setScroll}
+        />
+      )}
+    </div>
   );
 }

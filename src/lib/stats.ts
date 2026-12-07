@@ -14,6 +14,7 @@ import { cleanGenres } from "./genres";
 export type FinishedReading = {
   bookId: string;
   title: string;
+  authors: string[];
   /** `YYYY-MM-DD`. */
   finishedAt: string;
   rating?: number;
@@ -37,6 +38,7 @@ export function readingsOf(books: readonly Book[]): FinishedReading[] {
     const shared = {
       bookId: book.id,
       title: book.title,
+      authors: book.authors,
       genres,
       pageCount: book.pageCount,
     };
@@ -83,96 +85,134 @@ export function yearsOf(readings: readonly FinishedReading[]): number[] {
   ].sort((a, b) => b - a);
 }
 
-/** What one year of reading adds up to. */
-export type YearSummary = {
-  year: number;
-  /** Readings finished that year (a re-read counts again). */
-  books: number;
-  /** How many of them were re-reads. */
-  rereads: number;
-  /** Pages of the books finished that year (those with a page count). */
-  pages: number;
-  /** How many readings have no page count, so are missing from `pages`. */
-  withoutPages: number;
-  /** The mean of her ratings that year (one decimal's worth), or `null` when none is rated. */
-  averageRating: number | null;
-  /** Readings finished in each month: January is index 0. */
-  perMonth: number[];
-  /** Readings by genre, most first (a book with two genres counts in both). */
-  byGenre: { genre: string; count: number }[];
-  /** The longest and the shortest book finished (among those with pages). */
-  longest: { title: string; pages: number } | null;
-  shortest: { title: string; pages: number } | null;
-  /** The best-rated book finished (the first one finished, on a tie). */
-  best: { title: string; rating: number } | null;
-};
+/** One author and how many of her readings were of their books. */
+export type AuthorCount = { author: string; count: number };
 
 /**
- * Adds up one year of reading.
+ * The authors she has read most.
  *
- * @param readings - Every finished reading (see `readingsOf`).
- * @param year - The year, for example 2026.
- * @returns The totals. A year with nothing in it gives zeros and `null`s.
+ * @param readings - Every finished reading.
+ * @param limit - How many to give (5 by default).
+ * @returns The authors with the most readings first (alphabetical on a tie).
+ *   A book with two authors counts for both.
  */
-export function summarizeYear(
+export function topAuthors(
   readings: readonly FinishedReading[],
-  year: number,
-): YearSummary {
-  const mine = readings.filter((r) => r.finishedAt.startsWith(`${year}-`));
-  const perMonth = Array.from({ length: 12 }, () => 0);
-  const genres = new Map<string, number>();
-  for (const reading of mine) {
-    const month = Number(reading.finishedAt.slice(5, 7)) - 1;
-    perMonth[month] = (perMonth[month] ?? 0) + 1;
-    for (const genre of reading.genres)
-      genres.set(genre, (genres.get(genre) ?? 0) + 1);
+  limit = 5,
+): AuthorCount[] {
+  const counts = new Map<string, number>();
+  for (const reading of readings) {
+    for (const author of new Set(reading.authors)) {
+      counts.set(author, (counts.get(author) ?? 0) + 1);
+    }
   }
-  const rated = mine.filter((r) => r.rating !== undefined);
-  const paged = mine.filter((r) => r.pageCount !== undefined);
-  const byPages = [...paged].sort((a, b) => a.pageCount! - b.pageCount!);
-  const longest = byPages.at(-1);
-  const shortest = byPages[0];
-  const best = rated.reduce<FinishedReading | null>(
-    (top, r) => (!top || r.rating! > top.rating! ? r : top),
-    null,
-  );
+  return [...counts]
+    .map(([author, count]) => ({ author, count }))
+    .sort((a, b) => b.count - a.count || a.author.localeCompare(b.author))
+    .slice(0, limit);
+}
+
+/**
+ * Her favourite book: the best-rated one she has read, and the one she
+ * finished last when several share the best rating. A book with no rating
+ * is never the favourite.
+ *
+ * @param books - Her books (never the demo ones).
+ * @returns The book, or `null` when she has not rated any book she read.
+ */
+export function favoriteBook(books: readonly Book[]): Book | null {
+  let best: Book | null = null;
+  for (const book of books) {
+    if (book.status !== "read" || book.rating === undefined) continue;
+    if (
+      best === null ||
+      book.rating > best.rating! ||
+      (book.rating === best.rating &&
+        (book.finishedAt ?? "") > (best.finishedAt ?? ""))
+    ) {
+      best = book;
+    }
+  }
+  return best;
+}
+
+/**
+ * The year she read the most in.
+ *
+ * @param readings - Every finished reading.
+ * @returns The year and how many readings it has (the latest year on a tie),
+ *   or `null` when there are none.
+ */
+export function yearMostRead(
+  readings: readonly FinishedReading[],
+): { year: number; count: number } | null {
+  const counts = new Map<number, number>();
+  for (const reading of readings) {
+    const year = Number(reading.finishedAt.slice(0, 4));
+    counts.set(year, (counts.get(year) ?? 0) + 1);
+  }
+  let best: { year: number; count: number } | null = null;
+  for (const [year, count] of counts) {
+    if (
+      !best ||
+      count > best.count ||
+      (count === best.count && year > best.year)
+    )
+      best = { year, count };
+  }
+  return best;
+}
+
+/** A genre's share of her readings. */
+export type GenreShare = { genre: string; count: number };
+
+/**
+ * How her readings split between genres, for a pie: the biggest ones and the
+ * rest together.
+ *
+ * @param readings - Every finished reading.
+ * @param limit - How many genres to give on their own (5 by default).
+ * @returns The genres with the most readings first, and `others` with how many
+ *   readings are in the genres left out. A book with two genres counts in both;
+ *   a reading with no genre is not counted.
+ */
+export function genreShares(
+  readings: readonly FinishedReading[],
+  limit = 5,
+): { genres: GenreShare[]; others: number } {
+  const counts = new Map<string, number>();
+  for (const reading of readings) {
+    for (const genre of reading.genres)
+      counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  }
+  const sorted = [...counts]
+    .map(([genre, count]) => ({ genre, count }))
+    .sort((a, b) => b.count - a.count || a.genre.localeCompare(b.genre));
   return {
-    year,
-    books: mine.length,
-    rereads: mine.filter((r) => r.reread).length,
-    pages: paged.reduce((sum, r) => sum + r.pageCount!, 0),
-    withoutPages: mine.length - paged.length,
-    averageRating:
-      rated.length === 0
-        ? null
-        : Math.round(
-            (rated.reduce((s, r) => s + r.rating!, 0) / rated.length) * 10,
-          ) / 10,
-    perMonth,
-    byGenre: [...genres]
-      .map(([genre, count]) => ({ genre, count }))
-      .sort((a, b) => b.count - a.count || a.genre.localeCompare(b.genre)),
-    longest: longest
-      ? { title: longest.title, pages: longest.pageCount! }
-      : null,
-    shortest: shortest
-      ? { title: shortest.title, pages: shortest.pageCount! }
-      : null,
-    best: best ? { title: best.title, rating: best.rating! } : null,
+    genres: sorted.slice(0, limit),
+    others: sorted.slice(limit).reduce((sum, g) => sum + g.count, 0),
   };
 }
 
 /**
- * Readings finished in each year, to compare years.
+ * The days of a month she finished a book on.
  *
  * @param readings - Every finished reading.
- * @returns One entry per year that has any, newest first.
+ * @param year - The year, for example 2026.
+ * @param month - The month, from 0 (January) to 11.
+ * @returns The days of the month (1 to 31), each once, in order.
  */
-export function booksPerYear(
+export function finishDays(
   readings: readonly FinishedReading[],
-): { year: number; count: number }[] {
-  return yearsOf(readings).map((year) => ({
-    year,
-    count: readings.filter((r) => r.finishedAt.startsWith(`${year}-`)).length,
-  }));
+  year: number,
+  month: number,
+): number[] {
+  const prefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+  return [
+    ...new Set(
+      readings
+        .filter((reading) => reading.finishedAt.startsWith(prefix))
+        .map((reading) => Number(reading.finishedAt.slice(8, 10))),
+    ),
+  ].sort((a, b) => a - b);
 }

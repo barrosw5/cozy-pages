@@ -18,6 +18,9 @@ export const SHELF = {
   topPad: 0.3,
 } as const;
 
+/** The least shelves a wall has, so a small library still stands on a full wall of shelves. */
+export const MIN_SHELVES = 3;
+
 /** How thick a book is (the width of its spine). */
 export const BOOK_THICKNESS: Record<SpineThickness, number> = {
   slim: 0.13,
@@ -100,7 +103,7 @@ export type PackedShelf<T> = { books: T[]; leansLast: boolean };
 export type ShelfPlan<T = Book> = {
   /** The shelves, top to bottom, with the books in order. */
   shelves: PackedShelf<T>[];
-  /** The number of shelves (at least 1). */
+  /** The number of shelves (at least `MIN_SHELVES`, the empty ones included). */
   shelfCount: number;
   /** The length of every shelf, in scene units. */
   shelfWidth: number;
@@ -113,10 +116,27 @@ export type ShelfPlan<T = Book> = {
  *
  * @param width - The width available, in px.
  * @param books - The books, in the order to show them.
- * @returns The plan, with at least one shelf.
+ * @param aspect - The view's width divided by its height. On a wide screen the shelves grow
+ *   to fill the width of the view (so they are not a narrow column in the middle); without it they
+ *   have a fixed length.
+ * @returns The plan, with at least `MIN_SHELVES` shelves.
  */
-export function planShelves(width: number, books: Book[]): ShelfPlan {
-  const inner = width >= 900 ? 5.6 : width >= 560 ? 4.4 : 3.2;
+export function planShelves(
+  width: number,
+  books: Book[],
+  aspect = 0,
+): ShelfPlan {
+  const inner =
+    width >= 900
+      ? aspect > 0
+        ? Math.min(
+            14,
+            Math.max(5.6, aspect * FRAMED_HEIGHT * 0.8 - SHELF.sidePad * 2),
+          )
+        : 5.6
+      : width >= 560
+        ? 4.4
+        : 3.2;
   const shelves: PackedShelf<Book>[] = [];
   let current: Book[] = [];
   let used = 0;
@@ -143,7 +163,7 @@ export function planShelves(width: number, books: Book[]): ShelfPlan {
   }
   return {
     shelves: packed,
-    shelfCount: packed.length,
+    shelfCount: Math.max(packed.length, MIN_SHELVES),
     shelfWidth: inner + SHELF.sidePad * 2,
   };
 }
@@ -201,6 +221,77 @@ export function cameraDistance(
     ) *
       1.04 +
     SHELF.depth / 2
+  );
+}
+
+/** How many shelves the camera shows at once; the rest of a tall wall is reached by scrolling. */
+export const VISIBLE_SHELVES = 3;
+
+/** The extra height (scene units) kept above and below the shelves in view, for the buttons over the picture. */
+const FRAME_MARGIN = 0.9;
+/** The height of the wall that is in view when the wall is tall (about three shelves, and the margin). */
+const FRAMED_HEIGHT =
+  VISIBLE_SHELVES * SHELF.pitch + SHELF.topPad * 2 + FRAME_MARGIN;
+
+/** How the camera frames the wall: how far back it stands, and how far it can scroll. */
+export type CameraFrame = {
+  /** The camera's distance from the wall plane's front. */
+  distance: number;
+  /** The height of the wall that fits the view (scene units, at the wall). */
+  visibleHeight: number;
+  /** How far the camera's middle can move down the wall (0 when the whole wall fits). */
+  scrollRange: number;
+};
+
+/**
+ * Frames the wall for a full-screen view that shows `VISIBLE_SHELVES` shelves
+ * at a time (or the whole wall when it is shorter), however many shelves it has.
+ *
+ * @param wall - The size of the wall (scene units).
+ * @param aspect - The view's width divided by its height.
+ * @returns The camera's distance, the height in view and how far the view can scroll.
+ */
+export function cameraFrame(
+  wall: { width: number; height: number },
+  aspect: number,
+): CameraFrame {
+  const framed = Math.min(
+    wall.height,
+    VISIBLE_SHELVES * SHELF.pitch + SHELF.topPad * 2,
+  );
+  const distance = cameraDistance(
+    { width: wall.width, height: framed + FRAME_MARGIN },
+    aspect,
+  );
+  const half = Math.tan((FOV * Math.PI) / 180 / 2);
+  const visibleHeight = 2 * half * distance;
+  return {
+    distance,
+    visibleHeight,
+    scrollRange: Math.max(0, wall.height + FRAME_MARGIN - visibleHeight),
+  };
+}
+
+/**
+ * The height the camera looks at for a scroll position.
+ *
+ * @param wallHeight - The wall's height.
+ * @param frame - The frame from `cameraFrame`.
+ * @param scroll - 0 for the top of the wall, 1 for the bottom.
+ * @returns The height (the wall is centred on 0), or 0 when the whole wall fits.
+ */
+export function lookHeight(
+  wallHeight: number,
+  frame: Pick<CameraFrame, "visibleHeight" | "scrollRange">,
+  scroll: number,
+): number {
+  if (frame.scrollRange <= 0) return 0;
+  const clamped = Math.min(1, Math.max(0, scroll));
+  return (
+    wallHeight / 2 +
+    FRAME_MARGIN / 2 -
+    frame.visibleHeight / 2 -
+    clamped * frame.scrollRange
   );
 }
 
@@ -359,30 +450,8 @@ export function openPose(
     x: wide ? -visibleHeight * aspect * 0.22 : 0,
     y: wide ? 0 : visibleHeight * 0.2,
     z,
-    scale: Math.min(1, (0.58 * visibleHeight) / bookHeight),
-  };
-}
-
-/**
- * Where an open book comes to on a phone: it stays where it was (the same
- * height, the same place among the others) and comes towards her, in front of the
- * shelf, a little bigger. The card is below the scene, so the book does not need to
- * make room for it (on a wide screen it moves to the left instead: see `openPose`).
- *
- * @param base - The book's pose in the view it is in (on the shelf, or in the middle of the carousel).
- * @returns The place and size to go to: the same x and y, nearer the camera, 25% bigger.
- */
-export function phoneOpenPose(base: {
-  x: number;
-  y: number;
-  z: number;
-  scale: number;
-}): { x: number; y: number; z: number; scale: number } {
-  return {
-    x: base.x,
-    y: base.y,
-    z: Math.max(base.z, SHELF.depth / 2) + 0.5,
-    scale: base.scale * 1.25,
+    // On a phone the card covers the bottom, so the book is smaller and stays clear of the menu at the top.
+    scale: Math.min(1, ((wide ? 0.58 : 0.4) * visibleHeight) / bookHeight),
   };
 }
 
@@ -398,34 +467,3 @@ export type Pose = {
   rotZ: number;
   scale: number;
 };
-
-function smooth(edge0: number, edge1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
-
-/**
- * The pose of a book in the carousel ("cover flow"): the book in the middle
- * faces us and is bigger, and the others line up on each side, turned a little
- * towards the middle and further back. It works for any distance from the
- * middle (a fraction too), so books glide smoothly while the carousel moves.
- *
- * @param offset - How far the book is from the middle, in books (negative to the left).
- * @returns The pose, with the middle of the row at the origin.
- */
-export function coverFlowPose(offset: number): Pose {
-  const side = Math.sign(offset);
-  const distance = Math.abs(offset);
-  // 0 at the middle, 1 once the book is a whole place away.
-  const away = smooth(0, 1, distance);
-  return {
-    x: offset * 0.62 + side * away * 1.05,
-    y: 0,
-    // The middle book is in front; the others step back, but stay in front of the wall (at z = -0.75).
-    z: 0.6 - away * 0.7 - Math.min(0.15, Math.max(0, distance - 1) * 0.05),
-    rotX: 0,
-    rotY: -Math.PI / 2 - side * away * 0.85,
-    rotZ: 0,
-    scale: 1.45 - away * 0.36,
-  };
-}

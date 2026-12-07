@@ -13,10 +13,13 @@ import { buttonStyles } from "./buttonStyles";
 export function Modal({
   title,
   onClose,
+  wide = false,
   children,
 }: {
   title: string;
   onClose: () => void;
+  /** A wider dialog, for a form with fields side by side. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("Ui");
@@ -46,7 +49,7 @@ export function Modal({
       onClick={(event) => {
         if (event.target === dialog.current) close();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-xl animate-dialog rounded-card border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-background/80"
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-xl"} animate-dialog rounded-card border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-background/80`}
     >
       <div className="flex max-h-[calc(100svh-2rem)] flex-col gap-4 overflow-y-auto p-5 md:p-6">
         <div className="flex items-start justify-between gap-3">

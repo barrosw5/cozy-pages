@@ -2,8 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
-import { StatusChips } from "@/components/shared/StatusChips";
-import { BookPreview } from "./BookPreview";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { CoverField } from "./CoverField";
 import { GenrePicker } from "./GenrePicker";
 import { DateField } from "./DateField";
@@ -62,27 +61,12 @@ function Field({
   );
 }
 
-/** A titled part of the form, set off from the next by a hairline. */
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-4 border-t border-border pt-6 first:border-t-0 first:pt-0"
-    >
-      <h2 id={id} className="font-serif text-2xl font-bold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 /**
  * The book form, to add a new book or to edit all the fields of one, for a form
  * whose state lives in the page (the page that adds a book fills it from a lookup).
- * It has the book itself on the side (cover and spine, changing as she types), the
- * fields in two groups, and Save and Cancel always within reach at the bottom.
+ * It has only what she keeps of a book (title, authors, collection and number, type, rating,
+ * status, notes, and the dates of a book she has read), the cover tucked away, and Save and
+ * Cancel always within reach at the bottom.
  * It checks the fields when she saves and says which ones are wrong. It only shows
  * fields and sends the checked data; the rules are in `lib/bookForm`.
  */
@@ -102,7 +86,8 @@ export function BookFields({
   bookId?: string;
 }) {
   const t = useTranslations("Book");
-  const statusName = useId();
+  const statusNames = useTranslations("Library");
+  const status = bookStatusSchema.catch("owned").parse(form.values.status);
   const error = (field: BookFormField) =>
     form.errors[field] ? t(`errors.${field}`) : undefined;
   const text = (
@@ -141,12 +126,89 @@ export function BookFields({
     <form
       onSubmit={form.submit}
       noValidate
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-6"
       aria-label={t("formLabel")}
     >
-      <div className="grid gap-8 lg:grid-cols-3 lg:gap-12">
-        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-          <BookPreview values={form.values} />
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        {text("title", t("fields.title"))}
+        <SeriesPicker
+          tools={seriesTools}
+          value={form.values.seriesId}
+          bookId={bookId}
+          onChange={(seriesId) => form.change("seriesId", seriesId)}
+          onVolumeSuggestion={(volume) => {
+            // Only when she has not written a number yet: what she typed stays.
+            if (form.values.volume.trim() === "")
+              form.change("volume", String(volume));
+          }}
+        />
+        {text("authors", t("fields.authors"), { hint: t("hints.list") })}
+        <div className="grid grid-cols-2 gap-4">
+          <GenrePicker
+            value={form.values.genres}
+            invalid={form.errors.genres === true}
+            onChange={(genres) => form.change("genres", genres)}
+          />
+          {text("volume", t("fields.volume"), { inputMode: "numeric" })}
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="font-sans text-sm text-foreground">
+          {t("fields.rating")}
+        </p>
+        <RatingInput
+          label={t("fields.rating")}
+          value={form.values.rating}
+          onChange={(rating) => form.change("rating", rating)}
+        />
+        {error("rating") && (
+          <p role="alert" className="font-sans text-sm text-danger">
+            {error("rating")}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="font-sans text-sm text-foreground">
+          {t("fields.status")}
+        </p>
+        <Dropdown
+          label={t("fields.status")}
+          summary={statusNames(`status.${status}`)}
+          options={bookStatusSchema.options.map((option) => ({
+            value: option,
+            label: statusNames(`status.${option}`),
+            selected: option === status,
+          }))}
+          onChoose={(value) => form.change("status", value)}
+        />
+      </div>
+      {/* The dates only make sense for a book she has read. */}
+      {status === "read" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <DateField
+            label={t("fields.startedAt")}
+            value={form.values.startedAt}
+            error={error("startedAt")}
+            onChange={(value) => form.change("startedAt", value)}
+          />
+          <DateField
+            label={t("fields.finishedAt")}
+            value={form.values.finishedAt}
+            error={error("finishedAt")}
+            onChange={(value) => form.change("finishedAt", value)}
+          />
+        </div>
+      )}
+      {area("notes", t("fields.notes"))}
+      <details
+        className="rounded-card border border-border bg-surface px-3 py-2"
+        // A cover that is already there keeps the section open.
+        open={form.values.coverUrl !== "" || form.values.coverImage !== ""}
+      >
+        <summary className="flex min-h-11 cursor-pointer items-center font-sans text-sm">
+          {t("fields.cover")}
+        </summary>
+        <div className="pb-2 pt-3">
           <CoverField
             url={form.values.coverUrl}
             image={form.values.coverImage}
@@ -155,83 +217,8 @@ export function BookFields({
             onImage={(image) => form.change("coverImage", image)}
           />
         </div>
-        <div className="flex flex-col gap-8 lg:col-span-2">
-          <Group title={t("sections.book")}>
-            {text("title", t("fields.title"))}
-            {text("authors", t("fields.authors"), { hint: t("hints.list") })}
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <SeriesPicker
-                  tools={seriesTools}
-                  value={form.values.seriesId}
-                  bookId={bookId}
-                  onChange={(seriesId) => form.change("seriesId", seriesId)}
-                  onVolumeSuggestion={(volume) => {
-                    // Only when she has not written a number yet: what she typed stays.
-                    if (form.values.volume.trim() === "")
-                      form.change("volume", String(volume));
-                  }}
-                />
-              </div>
-              {text("volume", t("fields.volume"), { inputMode: "numeric" })}
-            </div>
-            <GenrePicker
-              value={form.values.genres}
-              invalid={form.errors.genres === true}
-              onChange={(genres) => form.change("genres", genres)}
-            />
-          </Group>
-          <Group title={t("sections.shelf")}>
-            <div className="flex flex-col gap-2">
-              <p className="font-sans text-sm text-muted">
-                {t("fields.status")}
-              </p>
-              <StatusChips
-                name={statusName}
-                label={t("fields.status")}
-                value={bookStatusSchema
-                  .catch("owned")
-                  .parse(form.values.status)}
-                onChange={(status) => form.change("status", status)}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <p className="font-sans text-sm text-muted">
-                {t("fields.rating")}
-              </p>
-              <RatingInput
-                label={t("fields.rating")}
-                value={form.values.rating}
-                onChange={(rating) => form.change("rating", rating)}
-              />
-              {error("rating") && (
-                <p role="alert" className="font-sans text-sm text-danger">
-                  {error("rating")}
-                </p>
-              )}
-            </div>
-            {/* The dates only make sense for a book she has read. */}
-            {form.values.status === "read" && (
-              <div className="grid gap-4 lg:grid-cols-2">
-                <DateField
-                  label={t("fields.startedAt")}
-                  value={form.values.startedAt}
-                  error={error("startedAt")}
-                  onChange={(value) => form.change("startedAt", value)}
-                />
-                <DateField
-                  label={t("fields.finishedAt")}
-                  value={form.values.finishedAt}
-                  error={error("finishedAt")}
-                  onChange={(value) => form.change("finishedAt", value)}
-                />
-              </div>
-            )}
-            {area("notes", t("fields.notes"))}
-          </Group>
-        </div>
-      </div>
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-background px-4 py-3 md:-mx-8 md:px-8">
+      </details>
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-background py-3">
         <button
           type="submit"
           className="min-h-11 rounded-card bg-accent px-6 font-sans text-base font-medium text-accent-foreground transition-colors duration-(--duration-open) hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"

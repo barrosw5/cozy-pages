@@ -11,7 +11,7 @@ const meta = preview.meta({
 
 const button = (canvas: {
   getByRole: (r: string, o?: object) => HTMLElement;
-}) => canvas.getByRole("button", { name: /Géneros|Genres/ });
+}) => canvas.getByRole("button", { name: /Tipo|Type/ });
 
 /** Nothing chosen: a dropdown that says what it is for, and how many can be chosen. */
 export const Empty = meta.story({

@@ -1,13 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { LanguageToggle } from "@/components/shared/LanguageToggle";
+import { useState } from "react";
+import { Modal } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useBookForm } from "@/hooks/useBookForm";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
-import { BackLink } from "@/components/ui/BackLink";
-import { buttonStyles } from "@/components/ui/buttonStyles";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import {
   EMPTY_BOOK_FORM,
   lookupToFormValues,
@@ -20,26 +19,14 @@ import { BookFields } from "./BookForm";
 import { BookFinder } from "./BookFinder";
 
 /**
- * The page to add a book. The form always starts empty: when she leaves the
- * page (saved or not) the form is thrown away, because the app keeps the pages
- * she has visited alive and she would find the last book's data waiting.
+ * "Register book": a dialog over the shelf to add a book. She can find the book by name (choosing
+ * one replaces what is in the form) or by ISBN or camera (which fills in the form without replacing
+ * what she typed), or fill the form by hand. It warns when she already has the book, and when she
+ * saves it closes, with the new book on the shelf. It is only built while it is open, so the form
+ * always starts empty.
  */
-export function NewBookPage() {
-  const [session, setSession] = useState(0);
-  // A new, empty form every time she leaves (the cleanup also runs when the kept page is hidden).
-  useEffect(() => () => setSession((n) => n + 1), []);
-  return <NewBookForm key={session} />;
-}
-
-/**
- * The form to add a book: find the book by name (choosing one replaces what is
- * in the form) or by ISBN or camera (which fills in the form without replacing what she
- * typed), or fill the form by hand. It warns when she already has the book, and
- * ends on the library, with the new book on the shelf.
- */
-function NewBookForm() {
+export function AddBookDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("Book");
-  const router = useRouter();
   const { books, demo, add, update, series, saveSeries } = useLibraryBooks();
   // The cover that the lookup put in the form, so choosing another one may replace it
   // (but a cover she typed herself is never replaced).
@@ -56,7 +43,7 @@ function NewBookForm() {
     }
     // A brief confirmation, then the shelf, where the new book is.
     showToast(savedKind("added", navigator.onLine));
-    router.push("/library");
+    onClose();
   });
 
   // The demo books are not hers, so they never count as duplicates.
@@ -70,15 +57,7 @@ function NewBookForm() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
-      <div className="flex items-center justify-between">
-        <BackLink href="/library">{t("back")}</BackLink>
-        <LanguageToggle />
-      </div>
-      <h1 className="font-serif text-4xl font-bold leading-tight text-balance">
-        {t("newTitle")}
-      </h1>
-      <div aria-hidden="true" className="foil-rule" />
+    <Modal title={t("newTitle")} onClose={onClose} wide>
       <BookFinder
         onChoose={(result) => {
           // The book she chose from the list takes the place of whatever was in the form.
@@ -134,8 +113,8 @@ function NewBookForm() {
         form={form}
         submitLabel={t("add")}
         seriesTools={{ series, books: demo ? [] : books, onCreate: saveSeries }}
-        onCancel={() => router.push("/library")}
+        onCancel={onClose}
       />
-    </main>
+    </Modal>
   );
 }

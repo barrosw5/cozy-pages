@@ -19,14 +19,7 @@ import {
   type SurfaceMaps,
 } from "@/lib/bookTextures";
 import type { Book } from "@/lib/books";
-import {
-  BOARD,
-  coverFlowPose,
-  openPose,
-  phoneOpenPose,
-  type PlacedBook,
-  type Pose,
-} from "@/lib/shelfLayout";
+import { BOARD, openPose, type PlacedBook, type Pose } from "@/lib/shelfLayout";
 import { bindingOf, spineLook } from "@/lib/spine";
 
 /** The token colours the scene needs, as `#rrggbb`. */
@@ -60,9 +53,6 @@ export type SharedMaterials = {
   maxTexture: number;
 };
 
-/** The two ways books are laid out in the scene. */
-export type SceneView = "shelf" | "carousel";
-
 /** The colour of a book's spine and cover: the one taken from its cover, or one from the palette. */
 export function bookColor(book: Book, colors: SceneColors): string {
   return book.spineColor ?? colors[`spine-${spineLook(book).color}`];
@@ -76,17 +66,14 @@ type Props = {
   cover: Texture | null;
   /** Where the book stands on the shelf (also where it goes back to). */
   home: PlacedBook;
-  view: SceneView;
-  /** Its place among the books shown, for the carousel. -1 when it is filtered out. */
+  /** Its place among the books shown (they come back to the shelf one after the other). -1 when it is filtered out. */
   index: number;
-  /** Where the carousel is, in books (a number that glides between whole values). */
-  carouselPosition: RefObject<number>;
   /** False when a search or a filter has put the book away. */
   visible: boolean;
   open: boolean;
   lifted: boolean;
-  /** The size of the view and whether it is wide, to place the open book. */
-  stage: { distance: number; aspect: number; wide: boolean };
+  /** The size of the view, whether it is wide and the height the camera looks at, to place the open book. */
+  stage: { distance: number; aspect: number; wide: boolean; centerY: number };
   /** Snap to the new state instead of animating (reduced motion). */
   still: boolean;
   onSelect: () => void;
@@ -101,8 +88,7 @@ type Props = {
  * One book in 3D, made of real parts: a cover board each side with rounded
  * edges, a spine that bulges a little and carries the title in gold, and a
  * block of pages in between with paper edges. It takes its place from the
- * view (on the shelf, or in the carousel), glides there, and flies away when a
- * search puts it aside. Its front cover faces +x and its spine faces +z.
+ * place on the shelf, glides there, and falls away when a filter puts it aside. Its front cover faces +x and its spine faces +z.
  */
 export function Book3D({
   book,
@@ -110,9 +96,7 @@ export function Book3D({
   shared,
   cover,
   home,
-  view,
   index,
-  carouselPosition,
   visible,
   open,
   lifted,
@@ -259,18 +243,14 @@ export function Book3D({
     if (!visible) {
       target = fallen;
     } else if (open) {
-      // Wide screen: to the left, leaving the right for the card. Phone: it stays at its height and
-      // comes towards her, a little bigger (the card is below the scene).
-      const where = stage.wide
-        ? openAt
-        : phoneOpenPose(
-            view === "carousel"
-              ? coverFlowPose(index - carouselPosition.current)
-              : shelfPose(home),
-          );
-      target = { ...where, rotX: 0, rotY: -Math.PI / 2, rotZ: 0 };
-    } else if (view === "carousel") {
-      target = coverFlowPose(index - carouselPosition.current);
+      // Wide screen: to the left, leaving the right for the card. Phone: in the upper part, leaving the bottom for the card.
+      target = {
+        ...openAt,
+        y: openAt.y + stage.centerY,
+        rotX: 0,
+        rotY: -Math.PI / 2,
+        rotZ: 0,
+      };
     } else {
       target = shelfPose(home);
     }
@@ -298,19 +278,9 @@ export function Book3D({
       };
     }
     // On the shelf, the book the pointer is on moves a little forward and leans to the pointer.
-    const wantLift = lifted && visible && !open && view === "shelf" ? 1 : 0;
+    const wantLift = lifted && visible && !open ? 1 : 0;
 
-    const calm = still
-      ? 1000
-      : grabbed
-        ? 18
-        : !visible
-          ? 5
-          : open
-            ? 6
-            : view === "carousel"
-              ? 7
-              : 4.5;
+    const calm = still ? 1000 : grabbed ? 18 : !visible ? 5 : open ? 6 : 4.5;
     const k = waiting ? 0 : calm;
     s.seen = true;
     s.lift = MathUtils.damp(s.lift, wantLift, still ? 1000 : 10, delta);
@@ -339,7 +309,7 @@ export function Book3D({
     // The soft shadow the book casts on the plank under it, only while it stands there.
     const patch = shadow.current;
     if (patch) {
-      const onShelf = view === "shelf" && visible && !open ? 1 : 0;
+      const onShelf = visible && !open ? 1 : 0;
       patch.visible = group.visible && onShelf > 0.01;
       patch.position.set(s.pose.x, home.y + 0.004, s.pose.z - 0.02);
       (patch.material as { opacity: number }).opacity =

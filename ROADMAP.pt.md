@@ -47,7 +47,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 ## 5. Nome e design
 
 - [x] Escolher um nome novo (JustRead já é usado): Cozypages, com o nome, o domínio e o nome no GitHub livres
-- [x] Escolher um tom e uma ideia principal que não se pareça com as outras apps (primeira ideia: prateleiras com as lombadas dos livros, onde a lombada abre para mostrar a capa, a sinopse e a avaliação; grelha de cartões e carrossel horizontal como outras vistas)
+- [x] Escolher um tom e uma ideia principal que não se pareça com as outras apps (primeira ideia: prateleiras com as lombadas dos livros, onde a lombada abre para mostrar a capa, a sinopse e a avaliação; grelha de cartões e carrossel horizontal como outras vistas; as duas saíram depois para dar lugar a três páginas, ver o passo 14)
 - [x] Escrever o `docs/DESIGN.md` e juntar os tokens de design para tipografia, espaçamento, cantos e movimento (as cores e os temas são o passo 3)
 - [x] Mudar o nome da app em todo o lado (textos, repositório, Vercel, nome no Firebase)
 - [x] Trocar o seletor de tema por um ciclo de dia e noite que segue o relógio de quem visita: o sol, a lua e um candeeiro iluminam as estantes 3D, e as cores da página mudam com eles (substitui o seletor do passo 3)
@@ -58,11 +58,11 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 ## 6. Biblioteca
 
 - [x] Adicionar, ver, editar e apagar um livro à mão
-- [x] Ao clicar num livro em qualquer vista (estante, carrossel ou grelha): a capa aparece à esquerda e um cartão à direita com o título, o ano, a sinopse, a avaliação dela e mais, com um botão "Ver detalhes"
+- [x] Ao clicar num livro na estante: ele vem ter connosco, com um cartão curto (título, autor, coleção, tipo, a avaliação dela, estado, datas e notas) e um botão "Editar"
 - [x] Uma página dedicada a cada livro (`/books/[id]`) onde se pode editar todos os campos
-- [x] Mudar a ordem dos livros arrastando um livro para outro sítio (na grelha e na estante; com o teclado, Alt e as setas) e guardar a ordem dela
+- [x] Mudar a ordem dos livros arrastando um livro para outro sítio (na estante; com o teclado, Alt e as setas) e guardar a ordem dela
 - [x] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
-- [x] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais" (na grelha; a estante e o carrossel mostram todos os livros)
+- [x] Pesquisa (sem acentos e sem maiúsculas) e um menu para escolher o que ver, na página da lista (a estante mostra todos os livros)
 - [x] Marcar o que ainda não sincronizou, e testar a edição sem internet
 
 **Feito quando:** ela adiciona, encontra e edita um livro sem ajuda, e o que edita offline não se perde.
@@ -109,7 +109,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Datas, avaliação, opinião, página atual e notas
 - [x] Releituras e séries (a série é uma coisa própria, com o total, um filtro e os volumes que faltam; o número do volume aparece em baixo na lombada)
-- [x] Estatísticas (livros por ano e por género, páginas lidas) e resumo do ano
+- [x] Página de estatísticas: top 5 autores, livro favorito, géneros, o ano em que mais leu e um calendário dos dias em que acabou um livro
 
 **Feito quando:** os números batem com uma contagem à mão de uma amostra.
 
@@ -132,8 +132,9 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 14. Acabamento da experiência
 
-- [ ] Telemóvel primeiro: navegação em baixo, botão de adicionar grande, cartões com capas
-- [ ] PC: navegação lateral, grelha de capas, atalhos de teclado
+- [x] Redesenho a partir dos esboços dela: o ecrã inteiro é a estante 3D, com os botões nos cantos (um menu para escolher o que ver, a conta, as folhas, um botão grande de "adicionar"), três páginas (estante, lista, estatísticas) e só os campos que ela guarda (título, autor, coleção, tipo, avaliação, estado, notas; o ISBN fica escondido)
+- [x] Telemóvel primeiro: folhas e botão grande de "adicionar" nos cantos, uma lista com capas
+- [ ] PC: atalhos de teclado
 - [ ] Estados vazios, de carregamento e de erro bem acabados, animações discretas
 - [ ] Lighthouse acima de 90 no telemóvel
 

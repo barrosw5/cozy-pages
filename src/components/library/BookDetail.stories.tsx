@@ -11,7 +11,7 @@ const meta = preview.meta({
   args: { book, onClose: () => {} },
 });
 
-/** Read-only: the title, authors, year, rating, synopsis and a link to the book's page. */
+/** Read-only: the title, authors, rating and a link to edit the book. */
 export const ReadOnly = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("article")).toBeVisible();
@@ -20,7 +20,7 @@ export const ReadOnly = meta.story({
     ).toBeVisible();
     await expect(canvas.queryByRole("radiogroup")).toBeNull();
     await expect(
-      canvas.getByRole("link", { name: /Ver detalhes|See details/ }),
+      canvas.getByRole("link", { name: /Editar|Edit/ }),
     ).toHaveAttribute("href", expect.stringContaining("/books/1"));
   },
 });
@@ -33,7 +33,7 @@ export const ChangeableStatus = meta.story({
   },
 });
 
-/** A book with no synopsis, rating or year shows only what it has. */
+/** A book with no rating shows only what it has. */
 export const Bare = meta.story({
   args: { book: sampleBooks[11]! },
   play: async ({ canvas }) => {

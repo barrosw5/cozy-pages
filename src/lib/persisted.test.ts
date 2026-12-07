@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { librarySheetSchema } from "./librarySheet";
 import { readStored, writeStored } from "./persisted";
 
 /** A tiny stand-in for the browser's storage. */
@@ -42,5 +43,16 @@ describe("readStored and writeStored", () => {
     });
     expect(readStored("view", schema, "grid")).toBe("grid");
     expect(() => writeStored("view", "grid")).not.toThrow();
+  });
+});
+
+describe("the kept library sheet", () => {
+  it("keeps a sheet, and starts at the shelf for a view kept by the old version (the carousel and the grid are gone)", () => {
+    writeStored("sheet", "list");
+    expect(readStored("sheet", librarySheetSchema, "shelf")).toBe("list");
+    for (const old of ["carousel", "grid"]) {
+      writeStored("sheet", old);
+      expect(readStored("sheet", librarySheetSchema, "shelf")).toBe("shelf");
+    }
   });
 });

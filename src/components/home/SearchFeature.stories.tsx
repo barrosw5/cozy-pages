@@ -38,13 +38,11 @@ export const NoMatch = meta.story({
   },
 });
 
-/** The status filter narrows the results: four sample books are on the wishlist. */
+/** The menu narrows the results: four sample books are on the wishlist. */
 export const FiltersByStatus = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: /Estado|Status/ }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: /Mostrar|Show/ }));
     await userEvent.click(
       canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
     );

@@ -7,12 +7,12 @@ import { StatusChips } from "@/components/shared/StatusChips";
 import { isGenre } from "@/lib/genres";
 import { Link } from "@/i18n/navigation";
 import type { Book, BookStatus } from "@/lib/books";
-import { formatDay, progressPercent } from "@/lib/reading";
+import { formatDay } from "@/lib/reading";
 
 /**
- * The open book's card: title, authors, year, synopsis, her rating and notes,
- * with a way to change its status and a link to its own page. The cover is not
- * here: it is the book itself (in 3D) or the picture beside the card (in the grid).
+ * The open book's card, a short summary: title, authors, collection and number,
+ * genres, her rating, status (with a way to change it), the dates when it is read, and
+ * her notes, with a link to edit it. The cover is not here: it is the book itself in 3D.
  */
 export function BookDetail({
   book,
@@ -36,14 +36,7 @@ export function BookDetail({
 }) {
   const t = useTranslations("Library");
   const locale = useLocale();
-  const progress = progressPercent(book);
   const genreNames = useTranslations("Genres");
-  const facts = [
-    book.publishedYear !== undefined
-      ? t("year", { year: book.publishedYear })
-      : null,
-    book.pageCount !== undefined ? t("pages", { count: book.pageCount }) : null,
-  ].filter(Boolean);
   const button =
     "min-h-11 rounded-card px-3 font-sans text-sm focus-visible:ring-2 focus-visible:ring-accent";
 
@@ -76,9 +69,6 @@ export function BookDetail({
             : seriesName}
         </p>
       )}
-      {facts.length > 0 && (
-        <p className="font-sans text-sm text-muted">{facts.join(" · ")}</p>
-      )}
       <RatingStars rating={book.rating} />
       {onStatus ? (
         <StatusChips
@@ -92,24 +82,7 @@ export function BookDetail({
           {t(`status.${book.status}`)}
         </p>
       )}
-      {book.status === "reading" && book.currentPage !== undefined && (
-        <div className="flex flex-col gap-1">
-          <p className="font-sans text-sm">
-            {book.pageCount !== undefined
-              ? t("progress", { page: book.currentPage, pages: book.pageCount })
-              : t("progressPage", { page: book.currentPage })}
-          </p>
-          {progress !== null && (
-            <progress
-              aria-label={t("progressLabel")}
-              value={progress}
-              max={100}
-              className="h-2 w-full accent-accent"
-            />
-          )}
-        </div>
-      )}
-      {(book.startedAt || book.finishedAt) && (
+      {book.status === "read" && (book.startedAt || book.finishedAt) && (
         <p className="font-sans text-sm text-muted">
           {book.startedAt &&
             t("startedOn", { date: formatDay(book.startedAt, locale) })}
@@ -131,18 +104,6 @@ export function BookDetail({
             .join(" · ")}
         </p>
       )}
-      {book.synopsis !== undefined && (
-        <p className="line-clamp-6 font-serif">
-          <span className="sr-only">{t("synopsis")}: </span>
-          {book.synopsis}
-        </p>
-      )}
-      {book.review !== undefined && (
-        <p className="font-serif">
-          <span className="font-sans text-sm text-muted">{t("review")}: </span>
-          {book.review}
-        </p>
-      )}
       {book.notes !== undefined && (
         <p className="border-l-2 border-wood pl-3 font-serif italic">
           <span className="sr-only">{t("notes")}: </span>
@@ -155,7 +116,7 @@ export function BookDetail({
             href={detailsHref ?? `/books/${encodeURIComponent(book.id)}`}
             className={`${button} flex items-center bg-accent font-medium text-accent-foreground`}
           >
-            {t("seeDetails")}
+            {t("editBook")}
           </Link>
         </div>
       )}

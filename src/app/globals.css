@@ -121,8 +121,6 @@
   --animate-menu: menu-in var(--duration-quick) var(--ease-open) backwards;
   --animate-dialog: dialog-in var(--duration-enter) var(--ease-open) backwards;
   --animate-select: select var(--duration-enter) var(--ease-open);
-  --animate-grow-x: grow-x 600ms var(--ease-open) backwards;
-  --animate-grow-y: grow-y 600ms var(--ease-open) backwards;
 
   @keyframes rise {
     from {
@@ -145,16 +143,6 @@
   @keyframes select {
     from {
       transform: scale(0.94);
-    }
-  }
-  @keyframes grow-x {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes grow-y {
-    from {
-      transform: scaleY(0);
     }
   }
 
@@ -304,4 +292,43 @@ body {
 @utility foil-rule {
   height: 0.375rem;
   border-block: 1px solid var(--foil);
+}
+
+/*
+ * The scrollbar of the shelves: a thin track with a wide thumb, vertical, with the
+ * top at the top. The thumb is at least 44 px tall so a finger can catch it.
+ */
+.shelf-scrollbar {
+  writing-mode: vertical-lr;
+  direction: ltr;
+  appearance: none;
+  background: transparent;
+  width: 1.75rem;
+  cursor: pointer;
+}
+.shelf-scrollbar::-webkit-slider-runnable-track {
+  width: 0.375rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.shelf-scrollbar::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 2.75rem;
+  margin-left: -0.375rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+}
+.shelf-scrollbar::-moz-range-track {
+  width: 0.375rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.shelf-scrollbar::-moz-range-thumb {
+  width: 1.125rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
 }

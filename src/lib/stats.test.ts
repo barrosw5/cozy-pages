@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Book } from "./books";
 import {
-  booksPerYear,
+  favoriteBook,
+  finishDays,
+  genreShares,
   readingsOf,
-  summarizeYear,
+  topAuthors,
   undatedReadCount,
+  yearMostRead,
   yearsOf,
 } from "./stats";
 
@@ -28,6 +31,7 @@ const book = (id: string, extra: Partial<Book> = {}): Book => ({
  */
 const library: Book[] = [
   book("A", {
+    authors: ["Ana"],
     pageCount: 300,
     genres: ["fantasy"],
     finishedAt: "2026-12-20",
@@ -37,18 +41,20 @@ const library: Book[] = [
     ],
   }),
   book("B", {
+    authors: ["Ana", "Bruno"],
     pageCount: 100,
     genres: ["fantasy", "novel"],
     finishedAt: "2025-07-04",
     rating: 3,
   }),
   book("C", {
+    authors: ["Bruno"],
     pageCount: 500,
     genres: ["history"],
     finishedAt: "2026-03-10",
     rating: 4,
   }),
-  book("D", { finishedAt: "2026-03-30" }),
+  book("D", { authors: ["Carla"], finishedAt: "2026-03-30" }),
   book("E", {
     status: "reading",
     startedAt: "2026-12-01",
@@ -100,69 +106,107 @@ describe("undatedReadCount", () => {
   });
 });
 
-describe("yearsOf and booksPerYear", () => {
-  it("lists the years newest first, with their counts", () => {
-    const readings = readingsOf(library);
+describe("yearsOf and yearMostRead", () => {
+  const readings = readingsOf(library);
+
+  it("lists the years newest first", () => {
     expect(yearsOf(readings)).toEqual([2026, 2025]);
-    expect(booksPerYear(readings)).toEqual([
-      { year: 2026, count: 3 },
-      { year: 2025, count: 2 },
+  });
+
+  it("finds the year with the most readings (a re-read counts again)", () => {
+    // 2026: C, D and A again; 2025: A and B.
+    expect(yearMostRead(readings)).toEqual({ year: 2026, count: 3 });
+  });
+
+  it("takes the latest year on a tie, and nothing with no readings", () => {
+    const tie = [
+      book("1", { finishedAt: "2024-01-01" }),
+      book("2", { finishedAt: "2025-01-01" }),
+    ];
+    expect(yearMostRead(readingsOf(tie))).toEqual({ year: 2025, count: 1 });
+    expect(yearMostRead([])).toBeNull();
+  });
+});
+
+describe("topAuthors", () => {
+  it("ranks the authors by readings, counting a book with two authors for both", () => {
+    // Ana: A twice (2025 and 2026) + B = 3; Bruno: B + C = 2; Carla: D = 1.
+    expect(topAuthors(readingsOf(library))).toEqual([
+      { author: "Ana", count: 3 },
+      { author: "Bruno", count: 2 },
+      { author: "Carla", count: 1 },
+    ]);
+  });
+
+  it("gives at most the limit, and breaks ties alphabetically", () => {
+    const many = ["Zed", "Bea", "Ann"].map((author, i) =>
+      book(String(i), { authors: [author], finishedAt: "2026-01-01" }),
+    );
+    expect(topAuthors(readingsOf(many), 2).map((a) => a.author)).toEqual([
+      "Ann",
+      "Bea",
+    ]);
+  });
+
+  it("never counts the same author twice for one reading", () => {
+    const twice = book("1", {
+      authors: ["Ana", "Ana"],
+      finishedAt: "2026-01-01",
+    });
+    expect(topAuthors(readingsOf([twice]))).toEqual([
+      { author: "Ana", count: 1 },
     ]);
   });
 });
 
-describe("summarizeYear", () => {
-  const readings = readingsOf(library);
+describe("favoriteBook", () => {
+  it("is the best-rated book she read", () => {
+    // A is 4 stars now, B 3, C 4, D none; the earlier 5 stars of A is an old reading.
+    expect(favoriteBook(library)?.id).toBe("A");
+  });
 
-  it("adds up 2026 as counted by hand", () => {
-    const s = summarizeYear(readings, 2026);
-    expect(s.books).toBe(3);
-    expect(s.rereads).toBe(1);
-    // C 500 + A 300; D has no pages.
-    expect(s.pages).toBe(800);
-    expect(s.withoutPages).toBe(1);
-    // (4 + 4) / 2: D has no rating and is left out of the mean.
-    expect(s.averageRating).toBe(4);
-    expect(s.perMonth).toEqual([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
-    expect(s.byGenre).toEqual([
-      { genre: "fantasy", count: 1 },
+  it("takes the one finished last when ratings tie", () => {
+    // A (finished 2026-12-20) and C (2026-03-10) both have 4.
+    expect(favoriteBook(library)?.id).toBe("A");
+    const older = book("X", { rating: 5, finishedAt: "2020-01-01" });
+    const newer = book("Y", { rating: 5, finishedAt: "2021-01-01" });
+    expect(favoriteBook([older, newer])?.id).toBe("Y");
+  });
+
+  it("ignores books that are not read, or not rated", () => {
+    const reading = book("R", { status: "reading", rating: 5 });
+    const unrated = book("U");
+    expect(favoriteBook([reading, unrated])).toBeNull();
+  });
+});
+
+describe("genreShares", () => {
+  it("splits the readings by genre and groups the small ones together", () => {
+    const shares = genreShares(readingsOf(library), 2);
+    // fantasy: A twice + B = 3; history: 1; novel: 1 (alphabetical on a tie).
+    expect(shares.genres).toEqual([
+      { genre: "fantasy", count: 3 },
       { genre: "history", count: 1 },
     ]);
-    expect(s.longest).toEqual({ title: "Book C", pages: 500 });
-    expect(s.shortest).toEqual({ title: "Book A", pages: 300 });
-    expect(s.best).toEqual({ title: "Book C", rating: 4 });
+    expect(shares.others).toBe(1);
   });
 
-  it("adds up 2025 as counted by hand", () => {
-    const s = summarizeYear(readings, 2025);
-    expect(s.books).toBe(2);
-    expect(s.rereads).toBe(0);
-    expect(s.pages).toBe(400);
-    expect(s.averageRating).toBe(4);
-    expect(s.byGenre).toEqual([
-      { genre: "fantasy", count: 2 },
-      { genre: "novel", count: 1 },
+  it("gives nothing for readings with no genre", () => {
+    expect(
+      genreShares(readingsOf([book("1", { finishedAt: "2026-01-01" })])),
+    ).toEqual({ genres: [], others: 0 });
+  });
+});
+
+describe("finishDays", () => {
+  it("lists the days of a month she finished a book on, once each", () => {
+    const readings = readingsOf([
+      ...library,
+      book("Z", { finishedAt: "2026-03-10" }),
     ]);
-    expect(s.best).toEqual({ title: "Book A", rating: 5 });
-  });
-
-  it("gives zeros for a year with nothing in it", () => {
-    expect(summarizeYear(readings, 2020)).toMatchObject({
-      books: 0,
-      pages: 0,
-      averageRating: null,
-      longest: null,
-      best: null,
-      byGenre: [],
-    });
-  });
-
-  it("rounds the mean to one decimal", () => {
-    const three = [
-      book("1", { finishedAt: "2026-01-01", rating: 5 }),
-      book("2", { finishedAt: "2026-01-02", rating: 4 }),
-      book("3", { finishedAt: "2026-01-03", rating: 4 }),
-    ];
-    expect(summarizeYear(readingsOf(three), 2026).averageRating).toBe(4.3);
+    expect(finishDays(readings, 2026, 2)).toEqual([10, 30]);
+    expect(finishDays(readings, 2026, 11)).toEqual([20]);
+    expect(finishDays(readings, 2026, 5)).toEqual([]);
+    expect(finishDays(readings, 2024, 2)).toEqual([]);
   });
 });
