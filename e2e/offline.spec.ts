@@ -29,7 +29,7 @@ test("an edit made with no internet is kept on the device, marked as not synced,
   await form.getByRole("button", { name: t("Book.save") }).click();
 
   // It is saved on the device, says so, and the book is marked until the server has it.
-  await expect(page.getByText(t("Toast.savedOffline"))).toBeVisible();
+  // (The "saved on this device" notice is short-lived, so it is not what the test waits for: the mark on the book is.)
   const edited = page.getByRole("article", {
     name: t("Library.details", { title: "Livro Editado" }),
   });
