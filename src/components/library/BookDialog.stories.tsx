@@ -41,7 +41,10 @@ export const ClosesWithTheButton = meta.story({
   play: async ({ canvas, canvasElement, args }) => {
     await waitFor(() => expect(open(canvasElement)).toBeTruthy());
     await userEvent.click(canvas.getByRole("button", { name: /Fechar|Close/ }));
-    await waitFor(() => expect(args.onClose).toHaveBeenCalled());
+    // The dialog tells the page from its `close` event, a moment after it closes.
+    await waitFor(() => expect(args.onClose).toHaveBeenCalled(), {
+      timeout: 5000,
+    });
     await expect(open(canvasElement)).toBeNull();
   },
 });

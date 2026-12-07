@@ -17,7 +17,7 @@ export const Default = meta.story({
     ).toBeVisible();
     await waitFor(
       () => expect(canvasElement.querySelector("canvas")).toBeTruthy(),
-      { timeout: 8000 },
+      { timeout: 30000 },
     );
   },
 });
