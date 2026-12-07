@@ -22,7 +22,7 @@ export function SiteHeader() {
         aria-label={t("nav.home")}
         className="rounded-card py-2 focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <Wordmark />
+        <Wordmark nameClassName="max-sm:sr-only" />
       </Link>
       <nav
         aria-label={t("nav.label")}
