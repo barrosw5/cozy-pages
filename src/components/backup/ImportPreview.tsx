@@ -1,3 +1,4 @@
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import type {
   ImportColumns,
@@ -152,11 +153,7 @@ export function ImportPreview({
         >
           {saving ? t("adding") : t("add", { count: toAdd })}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-11 rounded-card px-4 font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
-        >
+        <button type="button" onClick={onCancel} className={buttonStyles.quiet}>
           {t("cancel")}
         </button>
       </div>

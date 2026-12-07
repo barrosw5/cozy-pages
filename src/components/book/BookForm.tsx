@@ -6,6 +6,7 @@ import { StatusChips } from "@/components/shared/StatusChips";
 import { BookPreview } from "./BookPreview";
 import { CoverField } from "./CoverField";
 import { GenrePicker } from "./GenrePicker";
+import { DateField } from "./DateField";
 import { RatingInput } from "./RatingInput";
 import { useBookForm, type BookFormState } from "@/hooks/useBookForm";
 import type { BookFormField, BookFormValues } from "@/lib/bookForm";
@@ -97,17 +98,13 @@ export function BookFields({
   const text = (
     field: BookFormField,
     label: string,
-    options: {
-      hint?: string;
-      inputMode?: "numeric" | "url";
-      type?: "text" | "date";
-    } = {},
+    options: { hint?: string; inputMode?: "numeric" | "url" } = {},
   ) => (
     <Field field={field} label={label} hint={options.hint} error={error(field)}>
       {(props) => (
         <input
           {...props}
-          type={options.type ?? "text"}
+          type="text"
           inputMode={options.inputMode}
           value={form.values[field]}
           onChange={(event) => form.change(field, event.target.value)}
@@ -205,9 +202,21 @@ export function BookFields({
             {area("notes", t("fields.notes"))}
           </Group>
           <Group title={t("sections.reading")}>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {text("startedAt", t("fields.startedAt"), { type: "date" })}
-              {text("finishedAt", t("fields.finishedAt"), { type: "date" })}
+            <div className="grid gap-4 lg:grid-cols-2">
+              <DateField
+                label={t("fields.startedAt")}
+                value={form.values.startedAt}
+                error={error("startedAt")}
+                onChange={(value) => form.change("startedAt", value)}
+              />
+              <DateField
+                label={t("fields.finishedAt")}
+                value={form.values.finishedAt}
+                error={error("finishedAt")}
+                onChange={(value) => form.change("finishedAt", value)}
+              />
+            </div>
+            <div className="sm:max-w-48">
               {text("currentPage", t("fields.currentPage"), {
                 inputMode: "numeric",
               })}

@@ -671,3 +671,30 @@ export const SwipesTheCarousel = meta.story({
     );
   },
 });
+
+/** The share button (a paper plane) appears only while the wishlist is on screen. */
+export const ShareButtonWithTheWishlist = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    shareAction: (
+      <button type="button" aria-label="Share the wishlist">
+        Share
+      </button>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: "Share the wishlist" }),
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Estado|Status/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
+    );
+    await expect(
+      await canvas.findByRole("button", { name: "Share the wishlist" }),
+    ).toBeVisible();
+  },
+});

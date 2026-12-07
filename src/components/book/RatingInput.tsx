@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
@@ -54,7 +55,7 @@ export function RatingInput({
         <button
           type="button"
           onClick={() => onChange("")}
-          className="min-h-11 rounded-card px-3 font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+          className={buttonStyles.quiet}
         >
           {book("rating.clear")}
         </button>

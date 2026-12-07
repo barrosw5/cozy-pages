@@ -164,7 +164,6 @@
     "wishlistApart": "Your wishlist is kept apart from the library. Choose “Wishlist” in the status filter to see it.",
     "movedToWishlist": "{title} moved to the wishlist, which is kept apart. Choose “Wishlist” in the status filter to see it.",
     "backupLink": "Import and backup",
-    "shareWishlist": "Share the wishlist",
     "seriesVolume": "{series}, number {volume}",
     "progress": "Page {page} of {pages}",
     "progressPage": "On page {page}",
@@ -327,6 +326,11 @@
       "noDates": "no dates",
       "reread": "Read it again",
       "rereadNote": "Keeps this reading (dates, rating and review) up here and starts a new one today. Your notes stay."
+    },
+    "date": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
     }
   },
   "Errors": {
@@ -455,7 +459,6 @@
   },
   "Share": {
     "title": "Share your wishlist",
-    "back": "Back to the library",
     "loading": "Checking whether you share it already…",
     "demo": "You only have the demo books so far. Add your own books to the wishlist to be able to share it.",
     "intro": "Make a link and send it to whoever you like. Whoever opens it sees your wishlist (title, authors and cover) without needing an account, and sees changes as you make them. We never show your notes, ratings or synopses, nor the books you already own. You can stop sharing whenever you like.",
@@ -468,7 +471,8 @@
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "stop": "Stop sharing",
     "stopNote": "When you stop sharing, the link stops working at once. If you share again, the link is a new one.",
-    "failed": "Could not finish. Check your connection and try again."
+    "failed": "Could not finish. Check your connection and try again.",
+    "button": "Share the wishlist"
   },
   "Shared": {
     "title": "A wishlist",
@@ -516,5 +520,8 @@
     "savedOffline": "Saved on this device. It will be sent when you are back online.",
     "added": "Book added",
     "addedOffline": "Book added on this device. It will be sent when you are back online."
+  },
+  "Ui": {
+    "close": "Close"
   }
 }

@@ -164,7 +164,6 @@
     "wishlistApart": "A tua lista de desejos fica à parte da biblioteca. Escolhe «Lista de desejos» no filtro de estado para a ver.",
     "movedToWishlist": "{title} passou para a lista de desejos, que fica à parte. Escolhe «Lista de desejos» no filtro de estado para a ver.",
     "backupLink": "Importar e cópia de segurança",
-    "shareWishlist": "Partilhar a lista de desejos",
     "seriesVolume": "{series}, n.º {volume}",
     "progress": "Página {page} de {pages}",
     "progressPage": "Na página {page}",
@@ -327,6 +326,11 @@
       "noDates": "sem datas",
       "reread": "Ler outra vez",
       "rereadNote": "Guarda esta leitura (datas, avaliação e opinião) aqui em cima e começa uma nova hoje. As tuas notas ficam."
+    },
+    "date": {
+      "day": "Dia",
+      "month": "Mês",
+      "year": "Ano"
     }
   },
   "Errors": {
@@ -455,7 +459,6 @@
   },
   "Share": {
     "title": "Partilhar a lista de desejos",
-    "back": "Voltar à biblioteca",
     "loading": "A ver se já a partilhas…",
     "demo": "Ainda só tens os livros de demonstração. Junta os teus à lista de desejos para a poderes partilhar.",
     "intro": "Cria um link e envia-o a quem quiseres. Quem o abrir vê a tua lista de desejos (título, autores e capa) sem precisar de conta, e vê as mudanças assim que as fazes. Nunca mostramos as tuas notas, avaliações nem sinopses, nem os livros que já tens. Podes deixar de partilhar quando quiseres.",
@@ -468,7 +471,8 @@
     "copyFailed": "Não foi possível copiar. Seleciona o link e copia-o à mão.",
     "stop": "Deixar de partilhar",
     "stopNote": "Ao deixares de partilhar, o link deixa de funcionar de imediato. Se voltares a partilhar, o link é outro.",
-    "failed": "Não foi possível concluir. Verifica a ligação e tenta de novo."
+    "failed": "Não foi possível concluir. Verifica a ligação e tenta de novo.",
+    "button": "Partilhar a lista de desejos"
   },
   "Shared": {
     "title": "Uma lista de desejos",
@@ -516,5 +520,8 @@
     "savedOffline": "Guardado neste aparelho. Vai quando houver ligação.",
     "added": "Livro adicionado",
     "addedOffline": "Livro adicionado neste aparelho. Vai quando houver ligação."
+  },
+  "Ui": {
+    "close": "Fechar"
   }
 }

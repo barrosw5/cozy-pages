@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useBookId } from "@/hooks/useBookId";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { useRouter } from "@/i18n/navigation";
 import { rereadPatch, todayIso } from "@/lib/reading";
 import { spineColorForCover } from "@/lib/spineColorFor";
+import { savedKind, showToast } from "@/lib/toast";
 import { BookEditor } from "./BookEditor";
 
 /**
@@ -17,14 +17,12 @@ export function BookPage() {
   const bookId = useBookId();
   const router = useRouter();
   const { books, loading, failed, update, remove } = useLibraryBooks();
-  const [saved, setSaved] = useState(false);
   const book = books.find((candidate) => candidate.id === bookId) ?? null;
 
   return (
     <BookEditor
       state={loading ? "loading" : failed ? "failed" : "ready"}
       book={book}
-      saved={saved}
       onSave={(patch) => {
         if (!book) return;
         const coverChanged =
@@ -44,7 +42,8 @@ export function BookPage() {
             if (spineColor) update(bookId, { spineColor });
           });
         }
-        setSaved(true);
+        // A brief confirmation (it says so if the change is only on the device for now).
+        showToast(savedKind("saved", navigator.onLine));
       }}
       onDelete={() => {
         if (!book) return;
@@ -54,7 +53,6 @@ export function BookPage() {
       onReread={() => {
         if (!book) return;
         update(book.id, rereadPatch(book, todayIso()));
-        setSaved(false);
       }}
       onCancel={() => router.push("/library")}
     />

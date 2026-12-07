@@ -24,7 +24,6 @@ export function precachePages(locales: readonly string[]): string[] {
       "/library",
       "/library/backup",
       "/library/stats",
-      "/library/share",
       "/books/new",
       // Any book's page is this same page: offline, a book that was never opened gets it (see `useBookId`).
       "/books/offline",

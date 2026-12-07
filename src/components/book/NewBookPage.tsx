@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useBookForm } from "@/hooks/useBookForm";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
+import { BackLink } from "@/components/ui/BackLink";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   EMPTY_BOOK_FORM,
@@ -13,6 +15,7 @@ import {
 } from "@/lib/bookForm";
 import { findDuplicate } from "@/lib/duplicates";
 import { spineColorForCover } from "@/lib/spineColorFor";
+import { savedKind, showToast } from "@/lib/toast";
 import { BookFields } from "./BookForm";
 import { BookFinder } from "./BookFinder";
 
@@ -51,6 +54,8 @@ function NewBookForm() {
         if (spineColor) update(id, { spineColor });
       });
     }
+    // A brief confirmation, then the shelf, where the new book is.
+    showToast(savedKind("added", navigator.onLine));
     router.push("/library");
   });
 
@@ -64,12 +69,7 @@ function NewBookForm() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
       <div className="flex items-center justify-between">
-        <Link
-          href="/library"
-          className="w-fit rounded-card font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {t("back")}
-        </Link>
+        <BackLink href="/library">{t("back")}</BackLink>
         <LanguageToggle />
       </div>
       <h1 className="font-serif text-4xl font-bold leading-tight text-balance">
@@ -121,7 +121,7 @@ function NewBookForm() {
           {t("duplicate.warning", { title: duplicate.title })}
           <Link
             href={`/books/${encodeURIComponent(duplicate.id)}`}
-            className="font-sans text-sm underline focus-visible:ring-2 focus-visible:ring-accent"
+            className={buttonStyles.outline}
           >
             {t("duplicate.open")}
           </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useLocale, useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { StatusChips } from "@/components/shared/StatusChips";
@@ -56,7 +57,7 @@ export function BookDetail({
           <button
             type="button"
             onClick={onClose}
-            className={`${button} shrink-0 text-muted hover:text-foreground`}
+            className={`${buttonStyles.quiet} shrink-0`}
           >
             {t("closeBook")}
           </button>

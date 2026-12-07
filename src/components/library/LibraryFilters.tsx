@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonStyles } from "../ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import { bookStatusSchema, type BookStatus } from "@/lib/books";
 import type { BookFilters } from "@/lib/filterBooks";
@@ -112,7 +113,7 @@ export function LibraryFilters({
           <button
             type="button"
             onClick={onClear}
-            className="min-h-11 rounded-card px-3 font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+            className={buttonStyles.quiet}
           >
             {t("clearFilters")}
           </button>

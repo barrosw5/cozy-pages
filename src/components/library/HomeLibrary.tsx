@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
+import { ShareWishlistButton } from "@/components/share/ShareWishlistButton";
 import { AddBookLink } from "./AddBookLink";
 import { BackupLink } from "./BackupLink";
 import { StatsLink } from "./StatsLink";
@@ -45,7 +46,7 @@ export function HomeLibrary() {
       homeHref="/?home"
       notice={demo ? t("demoNote") : undefined}
       // Sharing the wishlist makes no sense for the demo books.
-      shareHref={demo ? undefined : "/library/share"}
+      shareAction={demo ? undefined : <ShareWishlistButton />}
       toolbarAction={<AddBookLink />}
       actions={
         <>

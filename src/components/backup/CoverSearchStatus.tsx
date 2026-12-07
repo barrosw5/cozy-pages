@@ -1,3 +1,4 @@
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import type { CoverSearchState } from "@/hooks/useCoverSearch";
 
@@ -36,7 +37,7 @@ export function CoverSearchStatus({
         <button
           type="button"
           onClick={onStop}
-          className="min-h-11 w-fit rounded-card px-3 font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+          className={`${buttonStyles.quiet} w-fit`}
         >
           {t("covers.stop")}
         </button>

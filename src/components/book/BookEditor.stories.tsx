@@ -10,7 +10,6 @@ const meta = preview.meta({
   args: {
     state: "ready",
     book: sampleBooks[0]!,
-    saved: false,
     onSave: fn(),
     onDelete: fn(),
     onReread: fn(),
@@ -25,14 +24,6 @@ export const Default = meta.story({
     await expect(
       canvas.getByRole("button", { name: /Apagar livro|Delete book/ }),
     ).toBeVisible();
-  },
-});
-
-/** After saving. */
-export const Saved = meta.story({
-  args: { saved: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status")).toBeVisible();
   },
 });
 

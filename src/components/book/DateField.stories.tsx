@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { expect, userEvent } from "storybook/test";
+import preview from "../../../.storybook/preview";
+import { DateField } from "./DateField";
+
+/** Holds the value, as the form does. */
+function Holder({ initial, error }: { initial: string; error?: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <>
+      <DateField
+        label="Started reading"
+        value={value}
+        error={error}
+        onChange={setValue}
+      />
+      <output aria-label="value">{value}</output>
+    </>
+  );
+}
+
+const meta = preview.meta({
+  title: "Book/DateField",
+  component: Holder,
+  args: { initial: "" },
+});
+
+const pick = (
+  canvas: { getByLabelText: (t: RegExp) => HTMLElement },
+  name: RegExp,
+) => canvas.getByLabelText(name) as HTMLSelectElement;
+
+/** No date: three choices, day, month and year in that order. */
+export const Empty = meta.story({
+  play: async ({ canvas }) => {
+    await expect(pick(canvas, /Dia|Day/)).toHaveValue("");
+    await expect(pick(canvas, /Mês|Month/)).toHaveValue("");
+    await expect(pick(canvas, /Ano|Year/)).toHaveValue("");
+  },
+});
+
+/** A date that is set. */
+export const Filled = meta.story({
+  args: { initial: "2026-02-10" },
+  play: async ({ canvas }) => {
+    await expect(pick(canvas, /Dia|Day/)).toHaveValue("10");
+    await expect(pick(canvas, /Mês|Month/)).toHaveValue("2");
+    await expect(pick(canvas, /Ano|Year/)).toHaveValue("2026");
+  },
+});
+
+/** Only some of the date: it shows what is missing, and says so. */
+export const Incomplete = meta.story({
+  args: { initial: "2026--", error: "Enter a valid date." },
+  play: async ({ canvas }) => {
+    await expect(pick(canvas, /Mês|Month/)).toHaveValue("");
+    await expect(canvas.getByRole("alert")).toBeVisible();
+  },
+});
+
+/** At night. */
+export const Night = meta.story({
+  globals: { time: "night" },
+  args: { initial: "2026-02-10" },
+});
+
+/** The three choices build the date, and the day follows the month: 31 January becomes 28 February. */
+export const BuildsTheDate = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    await userEvent.selectOptions(pick(canvas, /Ano|Year/), "2026");
+    await userEvent.selectOptions(pick(canvas, /Mês|Month/), "1");
+    await userEvent.selectOptions(pick(canvas, /Dia|Day/), "31");
+    await expect(canvas.getByLabelText("value")).toHaveTextContent(
+      "2026-01-31",
+    );
+    await userEvent.selectOptions(pick(canvas, /Mês|Month/), "2");
+    await expect(canvas.getByLabelText("value")).toHaveTextContent(
+      "2026-02-28",
+    );
+    await expect(pick(canvas, /Dia|Day/).options).toHaveLength(29);
+  },
+});

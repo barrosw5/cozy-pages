@@ -149,7 +149,6 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## Later, only if she asks
 
-- Publish to the Play Store
 - Reading goals and reminders
 - Recommendations and reading lists
 - Share a finished book or a review

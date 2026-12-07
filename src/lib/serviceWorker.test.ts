@@ -11,8 +11,8 @@ describe("precachePages", () => {
     expect(pages).toContain("/pt/library");
     expect(pages).toContain("/en/books/new");
     expect(pages).toContain("/en");
-    expect(pages).toHaveLength(16);
-    expect(new Set(pages).size).toBe(16);
+    expect(pages).toHaveLength(14);
+    expect(new Set(pages).size).toBe(14);
   });
 });
 

@@ -150,7 +150,6 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## Mais tarde, só se ela pedir
 
-- Publicar na Play Store
 - Objetivos e lembretes de leitura
 - Recomendações e listas de leitura
 - Partilhar um livro terminado ou uma opinião
