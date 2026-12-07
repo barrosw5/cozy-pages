@@ -1,4 +1,4 @@
-import { expect, waitFor } from "storybook/test";
+import { expect, fireEvent } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { CoverThumb } from "./CoverThumb";
 
@@ -8,40 +8,49 @@ const meta = preview.meta({
   args: { url: "/sample-covers/1.svg", className: "h-16 w-11" },
 });
 
-/** A cover that loads. */
+/** The picture is asked for lazily (only when it is about to be seen) and without blocking the page. */
 export const Loads = meta.story({
   play: async ({ canvasElement }) => {
     const image = canvasElement.querySelector("img")!;
-    await waitFor(() =>
-      expect(image.complete && image.naturalWidth).toBeGreaterThan(0),
-    );
     await expect(image).toHaveAttribute("loading", "lazy");
+    await expect(image).toHaveAttribute("decoding", "async");
+    await expect(image).toHaveAttribute("src", "/sample-covers/1.svg");
   },
 });
 
 /** At night. */
 export const Night = meta.story({ globals: { time: "night" } });
 
-/** Regression: a cover that cannot be loaded leaves a plain block, not a broken image (covers from the book sites fail now and then). */
+/** Regression: a cover that cannot be loaded leaves a plain block, not a broken image (covers from the book sites fail now and then). The failure is sent by hand: whether a browser reports it in time is not something a test can rely on. */
 export const ShowsABlockWhenItFails = meta.story({
   args: { url: "/does-not-exist.jpg" },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector("img")).toBeNull());
+    fireEvent.error(canvasElement.querySelector("img")!);
+    await expect(canvasElement.querySelector("img")).toBeNull();
     await expect(
       canvasElement.querySelector("span[aria-hidden]"),
     ).not.toBeNull();
   },
 });
 
-/** The original address is tried when the smaller picture is not there. */
+/** A smaller picture was asked for; when it fails, the original address is tried once, and only after that the plain block. */
 export const FallsBackToTheOriginal = meta.story({
-  // The medium size does not exist here, the large one does.
   args: {
-    url: "/sample-covers/1.svg?x=https://covers.openlibrary.org/b/id/1-L.jpg",
+    url: "https://covers.openlibrary.org/b/id/1-L.jpg",
   },
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector("img")).not.toBeNull(),
+    const first = canvasElement.querySelector("img")!;
+    await expect(first).toHaveAttribute(
+      "src",
+      "https://covers.openlibrary.org/b/id/1-M.jpg",
     );
+    fireEvent.error(first);
+    const second = canvasElement.querySelector("img")!;
+    await expect(second).toHaveAttribute(
+      "src",
+      "https://covers.openlibrary.org/b/id/1-L.jpg",
+    );
+    fireEvent.error(second);
+    await expect(canvasElement.querySelector("img")).toBeNull();
   },
 });

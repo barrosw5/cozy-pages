@@ -38,7 +38,7 @@ Começou como um protótipo descartável que provou a ideia num telemóvel a sé
 - **Camadas:** `page.tsx` → componente → hook → `src/lib/`. Uma página é uma casca vazia que só junta componentes. Um componente mostra dados e envia eventos, e chama o seu próprio hook para estado e lógica. O `src/lib/` não sabe nada de React e é o único sítio que toca no Firestore.
 - **Dados validados:** tudo o que vem de fora (Google, CSV, Firestore) é lido com `zod`.
 - **Bilingue desde o início:** `next-intl` com rotas `/pt` e `/en`. Nenhum texto está escrito nos componentes, e um teste falha se os dois ficheiros de mensagens não tiverem as mesmas chaves.
-- **Testes e stories:** cada componente tem uma story por estado no Storybook, e cada story corre também como teste num browser real. A lógica pura tem testes unitários.
+- **Testes e stories:** cada componente tem uma story por estado no Storybook, e cada story corre também como teste num browser real. A lógica pura tem testes unitários, e os fluxos que uma pessoa vê têm testes de ponta a ponta com o Playwright contra os emuladores do Firebase (`e2e/`). Ver `docs/SECURITY.md` para as regras e os passos na consola do Google Cloud.
 - **Segredos:** as chaves ficam no `.env.local` e na Vercel, nunca no Git. A chave da Google Books só existe no servidor.
 
 ```
@@ -76,6 +76,8 @@ pnpm lint              # ESLint
 pnpm typecheck         # TypeScript
 pnpm build             # build de produção
 pnpm test:rules        # testes das regras do Firestore e do repositório (arranca o emulador; precisa de JDK)
+pnpm test:e2e          # testes de ponta a ponta: compila a app para os emuladores e corre o Playwright neles (precisa de JDK)
+pnpm check:secrets     # depois de `pnpm build:e2e`: nenhum segredo do servidor no que o navegador descarrega
 pnpm emulators         # emuladores do Firebase (Auth e Firestore)
 ```
 

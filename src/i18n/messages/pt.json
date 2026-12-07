@@ -354,6 +354,12 @@
     }
   },
   "Errors": {
+    "title": "Algo correu mal",
+    "message": "Não foi possível mostrar esta página. Os teus livros estão seguros. Tenta outra vez ou volta ao início.",
+    "retry": "Tentar outra vez",
+    "home": "Ir para o início",
+    "notFoundTitle": "Esta página não existe",
+    "notFoundMessage": "O endereço pode estar errado ou a página mudou de sítio.",
     "write": {
       "refused": "Não foi possível guardar uma alteração: a base de dados recusou-a. Se continuar a acontecer, as regras da base de dados podem estar desatualizadas.",
       "failed": "Não foi possível guardar uma alteração. Verifica a ligação e tenta de novo.",

@@ -175,11 +175,14 @@ export function Library({
     hidden: sheet !== name,
   });
 
+  // On its own page the library is the page's main content; inside another page (the home page) that page has its own.
+  const Root = embedded ? "div" : "main";
   return (
-    <div
+    <Root
       onKeyDown={onKeyDown}
       className={`relative isolate flex-1 overflow-hidden ${embedded ? "min-h-0" : "h-svh"}`}
     >
+      {!embedded && <h1 className="sr-only">{t(`sheets.${sheet}`)}</h1>}
       {/* The shelf: always the same size as the screen, and kept once it is built. */}
       {stageBuilt && !onlyWishlist && (
         <div {...page("shelf")} className="absolute inset-0">
@@ -355,6 +358,6 @@ export function Library({
       )}
       {adding && renderAddBook?.(() => setAdding(false))}
       {editingBook && renderEditBook?.(editingBook, () => setEditingId(null))}
-    </div>
+    </Root>
   );
 }

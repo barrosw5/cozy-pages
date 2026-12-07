@@ -47,17 +47,27 @@ export function HomeLibrary() {
 
   if (loading) {
     return (
-      <p role="status" className="p-6 text-center font-serif italic text-muted">
-        {t("loading")}
-      </p>
+      <main className="flex flex-1 flex-col">
+        <p
+          role="status"
+          className="p-6 text-center font-serif italic text-muted"
+        >
+          {t("loading")}
+        </p>
+      </main>
     );
   }
 
   if (failed) {
     return (
-      <p role="alert" className="p-6 text-center font-serif italic text-danger">
-        {t("loadFailed")}
-      </p>
+      <main className="flex flex-1 flex-col">
+        <p
+          role="alert"
+          className="p-6 text-center font-serif italic text-danger"
+        >
+          {t("loadFailed")}
+        </p>
+      </main>
     );
   }
 

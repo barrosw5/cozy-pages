@@ -82,7 +82,11 @@ export const Statistics = meta.story({
 
 /** No finished reading yet: the statistics say what to do instead of showing empty charts. */
 export const StatisticsEmpty = meta.story({
-  args: { initialSheet: "stats", books: sampleBooks },
+  // Books that are not finished with a date (a read book with no finish date is not counted either).
+  args: {
+    initialSheet: "stats",
+    books: sampleBooks.map((book) => ({ ...book, finishedAt: undefined })),
+  },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/Ainda não há leituras|no finished readings/),
@@ -321,7 +325,12 @@ export const ShelfShowsAYear = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
     await chooseInMenu(canvas, /Lidos em 2025|Read in 2025/);
-    await waitFor(() => expect(bookButtons(canvas)).toHaveLength(1));
+    const in2025 = all.filter(
+      (book) => book.status === "read" && book.finishedAt?.startsWith("2025"),
+    );
+    await waitFor(() =>
+      expect(bookButtons(canvas)).toHaveLength(in2025.length),
+    );
   },
 });
 

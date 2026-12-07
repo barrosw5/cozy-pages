@@ -18,11 +18,12 @@ export type PhotoTextures = {
  * Loads the photographed wood and cloth. They are small files served by the
  * app itself, so they work offline.
  *
- * @returns The textures, or `null` while they load (or if one fails, in which
- *   case the scene waits no longer than the loading screen does).
+ * @returns The textures, or `null` while they load.
+ * @throws Error while it is drawn, if one of the files cannot be loaded (the scene's boundary shows the books as a list).
  */
 export function usePhotoTextures(): PhotoTextures | null {
   const [textures, setTextures] = useState<PhotoTextures | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -49,13 +50,19 @@ export function usePhotoTextures(): PhotoTextures | null {
         });
       })
       .catch(() => {
-        // Without the photographs the scene cannot be drawn well; the boundary shows the list.
-        throw new Error("The wood and cloth textures could not be loaded");
+        // Without the photographs the scene cannot be drawn well. The error is thrown while the page is drawn (below),
+        // where the scene's boundary catches it and shows the list of books; thrown here it would be nobody's, and the
+        // loading screen would stay for ever.
+        if (alive)
+          setFailure(
+            new Error("The wood and cloth textures could not be loaded"),
+          );
       });
     return () => {
       alive = false;
     };
   }, []);
 
+  if (failure) throw failure;
   return textures;
 }

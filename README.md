@@ -38,7 +38,7 @@ It started as a throwaway prototype that proved the idea on a real phone: sign-i
 - **Layers:** `page.tsx` → component → hook → `src/lib/`. A page is an empty shell that only assembles components. A component shows data and sends events, and calls its own hook for state and logic. `src/lib/` knows nothing about React and is the only place that touches Firestore.
 - **Validated data:** everything that comes from outside (Google, CSV, Firestore) is parsed with `zod`.
 - **Bilingual from the start:** `next-intl` with `/pt` and `/en` routes. No text is written inside components, and a test fails if the two message files do not have the same keys.
-- **Tests and stories:** every component has a Storybook story per state, and each story also runs as a test in a real browser. The pure logic has unit tests.
+- **Tests and stories:** every component has a Storybook story per state, and each story also runs as a test in a real browser. The pure logic has unit tests, and the flows a person sees have end-to-end tests with Playwright against the Firebase emulators (`e2e/`). See `docs/SECURITY.md` for the rules and the steps in the Google Cloud console.
 - **Secrets:** keys live in `.env.local` and in Vercel, never in Git. The Google Books key is server-only.
 
 ```
@@ -76,6 +76,8 @@ pnpm lint              # ESLint
 pnpm typecheck         # TypeScript
 pnpm build             # production build
 pnpm test:rules        # Firestore rules and repository tests (starts the emulator; needs a JDK)
+pnpm test:e2e          # end-to-end tests: builds the app for the emulators and runs Playwright in them (needs a JDK)
+pnpm check:secrets     # after `pnpm build:e2e`: no server secret in what the browser downloads
 pnpm emulators         # Firebase emulators (Auth and Firestore)
 ```
 
