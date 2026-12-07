@@ -318,3 +318,113 @@ describe("readDate", () => {
     expect(readDate("")).toBeUndefined();
   });
 });
+
+describe("a reading log kept in a spreadsheet", () => {
+  // The shape of a real one: a title above the column names, no status column,
+  // a month and year for when each book was read, and stars for the rating.
+  const sheet = [
+    "Livros lidos ,,,,,,,,",
+    "Titulo ,Autor,Género,Data (m/a),Idioma,Editora,n.º páginas,Preço ,Avaliação",
+    "O Miúdo Advogado,Ana Autora,Policial,2023,Português,Editora A,287,15,★★★★☆",
+    'Os Desastres,Bia Autora,Infantojuvenil,julho/2026,Português,Editora B,234,"9,5",★★★★★',
+    "Atrás das Redes,Cris Autora,Romance Hot,Set/2026,Português,Editora C,367,19,★☆☆☆☆",
+    "Sem Estrelas,Dani Autor,Triler,03/2026,Inglês,?,350,0,☆☆☆☆☆",
+    'A Última,Eva Autora,Drama,,Português,Editora D,,"15,97",',
+  ].join("\n");
+
+  it("finds the column names on the second row, and numbers the books by the spreadsheet's rows", () => {
+    const read = readTable(sheet);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.table.headerLine).toBe(2);
+    expect(read.table.columns).toMatchObject({
+      title: 0,
+      authors: 1,
+      genres: 2,
+      finished: 3,
+      publisher: 5,
+      pages: 6,
+      rating: 8,
+    });
+    const plan = planImport(read.table, read.table.columns, []);
+    expect(plan.rows.map((r) => r.line)).toEqual([3, 4, 5, 6, 7]);
+    expect(plan.counts).toMatchObject({ read: 5, ready: 5, errors: 0 });
+  });
+
+  it("reads months by name, a year alone, stars and the genres in Portuguese", () => {
+    const read = readTable(sheet);
+    if (!read.ok) throw new Error(read.reason);
+    const inputs = planImport(read.table, read.table.columns, []).rows.map(
+      (r) => r.input!,
+    );
+    expect(inputs.map((b) => b.finishedAt)).toEqual([
+      "2023-01-01",
+      "2026-07-01",
+      "2026-09-01",
+      "2026-03-01",
+      undefined,
+    ]);
+    expect(inputs.map((b) => b.rating)).toEqual([
+      4,
+      5,
+      1,
+      undefined,
+      undefined,
+    ]);
+    expect(inputs.map((b) => b.genres)).toEqual([
+      ["mystery"],
+      ["youngAdult"],
+      ["lovestory"],
+      ["thriller"],
+      ["drama"],
+    ]);
+    expect(inputs[0]).toMatchObject({
+      title: "O Miúdo Advogado",
+      authors: ["Ana Autora"],
+      publisher: "Editora A",
+      pageCount: 287,
+    });
+  });
+
+  it("calls the books read when the sheet has the day they were finished and no status column", () => {
+    const read = readTable(sheet);
+    if (!read.ok) throw new Error(read.reason);
+    const inputs = planImport(read.table, read.table.columns, []).rows.map(
+      (r) => r.input!,
+    );
+    expect(inputs.map((b) => b.status)).toEqual([
+      "read",
+      "read",
+      "read",
+      "read",
+      "owned",
+    ]);
+  });
+
+  it("still takes the first row as the header when it already is one", () => {
+    const read = readTable("Title,Author\nDune,Frank Herbert\n");
+    expect(read.ok && read.table.headerLine).toBe(1);
+  });
+
+  it("keeps the first row when no row in the first ones looks like a header", () => {
+    const read = readTable("a,b\nc,d\ne,f\n");
+    expect(read.ok && read.table.headerLine).toBe(1);
+  });
+});
+
+describe("readDate with a month and a year", () => {
+  it("reads months by name, by number and a year alone", () => {
+    expect(readDate("julho/2026")).toBe("2026-07-01");
+    expect(readDate("Março 2026")).toBe("2026-03-01");
+    expect(readDate("jan/2025")).toBe("2025-01-01");
+    expect(readDate("Sep 2024")).toBe("2024-09-01");
+    expect(readDate("07/2026")).toBe("2026-07-01");
+    expect(readDate("2023")).toBe("2023-01-01");
+  });
+
+  it("refuses what is not a month and a year", () => {
+    expect(readDate("foo/2026")).toBeUndefined();
+    expect(readDate("13/2026")).toBeUndefined();
+    expect(readDate("1850")).toBeUndefined();
+    expect(readDate("99999")).toBeUndefined();
+  });
+});

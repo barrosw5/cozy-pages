@@ -55,7 +55,7 @@ export function isGenre(value: string): value is Genre {
 const KEYWORDS: [Genre, RegExp][] = [
   [
     "lovestory",
-    /fiction.*romance|romance.*fiction|\blove\b|romantic|romance amoroso/,
+    /fiction.*romance|romance.*fiction|\blove\b|romantic|romance amoroso|romance hot|romance erotico|erotic/,
   ],
   [
     "historicalFiction",
@@ -66,11 +66,11 @@ const KEYWORDS: [Genre, RegExp][] = [
   ["classic", /classic|classico/],
   ["novel", /^romances?$|\bnovels?\b/],
   ["fantasy", /fantasy|fantasia/],
-  ["thriller", /thriller|suspense/],
+  ["thriller", /thriller|triler|suspense/],
   ["mystery", /mystery|detective|crime|policial|misterio/],
   ["horror", /horror|terror/],
   ["adventure", /adventure|aventura/],
-  ["youngAdult", /young adult|\bjuvenil\b/],
+  ["youngAdult", /young adult|\bjuvenil\b|infantojuvenil/],
   ["children", /juvenile|children|infantil|crianca/],
   ["comics", /comic|graphic novel|banda desenhada|manga/],
   ["shortStories", /short stories|\bcontos?\b/],
@@ -79,7 +79,7 @@ const KEYWORDS: [Genre, RegExp][] = [
   ["humor", /humou?r|comedy/],
   ["essay", /essay|ensaio/],
   ["memoir", /memoir|memoria/],
-  ["biography", /biograph/],
+  ["biography", /biograph|biografia/],
   ["history", /\bhistory\b|\bhistoria\b/],
   ["philosophy", /philosoph|filosofia/],
   ["psychology", /psycholog|psicolog/],

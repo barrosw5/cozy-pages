@@ -67,3 +67,22 @@ describe("genreFor, Portuguese juvenile", () => {
     expect(genreFor("Juvenile Fiction")).toBe("children");
   });
 });
+
+describe("genres as a Portuguese reading log writes them", () => {
+  it("knows the ones a spreadsheet is likely to have", () => {
+    const expected: Record<string, string> = {
+      Policial: "mystery",
+      Infantojuvenil: "youngAdult",
+      "Romance Hot": "lovestory",
+      Triler: "thriller",
+      Distopia: "dystopia",
+      Biografia: "biography",
+      Clássico: "classic",
+      Drama: "drama",
+      Ficção: "fiction",
+    };
+    for (const [text, genre] of Object.entries(expected)) {
+      expect(genreFor(text)).toBe(genre);
+    }
+  });
+});
