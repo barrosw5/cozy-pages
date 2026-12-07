@@ -33,6 +33,7 @@ export function BookList({
       {books.map((book) => (
         <li
           key={book.id}
+          data-book-id={book.id}
           className={
             visible
               ? undefined

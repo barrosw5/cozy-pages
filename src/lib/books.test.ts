@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   bookInputSchema,
-  parsePageCount,
   parseBook,
   parseBookPatch,
   toNewStoredBook,
@@ -153,19 +152,26 @@ describe("cover fields", () => {
   });
 });
 
-describe("parsePageCount", () => {
-  it("reads a whole number", () => {
-    expect(parsePageCount(" 440 ")).toEqual({ ok: true, value: 440 });
+describe("synopsis, rating and position", () => {
+  it("accepts them", () => {
+    expect(
+      bookInputSchema.parse({
+        title: "Ulysses",
+        synopsis: "A day in Dublin.",
+        rating: 5,
+        position: 12.5,
+      }),
+    ).toMatchObject({ rating: 5, position: 12.5 });
   });
 
-  it("treats empty text as no page count", () => {
-    expect(parsePageCount("  ")).toEqual({ ok: true, value: undefined });
-  });
-
-  it("rejects anything else", () => {
-    for (const text of ["0", "-5", "12.5", "abc", "1e3", "100001"]) {
-      expect(parsePageCount(text)).toEqual({ ok: false });
+  it("rejects a rating that is not a whole number from 1 to 5", () => {
+    for (const rating of [0, 6, 2.5]) {
+      expect(() => bookInputSchema.parse({ title: "x", rating })).toThrow();
     }
+  });
+
+  it("lets a patch remove the rating", () => {
+    expect(parseBookPatch({ rating: undefined })).toHaveProperty("rating");
   });
 });
 

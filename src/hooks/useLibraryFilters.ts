@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Book, BookStatus } from "@/lib/books";
 import {
   filterBooks,
@@ -9,31 +9,45 @@ import {
   NO_FILTERS,
   type BookFilters,
 } from "@/lib/filterBooks";
+import { sortBooks, type SortKey } from "@/lib/sortBooks";
 
 /**
- * The search and filters of the library, and the books that pass them.
+ * The search, filters and sorting of the library, and the books that pass them.
  *
  * @param books - All the books.
- * @returns The filters, the functions that change them, the genres that exist
- *   and `results` (the books that match, in the same order).
+ * @returns The filters and the sort, the functions that change them, the genres
+ *   that exist, `sorted` (all the books in the chosen order) and `results`
+ *   (the books that match, in that same order).
  */
 export function useLibraryFilters(books: Book[]): {
   filters: BookFilters;
   active: boolean;
   genres: string[];
+  sort: SortKey;
+  sorted: Book[];
   results: Book[];
+  setSort: (sort: SortKey) => void;
   setQuery: (query: string) => void;
   toggleStatus: (status: BookStatus) => void;
   setGenre: (genre: string | null) => void;
   clear: () => void;
 } {
   const [filters, setFilters] = useState<BookFilters>(NO_FILTERS);
+  const [sort, setSort] = useState<SortKey>("custom");
+  const sorted = useMemo(() => sortBooks(books, sort), [books, sort]);
+  const results = useMemo(
+    () => filterBooks(sorted, filters),
+    [sorted, filters],
+  );
 
   return {
     filters,
     active: hasFilters(filters),
     genres: genresOf(books),
-    results: filterBooks(books, filters),
+    sort,
+    sorted,
+    results,
+    setSort,
     setQuery: (query) => setFilters((f) => ({ ...f, query })),
     toggleStatus: (status) =>
       setFilters((f) => ({

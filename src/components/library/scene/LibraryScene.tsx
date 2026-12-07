@@ -11,6 +11,7 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { useCovers } from "@/hooks/useCovers";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useShelfDrag } from "@/hooks/useShelfDrag";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSky } from "@/hooks/useSky";
 import { useTouchScreen } from "@/hooks/useTouchScreen";
@@ -22,6 +23,7 @@ import {
   paperMaps,
 } from "@/lib/bookTextures";
 import type { Book } from "@/lib/books";
+import { moveItem } from "@/lib/sortBooks";
 import {
   cameraDistance,
   FOV,
@@ -176,6 +178,10 @@ type SceneProps = {
   onSelect: (id: string) => void;
   onClose: () => void;
   onHover: (id: string | null) => void;
+  /** Whether books can be dragged to another place (only in her own order, with no filters). */
+  canReorder: boolean;
+  /** Called with a book and the index it was dropped on. */
+  onMove: (id: string, index: number) => void;
 };
 
 /** Everything inside the canvas: the room, the books, the light and the camera. */
@@ -196,6 +202,8 @@ function SceneContents({
   sky,
   onSelect,
   onHover,
+  canReorder,
+  onMove,
 }: Omit<SceneProps, "onClose">) {
   const gl = useThree((state) => state.gl);
   const carouselPosition = useRef(activeIndex);
@@ -229,10 +237,37 @@ function SceneContents({
     [shared],
   );
 
-  const fullPlan = planShelves(width, books);
+  const drag = useShelfDrag({
+    enabled: canReorder && view === "shelf" && openId === null,
+    // The nearest other book to the pointer: the dragged one goes before it or after it.
+    indexAt: (id, x, y) => {
+      const others = books.filter((book) => book.id !== id);
+      const placed = placeBooks(
+        planShelves(width, others),
+        planShelves(width, books),
+      );
+      let nearest = -1;
+      let best = Infinity;
+      placed.forEach((spot, i) => {
+        const distance = Math.hypot(spot.cx - x, spot.cy - y);
+        if (distance < best) {
+          best = distance;
+          nearest = i;
+        }
+      });
+      const spot = placed[nearest];
+      return !spot ? 0 : x < spot.cx ? nearest : nearest + 1;
+    },
+    onDrop: onMove,
+  });
+  // While a book is dragged, the others are laid out as if it were already in its new place.
+  const ordered = drag.drag
+    ? moveItem(books, drag.drag.id, drag.drag.index)
+    : books;
+  const fullPlan = planShelves(width, ordered);
   const wall = wallSize(fullPlan);
   const distance = cameraDistance(wall, aspect);
-  const shown = books.filter((book) => visibleIds.has(book.id));
+  const shown = ordered.filter((book) => visibleIds.has(book.id));
   const shownPlan = planShelves(width, shown);
   // The shelves keep the height of the whole library; the books pack into the top ones.
   const homes = new Map(
@@ -280,8 +315,17 @@ function SceneContents({
             lifted={book.id === focusId}
             stage={stage}
             still={still}
-            onSelect={() => onSelect(book.id)}
+            onSelect={() => {
+              // The click that ends a drag must not open the book.
+              if (!drag.wasDragged()) onSelect(book.id);
+            }}
             onHover={(hovered) => onHover(hovered ? book.id : null)}
+            dragPoint={drag.point}
+            onGrab={
+              canReorder && view === "shelf"
+                ? (event) => drag.grab(book.id, event)
+                : undefined
+            }
           />
         );
       })}
@@ -310,6 +354,8 @@ export default function LibraryScene({
   onSelect,
   onClose,
   onHover,
+  canReorder,
+  onMove,
 }: {
   books: Book[];
   /** The books that match the search and filters; the others are put aside. */
@@ -326,6 +372,10 @@ export default function LibraryScene({
   /** Called when the wall is clicked, to put the open book back. */
   onClose: () => void;
   onHover: (id: string | null) => void;
+  /** Whether books can be dragged to another place. */
+  canReorder: boolean;
+  /** Called with a book and the index it was dropped on. */
+  onMove: (id: string, index: number) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(container);
@@ -365,6 +415,7 @@ export default function LibraryScene({
   // searching never makes the picture jump.
   const wall = wallSize(planShelves(width, books));
   const aspect = width / Math.max(1, height);
+  const small = width < 768;
 
   return (
     <>
@@ -372,16 +423,16 @@ export default function LibraryScene({
         ref={container}
         // On a wide screen the stage fills the space left by the page, so the page does not scroll;
         // on a phone it has the shape of the library and the page scrolls.
-        className="relative w-full overflow-hidden rounded-card shadow-xl md:h-full md:min-h-0"
+        className="relative w-full overflow-hidden rounded-card shadow-xl md:min-h-0 md:flex-1"
         style={
-          width < 768
-            ? { aspectRatio: `${wall.width} / ${wall.height}` }
-            : undefined
+          small ? { aspectRatio: `${wall.width} / ${wall.height}` } : undefined
         }
       >
         {ready && colors && photos && (
           <Canvas
             aria-hidden="true"
+            // Fill the container even when its height comes from flex (a percentage height would not resolve).
+            style={{ position: "absolute", inset: 0 }}
             frameloop="demand"
             shadows={{ type: PCFShadowMap }}
             // Phones draw fewer pixels, to save graphics memory and battery.
@@ -411,18 +462,30 @@ export default function LibraryScene({
               sky={sky}
               onSelect={onSelect}
               onHover={onHover}
+              canReorder={canReorder}
+              onMove={onMove}
             />
           </Canvas>
         )}
-        {detail && (
+        {detail && !small && (
+          // On a wide screen the card floats over the right of the scene.
           <div
             key={openId}
-            className="pointer-events-none absolute inset-x-3 bottom-3 animate-fade-in motion-reduce:animate-none md:inset-x-auto md:right-6 md:top-1/2 md:bottom-auto md:w-5/12 md:-translate-y-1/2"
+            className="pointer-events-none absolute right-6 top-1/2 w-5/12 -translate-y-1/2 animate-fade-in motion-reduce:animate-none"
           >
             <div className="pointer-events-auto">{detail}</div>
           </div>
         )}
       </div>
+      {detail && small && (
+        // On a phone the scene is short, so the card goes below it, where it has room.
+        <div
+          key={openId}
+          className="mt-4 animate-fade-in motion-reduce:animate-none"
+        >
+          {detail}
+        </div>
+      )}
       {!gone && <CozyLoading leaving={leaving} />}
     </>
   );

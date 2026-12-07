@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { expect, userEvent, waitFor } from "storybook/test";
+import { useState, type ComponentProps } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { positionForMove, sortBooks } from "@/lib/sortBooks";
 import type { Book } from "@/lib/books";
 import preview from "../../../.storybook/preview";
 import { sampleBooks } from "../fixtures/books";
@@ -77,33 +78,211 @@ export const Night = meta.story({
   },
 });
 
-/** A shelf that keeps its own books, so an edit shows up (the app will use the repository). */
-function EditableLibrary({ books }: { books: Book[] }) {
+/** A library that keeps its own books, so an edit shows up (the app uses the repository). */
+function EditableLibrary({
+  books,
+  ...rest
+}: { books: Book[] } & Partial<ComponentProps<typeof Library>>) {
   const [current, setCurrent] = useState(books);
   return (
     <Library
+      {...rest}
       books={current}
-      defaultOpenId="1"
       onUpdateBook={(id, patch) =>
         setCurrent((list) =>
           list.map((book) => (book.id === id ? { ...book, ...patch } : book)),
         )
       }
+      onMoveBook={(id, toIndex) =>
+        setCurrent((list) => {
+          const position = positionForMove(
+            sortBooks(list, "custom"),
+            id,
+            toIndex,
+          );
+          return position === null
+            ? list
+            : list.map((book) =>
+                book.id === id ? { ...book, position } : book,
+              );
+        })
+      }
     />
   );
 }
 
-/** The open book's card has a page count field, and the book's thickness follows it. */
-export const EditsPages = meta.story({
-  render: (args) => <EditableLibrary books={args.books} />,
+/** The open book's card has a rating, a synopsis and a link to the book's page. */
+export const CardOnTheShelf = meta.story({
+  args: { defaultOpenId: "1" },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByRole("article")).toBeVisible(), {
+      timeout: 4000,
+    });
+    await expect(
+      canvas.getByRole("link", { name: /Ver detalhes|See details/ }),
+    ).toHaveAttribute("href", expect.stringContaining("/books/1"));
+  },
+});
+
+/** A book with a change the server has not accepted yet says so on its card. */
+export const NotSyncedYet = meta.story({
+  args: { defaultOpenId: "1", pendingIds: new Set(["1"]) },
   play: async ({ canvas }) => {
     await waitFor(
       () =>
         expect(
-          canvas.getByRole("textbox", { name: /Páginas|Pages/ }),
-        ).toHaveValue("256"),
+          canvas.getByText(/Ainda não sincronizado|Not synced yet/),
+        ).toBeVisible(),
       { timeout: 4000 },
     );
+  },
+});
+
+/** In the grid, choosing a card opens the cover and the card in a dialog. */
+export const GridOpensTheBook = meta.story({
+  tags: ["!dev"],
+  args: { initialView: "grid" },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Dom Casmurro/ }));
+    const dialog = within(
+      await waitFor(() => {
+        const found = canvasElement.querySelector("dialog[open]");
+        expect(found).toBeTruthy();
+        return found as HTMLElement;
+      }),
+    );
+    await expect(dialog.getByRole("article")).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: /Ver detalhes|See details/ }),
+    ).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: /Fechar|Close/ }));
+    await waitFor(() =>
+      expect(canvasElement.querySelector("dialog[open]")).toBeNull(),
+    );
+  },
+});
+
+/** Changing the status in the card changes the book. */
+export const ChangesStatus = meta.story({
+  tags: ["!dev"],
+  render: (args) => <EditableLibrary books={args.books} defaultOpenId="1" />,
+  play: async ({ canvas }) => {
+    const owned = await waitFor(
+      () => canvas.getByRole("radio", { name: /Tenho|Owned/ }),
+      { timeout: 4000 },
+    );
+    await userEvent.click(owned);
+    await expect(owned).toBeChecked();
+  },
+});
+
+/** The titles of the cards in the grid, in order. */
+const gridTitles = (canvas: ReturnType<typeof within>) =>
+  within(canvas.getByRole("list", { name: /cartões|cards/i }))
+    .getAllByRole("heading", { level: 3 })
+    .map((h) => h.textContent);
+
+/** In her own order, a hint says how to move books. */
+export const ReorderHint = meta.story({
+  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/Arrasta um livro|Drag a book/),
+    ).toBeVisible();
+  },
+});
+
+/** Dragging a card onto another puts it in that place. */
+export const DragsACard = meta.story({
+  tags: ["!dev"],
+  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  play: async ({ canvas }) => {
+    const before = gridTitles(canvas);
+    const cards = within(
+      canvas.getByRole("list", { name: /cartões|cards/i }),
+    ).getAllByRole("listitem");
+    const from = cards[0]!.getBoundingClientRect();
+    const to = cards[2]!.getBoundingClientRect();
+    const fromAt = { x: from.x + from.width / 2, y: from.y + 40 };
+    const toAt = { x: to.x + to.width / 2, y: to.y + 40 };
+    await userEvent.pointer([
+      {
+        keys: "[MouseLeft>]",
+        target: cards[0]!,
+        coords: { clientX: fromAt.x, clientY: fromAt.y },
+      },
+      { coords: { clientX: fromAt.x + 20, clientY: fromAt.y + 20 } },
+      { coords: { clientX: toAt.x, clientY: toAt.y } },
+      { keys: "[/MouseLeft]", coords: { clientX: toAt.x, clientY: toAt.y } },
+    ]);
+    await waitFor(() => expect(gridTitles(canvas)[2]).toBe(before[0]));
+    await expect(gridTitles(canvas)[0]).toBe(before[1]);
+  },
+});
+
+/** A press that barely moves is a click: it opens the book and does not move it. */
+export const ClickDoesNotMove = meta.story({
+  tags: ["!dev"],
+  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  play: async ({ canvas, canvasElement }) => {
+    const before = gridTitles(canvas);
+    await userEvent.click(
+      canvas.getAllByRole("heading", { level: 3 })[0]!.querySelector("button")!,
+    );
+    await waitFor(() =>
+      expect(canvasElement.querySelector("dialog[open]")).toBeTruthy(),
+    );
+    await expect(gridTitles(canvas)).toEqual(before);
+  },
+});
+
+/** Alt and the arrow keys move the book that has focus, and say so. */
+export const MovesWithTheKeyboard = meta.story({
+  tags: ["!dev"],
+  render: (args) => <EditableLibrary books={args.books} initialView="grid" />,
+  play: async ({ canvas }) => {
+    const before = gridTitles(canvas);
+    canvas
+      .getAllByRole("heading", { level: 3 })[0]!
+      .querySelector("button")!
+      .focus();
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+    await waitFor(() => expect(gridTitles(canvas)[1]).toBe(before[0]));
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      /passou para a posição 2|moved to position 2/,
+    );
+  },
+});
+
+/** Sorting by anything but her own order turns dragging off. */
+export const NoHintWhenSorted = meta.story({
+  tags: ["!dev"],
+  args: { initialView: "grid" },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Ordenar por|Sort by/ }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: /Título|Title/ }));
+    await expect(canvas.queryByText(/Arrasta um livro|Drag a book/)).toBeNull();
+  },
+});
+
+/** Sorting by title puts the books in alphabetical order and hides the move buttons. */
+export const SortsByTitle = meta.story({
+  tags: ["!dev"],
+  args: { initialView: "grid" },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Ordenar por|Sort by/ }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: /Título|Title/ }));
+    const names = within(canvas.getByRole("list", { name: /cartões|cards/i }))
+      .getAllByRole("heading", { level: 3 })
+      .map((h) => h.textContent ?? "");
+    const sorted = [...names].sort((x, y) =>
+      x.localeCompare(y, undefined, { sensitivity: "base" }),
+    );
+    await expect(names).toEqual(sorted);
   },
 });
 
@@ -204,7 +383,9 @@ export const NoMatches = meta.story({
       canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
       "zzzz",
     );
-    await expect(await canvas.findByRole("status")).toBeVisible();
+    await expect(
+      await canvas.findByText(/Nenhum livro|No books match/),
+    ).toBeVisible();
   },
 });
 
@@ -270,5 +451,28 @@ export const CarouselWheel = meta.story({
     await waitFor(() =>
       expect(bookButtons(canvas)[1]).toHaveAttribute("aria-current", "true"),
     );
+  },
+});
+
+/** Many books: the grid shows the first ones and a button adds more. */
+export const ShowsMoreBooks = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    books: Array.from({ length: 30 }, (_, i) => ({
+      ...sampleBooks[i % sampleBooks.length]!,
+      id: `many-${i}`,
+    })),
+  },
+  play: async ({ canvas }) => {
+    const cards = () => canvas.getAllByRole("listitem").length;
+    await expect(cards()).toBe(24);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Mostrar mais|Show more/ }),
+    );
+    await expect(cards()).toBe(30);
+    await expect(
+      canvas.queryByRole("button", { name: /Mostrar mais|Show more/ }),
+    ).toBeNull();
   },
 });

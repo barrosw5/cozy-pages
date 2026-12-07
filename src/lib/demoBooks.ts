@@ -36,6 +36,35 @@ const genres: Record<string, string[]> = {
   "14": ["Romance", "Clássico"],
 };
 
+/** A short synopsis and a rating for some demo books, by id, so their cards look complete. */
+const details: Record<string, Pick<Book, "synopsis" | "rating">> = {
+  "1": {
+    synopsis:
+      "Bento, a lawyer, tells the story of his love for Capitu and the doubt that slowly ate away at their life together.",
+    rating: 5,
+  },
+  "3": {
+    synopsis:
+      "A single day in Dublin, told through the minds of Leopold Bloom and Stephen Dedalus.",
+    rating: 3,
+  },
+  "5": {
+    synopsis:
+      "Jacinto leaves Paris and its machines to find, in the Portuguese mountains, a simpler kind of happiness.",
+    rating: 4,
+  },
+  "6": {
+    synopsis:
+      "Elizabeth Bennet and Mr Darcy learn to see past first impressions, pride and the manners of their time.",
+    rating: 5,
+  },
+  "7": {
+    synopsis:
+      "A city goes blind overnight, and the few who still see must decide what kind of people they will be.",
+    rating: 4,
+  },
+};
+
 /**
  * A few well-known books to show the library with while a person has none of
  * their own. They are only shown, never saved (see `useLibraryBooks`).
@@ -91,4 +120,4 @@ export const demoBooks: Book[] = [
     status: "wishlist",
     pageCount: 424,
   }),
-].map((demo) => ({ ...demo, genres: genres[demo.id] }));
+].map((demo) => ({ ...demo, genres: genres[demo.id], ...details[demo.id] }));

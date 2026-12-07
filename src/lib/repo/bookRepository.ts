@@ -24,11 +24,13 @@ export type BookRepository = {
    * Follows the whole library in real time. It calls `onBooks` with the
    * current list at once (from the local cache if offline) and after every change.
    * Documents that are not valid books are left out of the list.
+   * `pendingIds` holds the books with a change the server has not accepted yet
+   * (made offline, for example), so the app can mark them.
    *
    * @returns A function that stops following.
    */
   subscribe(
-    onBooks: (books: Book[]) => void,
+    onBooks: (books: Book[], pendingIds: ReadonlySet<string>) => void,
     onError: (error: Error) => void,
   ): () => void;
 

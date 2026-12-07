@@ -1,5 +1,6 @@
 "use client";
 
+import type { ShelfDragPoint } from "@/hooks/useShelfDrag";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
@@ -89,6 +90,10 @@ type Props = {
   still: boolean;
   onSelect: () => void;
   onHover: (hovered: boolean) => void;
+  /** Where the dragged book is on the wall. When it is this book, the book follows it. */
+  dragPoint: RefObject<ShelfDragPoint | null>;
+  /** Called when the pointer is pressed on the book, to start a drag. Leave out when it cannot be dragged. */
+  onGrab?: (event: ThreeEvent<PointerEvent>) => void;
 };
 
 /**
@@ -114,6 +119,8 @@ export function Book3D({
   still,
   onSelect,
   onHover,
+  dragPoint,
+  onGrab,
 }: Props) {
   const invalidate = useThree((state) => state.invalidate);
   const pointer = useThree((state) => state.pointer);
@@ -254,8 +261,22 @@ export function Book3D({
     } else {
       target = shelfPose(home);
     }
+    // A book being dragged follows the pointer across the wall, in front of the others.
+    const grabbed =
+      visible && dragPoint.current?.id === book.id ? dragPoint.current : null;
+    if (grabbed) {
+      target = {
+        x: grabbed.x,
+        y: grabbed.y,
+        z: home.z + 1.3,
+        rotX: 0,
+        rotY: 0,
+        rotZ: 0,
+        scale: 1.04,
+      };
+    }
     // While it travels it comes forward a little, so it passes in front of the others, never through them.
-    if (visible) {
+    if (visible && !grabbed) {
       const distance = Math.hypot(target.x - s.pose.x, target.y - s.pose.y);
       target = {
         ...target,
@@ -268,13 +289,15 @@ export function Book3D({
 
     const calm = still
       ? 1000
-      : !visible
-        ? 5
-        : open
-          ? 2.6
-          : view === "carousel"
-            ? 7
-            : 4.5;
+      : grabbed
+        ? 18
+        : !visible
+          ? 5
+          : open
+            ? 6
+            : view === "carousel"
+              ? 7
+              : 4.5;
     const k = waiting ? 0 : calm;
     s.seen = true;
     s.lift = MathUtils.damp(s.lift, wantLift, still ? 1000 : 10, delta);
@@ -360,6 +383,11 @@ export function Book3D({
           if (!visible) return;
           event.stopPropagation();
           onSelect();
+        }}
+        onPointerDown={(event: ThreeEvent<PointerEvent>) => {
+          if (!visible || !onGrab) return;
+          event.stopPropagation();
+          onGrab(event);
         }}
         onPointerOver={(event: ThreeEvent<PointerEvent>) => {
           if (!visible) return;

@@ -1,61 +1,158 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { getFirebase } from "@/lib/firebase";
-import type { Book, BookPatch } from "@/lib/books";
+import type { Book, BookInput, BookPatch } from "@/lib/books";
 import { demoBooks } from "@/lib/demoBooks";
+import {
+  editDemoBook,
+  getDemoChanges,
+  removeDemoBook,
+  subscribeDemoChanges,
+} from "@/lib/demoStore";
+import type { BookRepository } from "@/lib/repo/bookRepository";
 import { createFirestoreBookRepository } from "@/lib/repo/firestoreBookRepository";
+import { positionForMove, sortBooks } from "@/lib/sortBooks";
 import { useAuth } from "./useAuth";
+
+/** What the library hook gives to the screens. */
+export type LibraryBooks = {
+  books: Book[];
+  /** Whether these are the demo books (shown while the library is empty). */
+  demo: boolean;
+  /** Whether the first read is still going. */
+  loading: boolean;
+  /** Whether the library could not be read. */
+  failed: boolean;
+  /** The books with a change the server has not accepted yet (for example, made offline). */
+  pendingIds: ReadonlySet<string>;
+  /** Adds a book. Returns its id, or `null` if the input is not valid. */
+  add: (input: BookInput) => string | null;
+  update: (id: string, patch: BookPatch) => void;
+  remove: (id: string) => void;
+  /** Moves a book to a place (0 is first) in her own order. */
+  move: (id: string, toIndex: number) => void;
+};
+
+const NONE: ReadonlySet<string> = new Set();
+
+/**
+ * The server refused a change (the rules, or a bad connection that gave up). The
+ * screen goes back to what the server has, as the book list is read again; here we
+ * only make sure the refusal is not left unhandled.
+ */
+function refused(): void {}
 
 /**
  * The signed-in person's books, followed in real time (they work offline too).
  * While the library is empty it shows a few demo books, so there is something
- * to look at; editing them only changes what is on screen.
+ * to look at; editing, moving or deleting them only changes what is on screen,
+ * and adding a real book replaces them.
  *
- * @returns The books, whether they are the demo ones, whether the first read
- *   is still going, and a function to edit a book.
+ * @returns The books and the ways to change them.
  */
-export function useLibraryBooks(): {
-  books: Book[];
-  demo: boolean;
-  loading: boolean;
-  update: (id: string, patch: BookPatch) => void;
-} {
+export function useLibraryBooks(): LibraryBooks {
   const { state } = useAuth();
   const uid = state.status === "signedIn" ? state.user.uid : null;
   const [mine, setMine] = useState<Book[] | null>(null);
-  const [demoEdits, setDemoEdits] = useState<Record<string, BookPatch>>({});
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(NONE);
+  const [failed, setFailed] = useState(false);
+  const { edits: demoEdits, gone: demoGone } = useSyncExternalStore(
+    subscribeDemoChanges,
+    getDemoChanges,
+    getDemoChanges,
+  );
+
+  const repository = useMemo<BookRepository | null>(
+    () => (uid ? createFirestoreBookRepository(getFirebase().db, uid) : null),
+    [uid],
+  );
 
   useEffect(() => {
-    if (!uid) return;
-    const repository = createFirestoreBookRepository(getFirebase().db, uid);
-    const stop = repository.subscribe(setMine, () => setMine([]));
-    return stop;
-  }, [uid]);
+    if (!repository) return;
+    return repository.subscribe(
+      (books, pending) => {
+        setFailed(false);
+        setMine(books);
+        setPendingIds(pending);
+      },
+      () => setFailed(true),
+    );
+  }, [repository]);
 
-  const demo = mine !== null && mine.length === 0;
-  const books = demo
-    ? demoBooks.map((book) => ({ ...book, ...demoEdits[book.id] }))
-    : (mine ?? []);
+  const demo = mine !== null && mine.length === 0 && !failed;
+  const books = useMemo(
+    () =>
+      demo
+        ? demoBooks
+            .filter((book) => !demoGone.has(book.id))
+            .map((book) => ({ ...book, ...demoEdits[book.id] }))
+        : (mine ?? []),
+    [demo, demoEdits, demoGone, mine],
+  );
+
+  const update = useCallback(
+    (id: string, patch: BookPatch) => {
+      if (demo) {
+        editDemoBook(id, patch);
+        return;
+      }
+      try {
+        repository?.update(id, patch).synced.catch(refused);
+      } catch {
+        // An invalid edit (the forms already check) is ignored.
+      }
+    },
+    [demo, repository],
+  );
+
+  const add = useCallback(
+    (input: BookInput) => {
+      try {
+        const added = repository?.add(input);
+        added?.synced.catch(refused);
+        return added?.id ?? null;
+      } catch {
+        return null;
+      }
+    },
+    [repository],
+  );
+
+  const remove = useCallback(
+    (id: string) => {
+      if (demo) {
+        removeDemoBook(id);
+        return;
+      }
+      repository?.remove(id).synced.catch(refused);
+    },
+    [demo, repository],
+  );
+
+  const move = useCallback(
+    (id: string, toIndex: number) => {
+      const position = positionForMove(sortBooks(books, "custom"), id, toIndex);
+      if (position !== null) update(id, { position });
+    },
+    [books, update],
+  );
 
   return {
     books,
     demo,
-    loading: mine === null,
-    update: (id, patch) => {
-      if (demo) {
-        setDemoEdits((edits) => ({
-          ...edits,
-          [id]: { ...edits[id], ...patch },
-        }));
-        return;
-      }
-      if (!uid) return;
-      try {
-        createFirestoreBookRepository(getFirebase().db, uid).update(id, patch);
-      } catch {
-        // An invalid edit (the card already checks) is ignored.
-      }
-    },
+    loading: mine === null && !failed,
+    failed,
+    pendingIds,
+    add,
+    update,
+    remove,
+    move,
   };
 }

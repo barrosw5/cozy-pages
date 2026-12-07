@@ -19,6 +19,8 @@ export const BOOK_LIMITS = {
   authors: 20,
   publisher: 200,
   notes: 5000,
+  synopsis: 5000,
+  rating: 5,
   coverUrl: 2000,
   genre: 60,
   genres: 10,
@@ -48,6 +50,12 @@ const bookFields = {
     .optional(),
   pageCount: z.number().int().min(1).max(BOOK_LIMITS.pageCount).optional(),
   notes: z.string().trim().min(1).max(BOOK_LIMITS.notes).optional(),
+  // Her own words about the book. Text from Google Books is not stored here (shown, not copied: roadmap step 8).
+  synopsis: z.string().trim().min(1).max(BOOK_LIMITS.synopsis).optional(),
+  // Her rating, from 1 to 5 stars. No rating means she has not rated it.
+  rating: z.number().int().min(1).max(BOOK_LIMITS.rating).optional(),
+  // Where the book stands in her own order (smaller first). Without it, the book sorts by when it was added.
+  position: z.number().finite().optional(),
   genres: z
     .array(z.string().trim().min(1).max(BOOK_LIMITS.genre))
     .max(BOOK_LIMITS.genres)
@@ -148,21 +156,4 @@ function stripUndefined<T extends object>(value: T): T {
   return Object.fromEntries(
     Object.entries(value).filter(([, v]) => v !== undefined),
   ) as T;
-}
-
-/**
- * Reads a page count typed by hand.
- *
- * @param text - What the person typed. Empty (or only spaces) means "no page count".
- * @returns `{ ok: true, value }` with the number (or `undefined` for empty), or
- *   `{ ok: false }` when it is not a whole number from 1 to 100000.
- */
-export function parsePageCount(
-  text: string,
-): { ok: true; value: number | undefined } | { ok: false } {
-  const trimmed = text.trim();
-  if (trimmed === "") return { ok: true, value: undefined };
-  if (!/^\d+$/.test(trimmed)) return { ok: false };
-  const parsed = bookPatchSchema.shape.pageCount.safeParse(Number(trimmed));
-  return parsed.success ? { ok: true, value: parsed.data } : { ok: false };
 }

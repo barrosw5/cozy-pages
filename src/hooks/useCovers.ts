@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { SRGBColorSpace, TextureLoader, type Texture } from "three";
 import type { Book } from "@/lib/books";
+import { coverKey } from "@/lib/coverKey";
 
 /**
  * Loads the cover images of some books as 3D textures.
  *
  * @param books - The books. A book with no `coverUrl`, or whose image fails to load, just has no texture.
  * @returns The textures by book id, and `done` once every image has loaded or failed.
+ *   After the first load `done` stays true while a changed set of covers loads (the
+ *   old textures stay until the new ones are ready), so the scene never blinks out.
  */
 export function useCovers(books: Book[]): {
   covers: Record<string, Texture>;
@@ -18,9 +21,7 @@ export function useCovers(books: Book[]): {
     key: string;
     covers: Record<string, Texture>;
   } | null>(null);
-  const key = books
-    .map((book) => `${book.id}:${book.coverUrl ?? ""}`)
-    .join("|");
+  const key = coverKey(books);
 
   useEffect(() => {
     let alive = true;
@@ -51,8 +52,5 @@ export function useCovers(books: Book[]): {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return {
-    covers: state?.key === key ? state.covers : {},
-    done: state?.key === key,
-  };
+  return { covers: state?.covers ?? {}, done: state !== null };
 }

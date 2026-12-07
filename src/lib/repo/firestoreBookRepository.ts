@@ -8,7 +8,12 @@ import {
   updateDoc,
   type Firestore,
 } from "firebase/firestore";
-import { parseBook, parseBookPatch, toNewStoredBook } from "../books";
+import {
+  parseBook,
+  parseBookPatch,
+  toNewStoredBook,
+  type Book,
+} from "../books";
 import type { BookRepository, WriteResult } from "./bookRepository";
 
 /**
@@ -31,12 +36,18 @@ export function createFirestoreBookRepository(
     subscribe(onBooks, onError) {
       return onSnapshot(
         books,
+        // Metadata changes are included so a book leaves "pending" as soon as the server accepts it.
+        { includeMetadataChanges: true },
         (snapshot) => {
-          const list = snapshot.docs.flatMap((document) => {
+          const list: Book[] = [];
+          const pending = new Set<string>();
+          for (const document of snapshot.docs) {
             const book = parseBook(document.id, document.data());
-            return book ? [book] : [];
-          });
-          onBooks(list);
+            if (!book) continue;
+            list.push(book);
+            if (document.metadata.hasPendingWrites) pending.add(book.id);
+          }
+          onBooks(list, pending);
         },
         (error) => onError(error),
       );

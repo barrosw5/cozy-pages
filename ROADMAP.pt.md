@@ -48,7 +48,6 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Escolher um nome novo (JustRead já é usado): Cozypages, com o nome, o domínio e o nome no GitHub livres
 - [x] Escolher um tom e uma ideia principal que não se pareça com as outras apps (primeira ideia: prateleiras com as lombadas dos livros, onde a lombada abre para mostrar a capa, a sinopse e a avaliação; grelha de cartões e carrossel horizontal como outras vistas)
-- [ ] Explorar direções com uma ferramenta de design (Figma ou outra, com ajuda do Claude) e escolher uma
 - [x] Escrever o `docs/DESIGN.md` e juntar os tokens de design para tipografia, espaçamento, cantos e movimento (as cores e os temas são o passo 3)
 - [x] Mudar o nome da app em todo o lado (textos, repositório, Vercel, nome no Firebase)
 - [x] Trocar o seletor de tema por um ciclo de dia e noite que segue o relógio de quem visita: o sol, a lua e um candeeiro iluminam as estantes 3D, e as cores da página mudam com eles (substitui o seletor do passo 3)
@@ -58,10 +57,13 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 6. Biblioteca
 
-- [ ] Adicionar, ver, editar e apagar um livro à mão
-- [ ] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
-- [ ] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais"
-- [ ] Marcar o que ainda não sincronizou, e testar a edição sem internet
+- [x] Adicionar, ver, editar e apagar um livro à mão
+- [x] Ao clicar num livro em qualquer vista (estante, carrossel ou grelha): a capa aparece à esquerda e um cartão à direita com o título, o ano, a sinopse, a avaliação dela e mais, com um botão "Ver detalhes"
+- [x] Uma página dedicada a cada livro (`/books/[id]`) onde se pode editar todos os campos
+- [x] Mudar a ordem dos livros arrastando um livro para outro sítio (na grelha e na estante; com o teclado, Alt e as setas) e guardar a ordem dela
+- [x] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
+- [x] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais" (na grelha; a estante e o carrossel mostram todos os livros)
+- [x] Marcar o que ainda não sincronizou, e testar a edição sem internet
 
 **Feito quando:** ela adiciona, encontra e edita um livro sem ajuda, e o que edita offline não se perde.
 

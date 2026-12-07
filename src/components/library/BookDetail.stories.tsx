@@ -1,9 +1,9 @@
-import { expect, userEvent, fn } from "storybook/test";
+import { expect, fn, userEvent } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { sampleBooks } from "../fixtures/books";
 import { BookDetail } from "./BookDetail";
 
-const book = sampleBooks[1]!;
+const book = sampleBooks[0]!;
 
 const meta = preview.meta({
   title: "Library/BookDetail",
@@ -11,78 +11,61 @@ const meta = preview.meta({
   args: { book, onClose: () => {} },
 });
 
-/** Read-only: the page count is part of the text. */
+/** Read-only: the title, authors, year, rating, synopsis and a link to the book's page. */
 export const ReadOnly = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("article")).toBeVisible();
-    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(
+      canvas.getByRole("img", { name: /Avaliação|Rated/ }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("radiogroup")).toBeNull();
+    await expect(
+      canvas.getByRole("link", { name: /Ver detalhes|See details/ }),
+    ).toHaveAttribute("href", expect.stringContaining("/books/1"));
   },
 });
 
-/** Editable: the page count is a field. */
-export const Editable = meta.story({
-  args: { onUpdate: fn() },
+/** With a handler, the status can be changed. */
+export const ChangeableStatus = meta.story({
+  args: { onStatus: fn() },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("textbox", { name: /Páginas|Pages/ }),
-    ).toHaveValue("440");
+    await expect(canvas.getByRole("radiogroup")).toBeVisible();
   },
 });
 
-/** A book with no page count yet: the field is empty. */
-export const NoPages = meta.story({
-  args: { book: sampleBooks[11]!, onUpdate: fn() },
+/** A book with no synopsis, rating or year shows only what it has. */
+export const Bare = meta.story({
+  args: { book: sampleBooks[11]! },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("textbox", { name: /Páginas|Pages/ }),
-    ).toHaveValue("");
+      canvas.queryByRole("img", { name: /Avaliação|Rated/ }),
+    ).toBeNull();
+  },
+});
+
+/** A change the server has not accepted yet is marked. */
+export const NotSynced = meta.story({
+  args: { pending: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toBeVisible();
   },
 });
 
 /** At night. */
 export const Night = meta.story({
-  args: { onUpdate: fn() },
+  args: { onStatus: fn() },
   globals: { time: "night" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("article")).toBeVisible();
   },
 });
 
-/** A valid number is saved when the field loses focus. */
-export const SavesPages = meta.story({
+/** Choosing another status calls the handler with it. */
+export const PicksAStatus = meta.story({
   tags: ["!dev"],
-  args: { onUpdate: fn() },
+  args: { onStatus: fn() },
   play: async ({ canvas, args }) => {
-    const field = canvas.getByRole("textbox", { name: /Páginas|Pages/ });
-    await userEvent.clear(field);
-    await userEvent.type(field, "900");
-    await userEvent.tab();
-    await expect(args.onUpdate).toHaveBeenCalledWith({ pageCount: 900 });
-  },
-});
-
-/** Regression: text that is not a page count is refused, shows an error and saves nothing. */
-export const RefusesBadPages = meta.story({
-  tags: ["!dev"],
-  args: { onUpdate: fn() },
-  play: async ({ canvas, args }) => {
-    const field = canvas.getByRole("textbox", { name: /Páginas|Pages/ });
-    await userEvent.clear(field);
-    await userEvent.type(field, "abc{Enter}");
-    await expect(canvas.getByRole("alert")).toBeVisible();
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(args.onUpdate).not.toHaveBeenCalled();
-  },
-});
-
-/** Emptying the field removes the page count. */
-export const ClearsPages = meta.story({
-  tags: ["!dev"],
-  args: { onUpdate: fn() },
-  play: async ({ canvas, args }) => {
-    const field = canvas.getByRole("textbox", { name: /Páginas|Pages/ });
-    await userEvent.clear(field);
-    await userEvent.tab();
-    await expect(args.onUpdate).toHaveBeenCalledWith({ pageCount: undefined });
+    await userEvent.click(canvas.getByRole("radio", { name: /A ler|Reading/ }));
+    await expect(args.onStatus).toHaveBeenCalledWith("reading");
   },
 });

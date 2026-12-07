@@ -1,19 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   libraryViewSchema,
   useLibraryView,
   type LibraryView,
 } from "@/hooks/useLibraryView";
+import { useGridDrag } from "@/hooks/useGridDrag";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
+import { BookDialog } from "./BookDialog";
 import { BookGrid } from "./BookGrid";
 import { LibraryStage } from "./LibraryStage";
 import { LibraryFilters } from "./LibraryFilters";
 import { ViewIcon } from "./ViewIcon";
+
+/** How many cards the grid shows at first, and how many more each "Show more" adds. */
+const GRID_PAGE = 24;
 
 /** The library with a switch between the shelf, the grid and the carousel. */
 export function Library({
@@ -21,6 +26,8 @@ export function Library({
   initialView = "shelf",
   defaultOpenId,
   onUpdateBook,
+  onMoveBook,
+  pendingIds,
   notice,
   trailing,
 }: {
@@ -32,6 +39,10 @@ export function Library({
   /** Something to show at the end of the top bar (for example, the sign-out button). */
   trailing?: ReactNode;
   onUpdateBook?: (id: string, patch: BookPatch) => void;
+  /** Moves a book to a place in her own order (0 is first). Without it the order cannot be changed. */
+  onMoveBook?: (id: string, toIndex: number) => void;
+  /** The books with a change the server has not accepted yet. */
+  pendingIds?: ReadonlySet<string>;
   initialView?: LibraryView;
 }) {
   const t = useTranslations("Library");
@@ -48,14 +59,65 @@ export function Library({
   // In the grid, a search glides the cards that stay and fades the others.
   const transition = useViewTransition(view === "grid");
   const noMatches = books.length > 0 && search.results.length === 0;
+  // The order can be changed only in her own order, and when no filter hides books from it.
+  const canReorder =
+    onMoveBook !== undefined && search.sort === "custom" && !search.active;
+  const [gridOpenId, setGridOpenId] = useState<string | null>(null);
+  const [gridLimit, setGridLimit] = useState(GRID_PAGE);
+  const gridBook = search.results.find((book) => book.id === gridOpenId);
+  const detailProps = (book: Book) => ({
+    book,
+    pending: pendingIds?.has(book.id),
+    onStatus:
+      onUpdateBook &&
+      ((status: Book["status"]) => onUpdateBook(book.id, { status })),
+  });
+  // What a screen reader hears after a book is moved.
+  const [moved, setMoved] = useState("");
+  const moveBook = (id: string, toIndex: number) => {
+    const at = Math.max(0, Math.min(search.results.length - 1, toIndex));
+    const book = search.results.find((candidate) => candidate.id === id);
+    if (!book || !onMoveBook) return;
+    onMoveBook(id, at);
+    setMoved(
+      t("movedTo", {
+        title: book.title,
+        position: at + 1,
+        count: search.results.length,
+      }),
+    );
+  };
+  const gridDrag = useGridDrag({
+    enabled: canReorder && view === "grid",
+    ids: search.results.slice(0, gridLimit).map((book) => book.id),
+    onDrop: moveBook,
+  });
+  // Alt and the arrows move the book that has focus, in every view.
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!canReorder || !event.altKey) return;
+    const step =
+      event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+    const card = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-book-id]",
+    );
+    if (step === 0 || !card?.dataset.bookId) return;
+    event.preventDefault();
+    const id = card.dataset.bookId;
+    moveBook(id, search.results.findIndex((book) => book.id === id) + step);
+  };
 
   return (
-    <div className="flex flex-1 flex-col md:h-svh md:overflow-hidden">
+    <div
+      onKeyDown={onKeyDown}
+      className="flex flex-1 flex-col md:h-svh md:overflow-hidden"
+    >
       <div className="flex flex-col gap-4 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
         <LibraryFilters
           filters={search.filters}
           genres={search.genres}
           active={search.active}
+          sort={search.sort}
+          onSort={(sort) => transition.run(() => search.setSort(sort))}
           onQuery={(query) => transition.run(() => search.setQuery(query))}
           onToggleStatus={(status) =>
             transition.run(() => search.toggleStatus(status))
@@ -114,6 +176,14 @@ export function Library({
           {notice}
         </p>
       )}
+      {canReorder && (
+        <p className="px-4 pt-2 font-sans text-sm text-muted md:px-6">
+          {t("reorderHint")}
+        </p>
+      )}
+      <p role="status" className="sr-only">
+        {moved}
+      </p>
       {noMatches && (
         <p
           role="status"
@@ -128,12 +198,14 @@ export function Library({
           className="flex flex-1 flex-col md:min-h-0"
         >
           <LibraryStage
-            books={books}
+            books={search.sorted}
             visibleBooks={search.results}
             view={stageView}
             active={view !== "grid"}
             defaultOpenId={defaultOpenId}
-            onUpdateBook={onUpdateBook}
+            detailFor={detailProps}
+            canReorder={canReorder}
+            onMoveBook={moveBook}
           />
         </div>
       )}
@@ -146,7 +218,33 @@ export function Library({
           aria-label={t("gridLabel")}
           className="flex-1 focus-visible:outline-2 focus-visible:outline-accent md:min-h-0 md:overflow-y-auto"
         >
-          <BookGrid books={search.results} />
+          <BookGrid
+            books={search.results.slice(0, gridLimit)}
+            pendingIds={pendingIds}
+            // The click that ends a drag must not open the book.
+            onOpen={(id) => {
+              if (!gridDrag.wasDragged()) setGridOpenId(id);
+            }}
+            drag={gridDrag.drag}
+            onDragStart={canReorder ? gridDrag.start : undefined}
+          />
+          {search.results.length > gridLimit && (
+            <div className="flex justify-center px-4 pb-8">
+              <button
+                type="button"
+                onClick={() => setGridLimit((limit) => limit + GRID_PAGE)}
+                className="min-h-11 rounded-card border border-border px-4 font-sans text-sm hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {t("showMore")}
+              </button>
+            </div>
+          )}
+          {gridBook && (
+            <BookDialog
+              {...detailProps(gridBook)}
+              onClose={() => setGridOpenId(null)}
+            />
+          )}
         </div>
       )}
     </div>
