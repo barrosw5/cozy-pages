@@ -51,6 +51,35 @@ describe("which kept page an unreachable address falls back to", () => {
   });
 });
 
+describe("the cover caches (regression: a new cover never loaded in the 3D scene until the page was reloaded)", () => {
+  const source = serviceWorkerSource({
+    version: "v",
+    pages: [],
+    locales: ["pt"],
+  });
+  /** Runs the two pieces of the worker that choose the cover cache. */
+  const choose = new Function(
+    `${source.slice(source.indexOf("const COVER_CACHES"), source.indexOf("/** Which cover cache"))}
+     function coverCacheName(mode) { return mode === "cors" ? COVER_CACHES[0] : COVER_CACHES[1]; }
+     return { COVER_CACHES, coverCacheName };`,
+  )() as { COVER_CACHES: string[]; coverCacheName: (mode: string) => string };
+
+  it("keeps the pictures asked for with CORS (a 3D texture) apart from the ones for an <img>", () => {
+    expect(source).toContain(
+      'return mode === "cors" ? COVER_CACHES[0] : COVER_CACHES[1];',
+    );
+    expect(choose.coverCacheName("cors")).not.toBe(
+      choose.coverCacheName("no-cors"),
+    );
+    expect(source).toContain("caches.open(coverCacheName(request.mode))");
+  });
+
+  it("throws away the old cover cache, which mixed the two", () => {
+    expect(source).toContain('name.startsWith("cozypages-covers")');
+    expect(source).not.toContain("caches.open(COVER_CACHE)");
+  });
+});
+
 describe("serviceWorkerSource", () => {
   const source = serviceWorkerSource({
     version: "abc123",
