@@ -57,13 +57,14 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 6. Biblioteca
 
-- [ ] Adicionar, ver, editar e apagar um livro à mão
-- [ ] Ao clicar num livro em qualquer vista (estante, carrossel ou grelha): a capa aparece à esquerda e um cartão à direita com o título, o ano, a sinopse, a avaliação dela e mais, com um botão "Ver detalhes"
-- [ ] Uma página dedicada a cada livro (`/books/[id]`) onde se pode editar todos os campos
-- [ ] Mudar a ordem dos livros na estante à mão (arrastar um livro para outro sítio) e guardar a ordem dela
-- [ ] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
-- [ ] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais"
-- [ ] Marcar o que ainda não sincronizou, e testar a edição sem internet
+- [x] Adicionar, ver, editar e apagar um livro à mão
+- [x] Ao clicar num livro em qualquer vista (estante, carrossel ou grelha): a capa aparece à esquerda e um cartão à direita com o título, o ano, a sinopse, a avaliação dela e mais, com um botão "Ver detalhes"
+- [x] Uma página dedicada a cada livro (`/books/[id]`) onde se pode editar todos os campos
+- [x] Mudar a ordem dos livros à mão com os botões "Mover para trás" e "Mover para a frente" (em todas as vistas, e com o teclado) e guardar a ordem dela
+- [ ] Arrastar um livro para outro sítio (na grelha e na estante), além dos botões
+- [x] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
+- [x] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais" (na grelha; a estante e o carrossel mostram todos os livros)
+- [x] Marcar o que ainda não sincronizou, e testar a edição sem internet
 
 **Feito quando:** ela adiciona, encontra e edita um livro sem ajuda, e o que edita offline não se perde.
 

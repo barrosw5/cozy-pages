@@ -15,6 +15,8 @@ import {
   updateDoc,
   deleteDoc,
   collection,
+  disableNetwork,
+  enableNetwork,
   type Firestore,
 } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -236,6 +238,40 @@ describe("the book repository, against the rules", () => {
     await repo.remove(added.id).synced;
     books = await waitForList(repo, (list) => list.length === 1);
     expect(books.map((b) => b.id)).toEqual(["b1"]);
+  });
+
+  it("saves her own order and the rating, and marks an offline edit as pending until the server accepts it", async () => {
+    const db = as("alice");
+    const repo = createFirestoreBookRepository(db, "alice");
+    await waitForList(repo);
+
+    await disableNetwork(db);
+    const edit = repo.update("b1", { position: 42.5, rating: 5 });
+    const pending = await new Promise<ReadonlySet<string>>(
+      (resolve, reject) => {
+        const stop = repo.subscribe((books, ids) => {
+          if (!books.some((b) => b.id === "b1" && b.rating === 5)) return;
+          stop();
+          resolve(ids);
+        }, reject);
+      },
+    );
+    expect([...pending]).toEqual(["b1"]);
+
+    await enableNetwork(db);
+    await edit.synced;
+    const settled = await new Promise<ReadonlySet<string>>(
+      (resolve, reject) => {
+        const stop = repo.subscribe((books, ids) => {
+          if (ids.size > 0 || !books.some((b) => b.rating === 5)) return;
+          stop();
+          resolve(ids);
+        }, reject);
+      },
+    );
+    expect(settled.size).toBe(0);
+    const books = await waitForList(repo);
+    expect(books[0]).toMatchObject({ position: 42.5, rating: 5 });
   });
 
   it("leaves a damaged document out of the list", async () => {

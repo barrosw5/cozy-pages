@@ -16,6 +16,9 @@ import { LibraryStage } from "./LibraryStage";
 import { LibraryFilters } from "./LibraryFilters";
 import { ViewIcon } from "./ViewIcon";
 
+/** How many cards the grid shows at first, and how many more each "Show more" adds. */
+const GRID_PAGE = 24;
+
 /** The library with a switch between the shelf, the grid and the carousel. */
 export function Library({
   books,
@@ -59,6 +62,7 @@ export function Library({
   const canReorder =
     onMoveBook !== undefined && search.sort === "custom" && !search.active;
   const [gridOpenId, setGridOpenId] = useState<string | null>(null);
+  const [gridLimit, setGridLimit] = useState(GRID_PAGE);
   const gridBook = search.results.find((book) => book.id === gridOpenId);
   const detailProps = (book: Book) => {
     const position = search.results.findIndex((b) => b.id === book.id);
@@ -179,10 +183,21 @@ export function Library({
           className="flex-1 focus-visible:outline-2 focus-visible:outline-accent md:min-h-0 md:overflow-y-auto"
         >
           <BookGrid
-            books={search.results}
+            books={search.results.slice(0, gridLimit)}
             pendingIds={pendingIds}
             onOpen={setGridOpenId}
           />
+          {search.results.length > gridLimit && (
+            <div className="flex justify-center px-4 pb-8">
+              <button
+                type="button"
+                onClick={() => setGridLimit((limit) => limit + GRID_PAGE)}
+                className="min-h-11 rounded-card border border-border px-4 font-sans text-sm hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {t("showMore")}
+              </button>
+            </div>
+          )}
           {gridBook && (
             <BookDialog
               {...detailProps(gridBook)}

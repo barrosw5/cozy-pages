@@ -390,3 +390,26 @@ export const CarouselWheel = meta.story({
     );
   },
 });
+
+/** Many books: the grid shows the first ones and a button adds more. */
+export const ShowsMoreBooks = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    books: Array.from({ length: 30 }, (_, i) => ({
+      ...sampleBooks[i % sampleBooks.length]!,
+      id: `many-${i}`,
+    })),
+  },
+  play: async ({ canvas }) => {
+    const cards = () => canvas.getAllByRole("listitem").length;
+    await expect(cards()).toBe(24);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Mostrar mais|Show more/ }),
+    );
+    await expect(cards()).toBe(30);
+    await expect(
+      canvas.queryByRole("button", { name: /Mostrar mais|Show more/ }),
+    ).toBeNull();
+  },
+});
