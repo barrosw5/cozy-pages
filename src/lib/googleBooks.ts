@@ -134,7 +134,8 @@ export async function searchGoogleBooks(
   fetchImpl: typeof fetch = fetch,
 ): Promise<LookupResult[]> {
   const url = new URL("https://www.googleapis.com/books/v1/volumes");
-  const words = `intitle:${title}${author ? ` inauthor:${author}` : ""}`;
+  const quote = (text: string) => `"${text.replaceAll('"', "")}"`;
+  const words = `intitle:${quote(title)}${author ? ` inauthor:${quote(author)}` : ""}`;
   url.searchParams.set("q", words);
   url.searchParams.set("maxResults", "5");
   url.searchParams.set("key", key);

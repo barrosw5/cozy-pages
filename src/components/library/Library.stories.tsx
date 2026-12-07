@@ -3,7 +3,12 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { positionForShelfMove } from "@/lib/sortBooks";
 import type { Book } from "@/lib/books";
 import preview from "../../../.storybook/preview";
+import { SignOutButton } from "../auth/SignOutButton";
+import { LanguageToggle } from "../shared/LanguageToggle";
+import { signedInState, withAuth } from "../fixtures/auth";
 import { sampleBooks } from "../fixtures/books";
+import { AddBookLink } from "./AddBookLink";
+import { BackupLink } from "./BackupLink";
 import { Library } from "./Library";
 
 const meta = preview.meta({
@@ -564,5 +569,37 @@ export const SaysWhenABookGoesToTheWishlist = meta.story({
         ),
       ).toBeInTheDocument(),
     );
+  },
+});
+
+/** The top bar of a signed-in person: the name, "Add a book", "Import and backup", "Sign out" and the language, above the search and the view switch. */
+export const SignedInTopBar = meta.story({
+  args: {
+    homeHref: "/library",
+    actions: (
+      <>
+        <AddBookLink />
+        <BackupLink />
+        <SignOutButton />
+        <LanguageToggle />
+      </>
+    ),
+  },
+  decorators: [withAuth(signedInState)],
+  play: async ({ canvas }) => {
+    const header = within(canvas.getByRole("banner"));
+    await expect(
+      header.getByRole("link", { name: /Adicionar um livro|Add a book/ }),
+    ).toBeVisible();
+    await expect(
+      header.getByRole("link", { name: /Importar|Import/ }),
+    ).toBeVisible();
+    await expect(
+      header.getByRole("button", { name: /Sair|Sign out/ }),
+    ).toBeVisible();
+    // The search and the view switch are a row of their own, below.
+    await expect(
+      canvas.getByRole("searchbox", { name: /Pesquisar|Search/ }),
+    ).toBeVisible();
   },
 });

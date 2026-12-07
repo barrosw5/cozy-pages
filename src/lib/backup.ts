@@ -26,7 +26,7 @@ export const CSV_COLUMNS = [
   "coverUrl",
 ] as const;
 
-/** What a book keeps in a backup: everything she can edit, and where it stands in her order. */
+/** What a book keeps in a backup: everything she can edit, where it stands in her order and when it was added. */
 function toBackupBook(book: Book): BookInput {
   const genres = cleanGenres(book.genres ?? []);
   return {
@@ -45,6 +45,7 @@ function toBackupBook(book: Book): BookInput {
     coverImage: book.coverImage,
     spineColor: book.spineColor,
     position: positionOf(book),
+    createdAt: book.createdAt,
   };
 }
 

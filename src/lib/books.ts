@@ -83,6 +83,8 @@ export const bookInputSchema = z.object({
   ...bookFields,
   authors: bookFields.authors.default([]),
   status: bookFields.status.default(DEFAULT_BOOK_STATUS),
+  // Only a restore gives it (a backup keeps when each book was added); a new book gets the current time.
+  createdAt: z.number().int().nonnegative().optional(),
 });
 export type BookInput = z.input<typeof bookInputSchema>;
 
@@ -136,9 +138,10 @@ export function parseBook(id: string, data: unknown): Book | null {
  * @throws ZodError if the input is not a valid book (for example, no title).
  */
 export function toNewStoredBook(input: BookInput, now: number): StoredBook {
+  const parsed = bookInputSchema.parse(input);
   return stripUndefined({
-    ...bookInputSchema.parse(input),
-    createdAt: now,
+    ...parsed,
+    createdAt: parsed.createdAt ?? now,
     updatedAt: now,
   });
 }

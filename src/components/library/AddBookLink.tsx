@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 
 /**
  * The main button of the top bar: goes to the page that adds a book. On a
- * narrow screen only the plus sign shows (the name stays for screen readers).
+ * screen narrower than a tablet only the plus sign shows (the name stays for screen readers).
  */
 export function AddBookLink() {
   const t = useTranslations("Library");
@@ -22,7 +22,7 @@ export function AddBookLink() {
       >
         <path d="M12 5v14M5 12h14" />
       </svg>
-      <span className="max-sm:sr-only">{t("addBook")}</span>
+      <span className="max-md:sr-only">{t("addBook")}</span>
     </Link>
   );
 }

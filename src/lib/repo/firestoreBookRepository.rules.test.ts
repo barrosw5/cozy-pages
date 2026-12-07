@@ -334,6 +334,19 @@ describe("the book repository, against the rules", () => {
     expect(books.filter((b) => b.coverImage)).toHaveLength(5);
   });
 
+  it("keeps the date a restored book was added, and stamps the others with now", async () => {
+    const repo = createFirestoreBookRepository(
+      as("alice"),
+      "alice",
+      () => 9000,
+    );
+    await repo.addMany([{ title: "Old", createdAt: 123 }, { title: "New" }])
+      .synced;
+    const books = await waitForList(repo, (list) => list.length === 3);
+    expect(books.find((b) => b.title === "Old")?.createdAt).toBe(123);
+    expect(books.find((b) => b.title === "New")?.createdAt).toBe(9000);
+  });
+
   it("writes none of a batch when one book is not valid", async () => {
     const repo = createFirestoreBookRepository(as("alice"), "alice");
     expect(() =>

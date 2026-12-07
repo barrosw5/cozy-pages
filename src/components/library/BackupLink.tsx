@@ -23,7 +23,7 @@ export function BackupLink() {
       >
         <path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" />
       </svg>
-      <span className="max-sm:sr-only">{t("backupLink")}</span>
+      <span className="max-lg:sr-only">{t("backupLink")}</span>
     </Link>
   );
 }

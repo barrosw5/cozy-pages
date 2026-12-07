@@ -58,6 +58,7 @@ describe("exportBackup and readBackup", () => {
       coverImage: "data:image/jpeg;base64,AAAA",
       spineColor: "#aabbcc",
       position: 5,
+      createdAt: 2,
     });
   });
 
