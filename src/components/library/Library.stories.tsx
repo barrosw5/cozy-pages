@@ -628,3 +628,46 @@ export const SeriesOnTheShelf = meta.story({
     await expect(bookButtons(canvas)).toHaveLength(6);
   },
 });
+
+/** Regression: on a phone, a finger swipe sideways moves the carousel one book (it did nothing before); a vertical drag does not. */
+export const SwipesTheCarousel = meta.story({
+  tags: ["!dev"],
+  args: { initialView: "carousel" },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(bookButtons(canvas)[0]).toHaveAttribute("aria-current", "true"),
+    );
+    const stage = canvas.getByRole("region", { name: /fila|row/i });
+    const swipe = (from: [number, number], to: [number, number]) => {
+      const touch = (type: string, [x, y]: [number, number]) =>
+        stage.dispatchEvent(
+          new PointerEvent(type, {
+            pointerType: "touch",
+            pointerId: 7,
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+          }),
+        );
+      touch("pointerdown", from);
+      touch("pointerup", to);
+    };
+    // A swipe to the left shows the next book.
+    swipe([300, 200], [100, 205]);
+    await waitFor(() =>
+      expect(bookButtons(canvas)[1]).toHaveAttribute("aria-current", "true"),
+    );
+    // A mostly vertical drag is the page scrolling: the carousel stays.
+    swipe([200, 100], [190, 300]);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(bookButtons(canvas)[1]).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    // A swipe to the right goes back.
+    swipe([100, 200], [300, 200]);
+    await waitFor(() =>
+      expect(bookButtons(canvas)[0]).toHaveAttribute("aria-current", "true"),
+    );
+  },
+});

@@ -114,8 +114,8 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 12. PWA that works offline
 
-- [ ] Manifest, icons and install to the home screen
-- [ ] A service worker that lets the app open with no Internet and says when a new version is ready
+- [x] Manifest, icons and install to the home screen
+- [x] A service worker that lets the app open with no Internet and says when a new version is ready
 - [ ] Test in airplane mode, with two devices and with an edit conflict
 
 **Done when:** the installed app opens and works offline on her phone and yours.

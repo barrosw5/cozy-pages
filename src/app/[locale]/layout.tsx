@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { PwaManager } from "@/components/pwa/PwaManager";
 import { WriteErrorNotice } from "@/components/shared/WriteErrorNotice";
 import { AuthProvider } from "@/hooks/useAuth";
 import { routing } from "@/i18n/routing";
@@ -21,6 +22,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** The colour of the browser bar, and the phone's own, while the app is open: the paper of the day theme. */
+export const viewport: Viewport = { themeColor: "#f6f0e4" };
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -32,6 +36,13 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
     metadataBase: new URL(siteUrl),
+    // The icon for the iPhone home screen, and the app title there.
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: {
+      capable: true,
+      title: "Cozypages",
+      statusBarStyle: "default",
+    },
     title: t("title"),
     description: t("description"),
   };
@@ -61,6 +72,7 @@ export default async function RootLayout({
             <AuthProvider>
               {children}
               <WriteErrorNotice />
+              <PwaManager />
             </AuthProvider>
           </SkyProvider>
         </NextIntlClientProvider>

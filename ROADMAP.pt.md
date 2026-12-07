@@ -115,8 +115,8 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 12. PWA que funciona offline
 
-- [ ] Manifesto, ícones e instalação no ecrã principal
-- [ ] Service worker que deixa a app abrir sem internet e avisa quando há versão nova
+- [x] Manifesto, ícones e instalação no ecrã principal
+- [x] Service worker que deixa a app abrir sem internet e avisa quando há versão nova
 - [ ] Testar em modo avião, com dois aparelhos e com um conflito de edição
 
 **Feito quando:** a app instalada abre e funciona offline no telemóvel dela e no teu.

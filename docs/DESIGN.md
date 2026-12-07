@@ -70,7 +70,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 
 ## Carrossel, pesquisa e filtros
 
-- **Carrossel:** fica no meio do ecrã. A roda do rato, as setas do teclado e o deslizar no telemóvel andam um livro de cada vez, com animação suave, e pára sempre com um livro ao centro (maior e a cores; os outros mais pequenos e menos saturados, sem perder contraste).
+- **Carrossel:** fica no meio do ecrã. A roda do rato, as setas do teclado e o deslizar do dedo no telemóvel (para os lados, com `touch-action: pan-y` para o scroll vertical da página continuar a funcionar; não com um livro aberto) andam um livro de cada vez, com animação suave, e pára sempre com um livro ao centro (maior e a cores; os outros mais pequenos e menos saturados, sem perder contraste).
 - **Pesquisa e filtros:** todas as vistas (estante, grelha e carrossel) têm a mesma barra de pesquisa e os mesmos filtros por estado e por género. A pesquisa ignora maiúsculas e acentos, procura no título, nos autores, nos géneros e na editora, e exige todas as palavras escritas. Os filtros mantêm-se ao mudar de vista. Sem resultados, aparece uma mensagem em vez de um ecrã vazio.
 - **Géneros:** cada livro tem uma lista opcional `genres` (até 10, com as regras do Firestore a validar o tamanho).
 - **Mudar de vista:** a estante 3D, depois de aparecer uma vez, fica escondida em vez de ser destruída, por isso voltar a ela é instantâneo.
@@ -112,6 +112,16 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
   - Os livros lidos sem data de fim não têm ano: não entram, mas a página diz quantos são, para ela poder acertar a conta.
   - Os livros de demonstração não contam.
   - O desenho segue o `dataviz`: uma só série, por isso um só tom (o do tema, `accent`), números escritos em cada barra (nada de legenda nem de adivinhar), barras finas com o fim arredondado, listas semânticas para os leitores de ecrã.
+
+## Instalar e usar sem internet (PWA)
+
+- **Instalar:** o manifesto (`/manifest.webmanifest`) e os ícones (`public/icons/`: 192, 512, "maskable" 512 e o do iPhone) fazem a app instalável no ecrã inicial, a abrir em `/library`, sem barras do navegador. Os ícones são os quatro livros do logótipo, feitos uma vez a partir de um SVG (não são gerados a cada pedido). No iPhone instala-se por "Adicionar ao ecrã principal" (as `meta` do Safari estão no layout).
+- **O que o service worker guarda** (`src/lib/serviceWorker.ts`, servido em `/sw.js`): as páginas da app em cada idioma e o código delas (`/_next/static`), os tipos de letra, ícones e texturas, e as capas dos sites de livros (até 300, mostra a guardada enquanto vai buscar a nova). As páginas leem-se da rede primeiro (esperam 4 s, para uma má ligação não deixar a app presa) e do aparelho quando não há ligação; o código lê-se do aparelho primeiro, porque o nome dele muda com o conteúdo. Nunca toca em `/api`, no auxiliar de sessão (`/__`) nem na base de dados (outro site: o Firestore guarda a sua própria cópia dos livros no aparelho).
+- **A página de um livro** (`/books/<id>`) é a mesma página para qualquer livro: lê o id do endereço do navegador (`useBookId`) e não do que o Next envia com a página. Offline, um livro cuja página nunca foi aberta recebe a página guardada para "qualquer livro" e abre na mesma.
+- **Versão nova:** o ficheiro `/sw.js` muda a cada deploy. A versão nova instala-se e **espera**: a app diz "há uma nova versão" com "Atualizar" e "Mais tarde"; só ao atualizar é que ela assume o controlo e a página volta a abrir uma vez, por isso uma página nunca é trocada debaixo das mãos dela. Uma página deixada aberta pergunta por versões novas de hora a hora e quando volta ao primeiro plano. Em desenvolvimento o service worker não se regista (esconderia as alterações).
+- **Sem ligação:** um aviso no canto diz que se pode continuar, que o que mudar fica no aparelho e vai quando a ligação voltar (os livros por sincronizar já tinham a sua marca). Nunca se depende do que o navegador diz sobre estar online: é só informação.
+- **Conflito de edição** (dois aparelhos a mexer no mesmo livro sem ligação), testado no emulador: cada edição muda só os seus campos, por isso campos diferentes ficam os dois; no mesmo campo ganha a escrita que chega por último ao servidor; um livro apagado num aparelho não ressuscita pela edição do outro (a edição é recusada).
+- **O que não se guarda de início:** as páginas dos livros guardam-se por serem a mesma página, mas o código só entra no aparelho depois de ter sido usado ou de estar numa página guardada: a primeira abertura da estante 3D precisa de ter sido feita uma vez com internet.
 
 ## Realismo (3D)
 

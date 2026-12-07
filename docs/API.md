@@ -87,6 +87,22 @@ Não recebem dados e não precisam de autenticação; são geradas pelo Next.js 
 - **Erros:** nenhum
 - **Exemplo:** `curl https://cozy-pages.vercel.app/robots.txt`
 
+### GET /manifest.webmanifest
+
+- **Autenticação:** nenhuma
+- **Pedido:** nenhum
+- **Respostas:** 200, JSON do manifesto da aplicação (nome, `start_url: "/library"`, `display: "standalone"`, cores e três ícones: 192, 512 e 512 "maskable"), gerado pelo Next.js a partir de `src/app/manifest.ts`. É o que torna a app instalável no ecrã inicial.
+- **Erros:** nenhum
+- **Exemplo:** `curl https://cozy-pages.vercel.app/manifest.webmanifest`
+
+### GET /sw.js
+
+- **Autenticação:** nenhuma
+- **Pedido:** nenhum
+- **Respostas:** 200, JavaScript do service worker (`text/javascript`), com `Cache-Control: no-cache, max-age=0` (o navegador tem de o verificar sempre, ou uma atualização nunca chegava) e `Service-Worker-Allowed: /`. Leva a versão do deploy (`VERCEL_GIT_COMMIT_SHA`), por isso cada deploy é um ficheiro diferente e o navegador instala a versão nova.
+- **Erros:** nenhum
+- **Exemplo:** `curl -i https://cozy-pages.vercel.app/sw.js`
+
 ### GET /{locale}/opengraph-image
 
 - **Autenticação:** nenhuma

@@ -10,7 +10,11 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { useCarouselIndex, useWheelStep } from "@/hooks/useCarousel";
+import {
+  useCarouselIndex,
+  useSwipeStep,
+  useWheelStep,
+} from "@/hooks/useCarousel";
 import { useOpenBook } from "@/hooks/useOpenBook";
 import { useWebGL } from "@/hooks/useWebGL";
 import type { Book } from "@/lib/books";
@@ -70,6 +74,9 @@ export function LibraryStage({
     carousel.step,
   );
 
+  // A finger swipe moves the carousel too (not while a book is open: its card scrolls and is read).
+  useSwipeStep(stage, active && view === "carousel" && !openId, carousel.step);
+
   const visibleIds = useMemo(
     () => new Set(visibleBooks.map((book) => book.id)),
     [visibleBooks],
@@ -128,7 +135,8 @@ export function LibraryStage({
       ref={stage}
       aria-label={t(view === "carousel" ? "carouselLabel" : "shelfLabel")}
       onKeyDown={onKeyDown}
-      className="flex flex-1 flex-col gap-6 p-4 md:min-h-0 md:p-6"
+      // Vertical panning stays with the page; sideways movement is ours (the carousel swipe).
+      className="flex flex-1 touch-pan-y flex-col gap-6 p-4 md:min-h-0 md:p-6"
     >
       <div
         className={`relative flex min-w-0 flex-col md:min-h-0 md:flex-1 ${hoverId ? "cursor-pointer" : ""}`}
