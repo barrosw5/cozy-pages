@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toHttps, yearFrom, type LookupResult } from "./bookLookup";
+import { toIsbn13 } from "./isbn";
 
 const entrySchema = z.object({
   title: z.string(),
@@ -77,6 +78,7 @@ const docSchema = z.object({
   author_name: z.array(z.string()).optional(),
   cover_i: z.number().int().positive().optional(),
   first_publish_year: z.number().int().optional(),
+  isbn: z.array(z.string()).optional(),
 });
 
 /**
@@ -91,10 +93,11 @@ export function parseOpenLibrarySearch(json: unknown): LookupResult[] {
   return answer.data.docs.flatMap((raw) => {
     const doc = docSchema.safeParse(raw);
     if (!doc.success || !doc.data.title.trim()) return [];
-    const { title, author_name, cover_i, first_publish_year } = doc.data;
+    const { title, author_name, cover_i, first_publish_year, isbn } = doc.data;
     return [
       {
-        isbn: "",
+        // An entry lists many ISBNs (every edition): the first valid one is enough to fill the form.
+        isbn: (isbn ?? []).map(toIsbn13).find((value) => value !== null) ?? "",
         title: title.trim(),
         authors: (author_name ?? []).map((a) => a.trim()).filter(Boolean),
         publishedYear: first_publish_year,
@@ -132,6 +135,30 @@ export async function searchOpenLibrary(
   url.searchParams.set(
     "fields",
     "title,author_name,cover_i,first_publish_year",
+  );
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`Open Library answered ${response.status}`);
+  return parseOpenLibrarySearch(await response.json());
+}
+
+/**
+ * Searches Open Library for words (a title, a title and an author, a few words of either).
+ *
+ * @param text - What was typed.
+ * @param fetchImpl - `fetch`, replaceable in tests.
+ * @returns Up to eight entries, best first. Their ISBN is empty when the entry lists none.
+ * @throws Error if Open Library cannot be reached.
+ */
+export async function queryOpenLibrary(
+  text: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LookupResult[]> {
+  const url = new URL("https://openlibrary.org/search.json");
+  url.searchParams.set("q", text);
+  url.searchParams.set("limit", "8");
+  url.searchParams.set(
+    "fields",
+    "title,author_name,cover_i,first_publish_year,isbn",
   );
   const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`Open Library answered ${response.status}`);

@@ -1,4 +1,9 @@
-import { bookPatchSchema, type Book, type BookPatch } from "./books";
+import {
+  bookPatchSchema,
+  type Book,
+  type BookInput,
+  type BookPatch,
+} from "./books";
 import type { LookupResult } from "./bookLookup";
 import { genreFor, genresFor } from "./genres";
 import { toIsbn13 } from "./isbn";
@@ -176,6 +181,28 @@ export function lookupToFormValues(
     pages: result.pageCount?.toString() ?? "",
     genres: genresFor(result.genres ?? []).join(","),
     coverUrl: result.covers[0]?.url ?? "",
+  };
+}
+
+/**
+ * Turns what a lookup found into a book to save, with the wishlist status:
+ * for a book she wants and does not have yet.
+ *
+ * @param result - What the search found.
+ * @returns The book. Only what the search knows is set (an empty ISBN is left out).
+ */
+export function lookupToWishlistBook(result: LookupResult): BookInput {
+  const genres = genresFor(result.genres ?? []);
+  return {
+    title: result.title,
+    authors: result.authors,
+    status: "wishlist",
+    isbn: result.isbn || undefined,
+    publisher: result.publisher,
+    publishedYear: result.publishedYear,
+    pageCount: result.pageCount,
+    genres: genres.length > 0 ? genres : undefined,
+    coverUrl: result.covers[0]?.url,
   };
 }
 

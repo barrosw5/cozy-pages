@@ -84,6 +84,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Capas (a dela, Google, Open Library); a cor da lombada é tirada uma vez através do nosso servidor
 - [x] Ecrã de pesquisa por ISBN que preenche o livro, avisa de duplicados e não apaga o que ela escreveu
 - [x] Leitor de código de barras com a câmara, com o ISBN escrito à mão como alternativa
+- [x] Procurar um livro pelo nome, e enviá-lo logo para a lista de desejos
 - [ ] Testar no Android e no iPhone
 
 **Feito quando:** adicionas 20 livros dela por ISBN ou câmara e quase todos ficam com título, autor e capa.

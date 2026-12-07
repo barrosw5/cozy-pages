@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { bookInputSchema } from "./books";
 import { demoBooks } from "./demoBooks";
 import {
   bookToFormValues,
   EMPTY_BOOK_FORM,
   fillEmpty,
   lookupToFormValues,
+  lookupToWishlistBook,
   parseBookForm,
 } from "./bookForm";
 
@@ -180,5 +182,40 @@ describe("genres in the form", () => {
       ok: false,
       errors: { genres: true },
     });
+  });
+});
+
+describe("lookupToWishlistBook", () => {
+  it("makes a wishlist book out of what a search found, leaving out what it did not find", () => {
+    expect(
+      lookupToWishlistBook({
+        isbn: "",
+        title: "Dom Casmurro",
+        authors: ["Machado de Assis"],
+        publishedYear: 1899,
+        genres: ["Fiction / Classics"],
+        covers: [{ source: "openlibrary", url: "https://c/1.jpg" }],
+      }),
+    ).toEqual({
+      title: "Dom Casmurro",
+      authors: ["Machado de Assis"],
+      status: "wishlist",
+      isbn: undefined,
+      publisher: undefined,
+      publishedYear: 1899,
+      pageCount: undefined,
+      genres: ["classic"],
+      coverUrl: "https://c/1.jpg",
+    });
+  });
+
+  it("gives a book the rules accept", () => {
+    const input = lookupToWishlistBook({
+      isbn: "9780141439518",
+      title: "Pride and Prejudice",
+      authors: [],
+      covers: [],
+    });
+    expect(bookInputSchema.parse(input).isbn).toBe("9780141439518");
   });
 });

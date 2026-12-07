@@ -84,6 +84,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] Covers (her own, Google, Open Library); the spine colour is taken once through our server
 - [x] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
 - [x] A barcode scanner using the camera, with typing the ISBN as a fallback
+- [x] Find a book by its name, and send it straight to the wishlist
 - [ ] Test on Android and iPhone
 
 **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.

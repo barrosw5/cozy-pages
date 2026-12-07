@@ -272,6 +272,32 @@
       "genresHint": "Escolhe até 10",
       "genresNone": "Escolher géneros",
       "genresPicked": "{count} escolhidos"
+    },
+    "finder": {
+      "label": "Como procurar o livro",
+      "title": "Pelo nome",
+      "isbn": "Pelo ISBN ou código de barras"
+    },
+    "titleSearch": {
+      "title": "Procurar pelo nome",
+      "hint": "Escreve o título (e o autor, se quiseres) e escolhe o livro certo na lista. Ficam preenchidos o título, os autores e a capa, e o que escreveste nunca é substituído. Se o livro ainda não o tens, junta-o logo à lista de desejos.",
+      "label": "Título ou autor",
+      "button": "Procurar",
+      "loading": "A procurar…",
+      "none": "Não encontrei nenhum livro. Experimenta menos palavras, ou preenche o formulário à mão.",
+      "results": "Livros encontrados",
+      "choose": "Escolher",
+      "chooseNamed": "Escolher {title}",
+      "wishlist": "Para a lista de desejos",
+      "wishlistNamed": "Para a lista de desejos: {title}",
+      "wishlisted": "{title} está na tua lista de desejos.",
+      "alreadyHave": "Já tens {title}.",
+      "errors": {
+        "invalid_query": "Escreve pelo menos duas letras.",
+        "unavailable": "Não foi possível falar com os serviços de livros. Tenta de novo, ou preenche o formulário à mão.",
+        "offline": "Estás sem internet. A procura precisa dela, mas podes preencher o formulário à mão.",
+        "unauthorized": "A tua sessão terminou. Entra outra vez."
+      }
     }
   },
   "Errors": {

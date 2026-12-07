@@ -31,6 +31,17 @@ Procura um livro pelo ISBN no Google Books (com a chave só no servidor, `GOOGLE
 - **Exemplo:** `curl -H "Authorization: Bearer $TOKEN" "https://cozy-pages.vercel.app/api/books/lookup?isbn=978-0-14-143951-8"`
 - **Chamadas externas:** `GET https://www.googleapis.com/books/v1/volumes?q=isbn:<isbn13>&maxResults=1&key=...` (a chave tem de ter a Books API ativada no projeto; sem isso a Google responde 403 e a procura segue só na Open Library) e `GET https://openlibrary.org/api/books?bibkeys=ISBN:<isbn13>&format=json&jscmd=data` (sem chave).
 
+### GET /api/books/find
+
+Procura livros por palavras (o título, parte dele, com o autor se quiser) no Google Books (com a chave só no servidor) e na Open Library, para a pessoa escolher o certo numa lista ao adicionar um livro. Ao contrário de `/api/books/search`, devolve vários candidatos e não tenta ter certeza de qual é. A app só pergunta quando a pessoa envia o formulário, nunca a cada tecla (a Open Library pede no máximo um pedido por segundo).
+
+- **Autenticação:** ID token do Firebase (`Authorization: Bearer <token>`)
+- **Pedido:** query `q` (obrigatória, 2 a 200 caracteres)
+- **Respostas:** 200 `{ "results": [{ "isbn": "9780141439518" | "", "title": "...", "authors": ["..."], "publishedYear": 1813, "covers": [{ "source": "google" | "openlibrary", "url": "https://..." }] }] }` com até 8 livros (lista vazia se nada corresponde). O `isbn` é o primeiro válido que o fornecedor indica (em ISBN-13), ou vazio. Só se usam factos e endereços de capas; as sinopses não são devolvidas.
+- **Erros:** 400 `invalid_query` (menos de 2 caracteres), 401 `unauthorized`, 502 `unavailable` (um fornecedor falhou e nenhum outro encontrou nada)
+- **Exemplo:** `curl -H "Authorization: Bearer $TOKEN" "https://cozy-pages.vercel.app/api/books/find?q=pride%20and%20prejudice"`
+- **Chamadas externas:** `GET https://www.googleapis.com/books/v1/volumes?q=<texto>&maxResults=8&printType=books&key=...` e `GET https://openlibrary.org/search.json?q=<texto>&limit=8&fields=title,author_name,cover_i,first_publish_year,isbn` (sem chave).
+
 ### GET /api/books/search
 
 Procura um livro pelo título e pelo autor (Google Books com a chave só no servidor, e Open Library `search.json`), para dar capa aos livros que vieram de uma folha de cálculo. Só aceita uma correspondência certa: o título tem de ser o mesmo (aceita-se um subtítulo depois dele) e, havendo autor, o apelido dele tem de aparecer entre os autores do resultado. Na dúvida, não devolve nada: uma capa errada é pior do que nenhuma.

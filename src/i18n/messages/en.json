@@ -272,6 +272,32 @@
       "genresHint": "Choose up to 10",
       "genresNone": "Choose genres",
       "genresPicked": "{count} chosen"
+    },
+    "finder": {
+      "label": "How to look the book up",
+      "title": "By name",
+      "isbn": "By ISBN or barcode"
+    },
+    "titleSearch": {
+      "title": "Find by name",
+      "hint": "Type the title (and the author, if you like) and choose the right book from the list. The title, authors and cover are filled in, and what you type is never replaced. If you do not own the book yet, add it straight to your wishlist.",
+      "label": "Title or author",
+      "button": "Search",
+      "loading": "Searching…",
+      "none": "No books found. Try fewer words, or fill in the form by hand.",
+      "results": "Books found",
+      "choose": "Choose",
+      "chooseNamed": "Choose {title}",
+      "wishlist": "To the wishlist",
+      "wishlistNamed": "To the wishlist: {title}",
+      "wishlisted": "{title} is on your wishlist.",
+      "alreadyHave": "You already have {title}.",
+      "errors": {
+        "invalid_query": "Type at least two letters.",
+        "unavailable": "The book services could not be reached. Try again, or fill in the form by hand.",
+        "offline": "You are offline. Searching needs internet, but you can still fill in the form by hand.",
+        "unauthorized": "Your session ended. Sign in again."
+      }
     }
   },
   "Errors": {
