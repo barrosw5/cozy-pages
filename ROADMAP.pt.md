@@ -58,6 +58,9 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 ## 6. Biblioteca
 
 - [ ] Adicionar, ver, editar e apagar um livro à mão
+- [ ] Ao clicar num livro em qualquer vista (estante, carrossel ou grelha): a capa aparece à esquerda e um cartão à direita com o título, o ano, a sinopse, a avaliação dela e mais, com um botão "Ver detalhes"
+- [ ] Uma página dedicada a cada livro (`/books/[id]`) onde se pode editar todos os campos
+- [ ] Mudar a ordem dos livros na estante à mão (arrastar um livro para outro sítio) e guardar a ordem dela
 - [ ] Lista com estados de carregamento, vazio e erro, e mudança rápida de estado
 - [ ] Pesquisa (sem acentos e sem maiúsculas), filtros, ordenação e "mostrar mais"
 - [ ] Marcar o que ainda não sincronizou, e testar a edição sem internet

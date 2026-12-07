@@ -58,6 +58,9 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 6. Library
 
 - [ ] Add, view, edit and delete a book by hand
+- [ ] Click a book in any view (shelf, carousel or grid): its cover shows on the left and a card on the right with the title, year, synopsis, her rating and more, plus a "See details" button
+- [ ] A dedicated page for each book (`/books/[id]`) where every field can be edited
+- [ ] Reorder the books on the shelf by hand (drag a book to a new place) and keep her order
 - [ ] A list with loading, empty and error states, and a quick status change
 - [ ] Search (ignoring accents and case), filters, sorting and "show more"
 - [ ] Mark what has not synced yet, and test editing with no Internet
