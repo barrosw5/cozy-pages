@@ -28,6 +28,8 @@ export function Library({
   onUpdateBook,
   onMoveBook,
   pendingIds,
+  detailsHref,
+  embedded = false,
   notice,
   trailing,
 }: {
@@ -43,6 +45,10 @@ export function Library({
   onMoveBook?: (id: string, toIndex: number) => void;
   /** The books with a change the server has not accepted yet. */
   pendingIds?: ReadonlySet<string>;
+  /** Where "See details" goes in a book's card. Defaults to the book's own page; `null` hides it (the demo has no pages). */
+  detailsHref?: string | null;
+  /** Shown inside another page (the home page) instead of filling the screen: it takes the height of its frame and skips the full-screen loading screen. */
+  embedded?: boolean;
   initialView?: LibraryView;
 }) {
   const t = useTranslations("Library");
@@ -68,6 +74,7 @@ export function Library({
   const detailProps = (book: Book) => ({
     book,
     pending: pendingIds?.has(book.id),
+    detailsHref,
     onStatus:
       onUpdateBook &&
       ((status: Book["status"]) => onUpdateBook(book.id, { status })),
@@ -109,7 +116,7 @@ export function Library({
   return (
     <div
       onKeyDown={onKeyDown}
-      className="flex flex-1 flex-col md:h-svh md:overflow-hidden"
+      className={`flex flex-1 flex-col md:overflow-hidden ${embedded ? "md:min-h-0" : "md:h-svh"}`}
     >
       <div className="flex flex-col gap-4 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
         <LibraryFilters
@@ -206,6 +213,7 @@ export function Library({
             detailFor={detailProps}
             canReorder={canReorder}
             onMoveBook={moveBook}
+            intro={!embedded}
           />
         </div>
       )}

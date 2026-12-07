@@ -31,9 +31,9 @@ export function BookPage() {
       onDelete={() => {
         if (!book) return;
         remove(book.id);
-        router.push("/");
+        router.push("/library");
       }}
-      onCancel={() => router.push("/")}
+      onCancel={() => router.push("/library")}
     />
   );
 }

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { Link } from "@/i18n/navigation";
 import { Library } from "./Library";
 
@@ -47,6 +48,7 @@ export function HomeLibrary() {
           >
             {t("addBook")}
           </Link>
+          <LanguageToggle />
           <SignOutButton />
         </>
       }

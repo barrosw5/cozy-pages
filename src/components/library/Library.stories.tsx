@@ -57,7 +57,7 @@ export const OneShelfOpen = meta.story({
   args: { books: sampleBooks.slice(0, 5), defaultOpenId: "2" },
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByRole("article")).toBeVisible(), {
-      timeout: 4000,
+      timeout: 30000,
     });
   },
 });
@@ -116,7 +116,7 @@ export const CardOnTheShelf = meta.story({
   args: { defaultOpenId: "1" },
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByRole("article")).toBeVisible(), {
-      timeout: 4000,
+      timeout: 30000,
     });
     await expect(
       canvas.getByRole("link", { name: /Ver detalhes|See details/ }),
@@ -133,7 +133,7 @@ export const NotSyncedYet = meta.story({
         expect(
           canvas.getByText(/Ainda não sincronizado|Not synced yet/),
         ).toBeVisible(),
-      { timeout: 4000 },
+      { timeout: 30000 },
     );
   },
 });
@@ -169,7 +169,7 @@ export const ChangesStatus = meta.story({
   play: async ({ canvas }) => {
     const owned = await waitFor(
       () => canvas.getByRole("radio", { name: /Tenho|Owned/ }),
-      { timeout: 4000 },
+      { timeout: 30000 },
     );
     await userEvent.click(owned);
     await expect(owned).toBeChecked();
@@ -355,12 +355,12 @@ export const FiltersAndClears = meta.story({
     );
     await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: /Género|Genre/ }));
-    await userEvent.click(canvas.getByRole("option", { name: "Clássico" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Classic" }));
     await waitFor(() =>
       expect(canvas.getAllByRole("listitem")).toHaveLength(
         named(
           sampleBooks.filter(
-            (b) => b.status === "read" && b.genres?.includes("Clássico"),
+            (b) => b.status === "read" && b.genres?.includes("Classic"),
           ),
         ),
       ),

@@ -69,10 +69,10 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 7. Página inicial e SEO
 
-- [ ] Uma página inicial pública que explica o que é a app e para que serve, como uma página de produto, com "Experimentar" e "Entrar"
-- [ ] Se ela já tem sessão iniciada, a página inicial vai logo para a sua biblioteca
-- [ ] Decidir o que é o "Experimentar" (uma demonstração com livros de exemplo e sem conta, ou só o login) e fazê-lo
-- [ ] SEO: título e descrição em cada idioma, `hreflang`, imagem para partilha, `sitemap.xml`, `robots.txt` e dados estruturados, a funcionar no domínio da Vercel
+- [x] Uma página inicial pública que explica o que é a app e para que serve, como uma página de produto, com "Experimentar" e "Entrar"
+- [x] Se ela já tem sessão iniciada, a página inicial vai logo para a sua biblioteca
+- [x] Decidir o que é o "Experimentar" (uma demonstração com livros de exemplo e sem conta, ou só o login) e fazê-lo
+- [x] SEO: título e descrição em cada idioma, `hreflang`, imagem para partilha, `sitemap.xml`, `robots.txt` e dados estruturados, a funcionar no domínio da Vercel
 - [ ] Juntar o site ao Google Search Console e confirmar que fica indexado
 
 **Feito quando:** o Lighthouse SEO está a 100 e o Search Console mostra a página inicial indexada.

@@ -36,6 +36,8 @@ export default defineConfig({
         ],
         test: {
           name: "storybook",
+          // The 3D stories draw with software WebGL on the CI runner, which is several times slower than a PC.
+          testTimeout: 60_000,
           browser: {
             enabled: true,
             headless: true,

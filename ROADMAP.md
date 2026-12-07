@@ -69,10 +69,10 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 7. Home page and SEO
 
-- [ ] A public home page that explains what the app is and what it is for, like a product page, with "Try it" and "Sign in"
-- [ ] If she is already signed in, the home page goes straight to her library
-- [ ] Decide what "Try it" means (a demo with sample books and no account, or just the sign-in) and build it
-- [ ] SEO: title and description in each language, `hreflang`, social share image, `sitemap.xml`, `robots.txt` and structured data, working on the Vercel domain
+- [x] A public home page that explains what the app is and what it is for, like a product page, with "Try it" and "Sign in"
+- [x] If she is already signed in, the home page goes straight to her library
+- [x] Decide what "Try it" means (a demo with sample books and no account, or just the sign-in) and build it
+- [x] SEO: title and description in each language, `hreflang`, social share image, `sitemap.xml`, `robots.txt` and structured data, working on the Vercel domain
 - [ ] Add the site to Google Search Console and check that it gets indexed
 
 **Done when:** Lighthouse SEO is 100 and Search Console shows the home page indexed.

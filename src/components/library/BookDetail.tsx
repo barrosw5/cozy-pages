@@ -15,13 +15,17 @@ export function BookDetail({
   onClose,
   onStatus,
   pending = false,
+  detailsHref,
 }: {
   book: Book;
-  onClose: () => void;
+  /** Called by the Close button. Without it there is no Close button. */
+  onClose?: () => void;
   /** Called when she picks another status. Without it the status is only shown. */
   onStatus?: (status: BookStatus) => void;
   /** Whether a change to this book has not reached the server yet. */
   pending?: boolean;
+  /** Where "See details" goes. Defaults to the book's own page; `null` hides the link. */
+  detailsHref?: string | null;
 }) {
   const t = useTranslations("Library");
   const facts = [
@@ -42,13 +46,15 @@ export function BookDetail({
         <h2 className="font-serif text-2xl font-bold leading-tight">
           {book.title}
         </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className={`${button} shrink-0 text-muted hover:text-foreground`}
-        >
-          {t("closeBook")}
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className={`${button} shrink-0 text-muted hover:text-foreground`}
+          >
+            {t("closeBook")}
+          </button>
+        )}
       </div>
       <p className="font-serif italic text-muted">
         {book.authors.length > 0 ? book.authors.join(", ") : t("noAuthor")}
@@ -108,14 +114,16 @@ export function BookDetail({
           {book.notes}
         </p>
       )}
-      <div className="mt-1 flex flex-wrap items-center gap-2">
-        <Link
-          href={`/books/${encodeURIComponent(book.id)}`}
-          className={`${button} flex items-center bg-accent font-medium text-accent-foreground`}
-        >
-          {t("seeDetails")}
-        </Link>
-      </div>
+      {detailsHref !== null && (
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <Link
+            href={detailsHref ?? `/books/${encodeURIComponent(book.id)}`}
+            className={`${button} flex items-center bg-accent font-medium text-accent-foreground`}
+          >
+            {t("seeDetails")}
+          </Link>
+        </div>
+      )}
     </article>
   );
 }

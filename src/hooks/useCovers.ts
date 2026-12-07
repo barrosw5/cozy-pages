@@ -26,6 +26,8 @@ export function useCovers(books: Book[]): {
   useEffect(() => {
     let alive = true;
     const loader = new TextureLoader();
+    // Covers from other sites (Open Library) can be used as textures only when asked for with CORS.
+    loader.setCrossOrigin("anonymous");
     Promise.all(
       books.map(async (book) => {
         if (!book.coverUrl) return null;
