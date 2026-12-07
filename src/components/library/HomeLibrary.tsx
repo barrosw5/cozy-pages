@@ -102,7 +102,10 @@ export function HomeLibrary() {
       )}
       account={
         <AccountMenu name={name}>
-          <div className="flex items-center justify-between gap-3 px-3 py-1">
+          <div
+            data-keep-open
+            className="flex items-center justify-between gap-3 px-3 py-1"
+          >
             <span className="font-sans text-sm text-muted">
               {t("account.language")}
             </span>

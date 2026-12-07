@@ -54,7 +54,12 @@ export function AccountMenu({
         // A click on an item (a link, or a button) closes the menu; the language switch keeps it open while it slides.
         <div
           onClick={(event) => {
-            if ((event.target as HTMLElement).closest("a,button"))
+            const target = event.target as HTMLElement;
+            // The language switch slides before the page changes, so it keeps the menu open (`data-keep-open`).
+            if (
+              target.closest("a,button") &&
+              !target.closest("[data-keep-open]")
+            )
               disclosure.close();
           }}
           className="absolute right-0 top-full z-30 mt-2 flex min-w-60 origin-top-right animate-menu flex-col gap-1 rounded-card border border-border bg-surface p-1 shadow-xl"

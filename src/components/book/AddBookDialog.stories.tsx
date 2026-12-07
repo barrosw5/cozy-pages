@@ -63,6 +63,15 @@ export const OneScrollAreaAndPinnedButtons = meta.story({
   },
 });
 
+/** Regression: the search forms are not inside the book's form (a form inside a form is invalid HTML; Enter in the search box reloaded the page). */
+export const NoFormInsideAForm = meta.story({
+  play: async ({ canvasElement }) => {
+    const dialog = canvasElement.querySelector("dialog[open]")!;
+    await expect(dialog.querySelectorAll("form form")).toHaveLength(0);
+    await expect(dialog.querySelectorAll("form").length).toBeGreaterThan(1);
+  },
+});
+
 /** Saving a book adds it and closes the dialog. */
 export const SavesABook = meta.story({
   tags: ["!dev"],

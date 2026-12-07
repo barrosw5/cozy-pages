@@ -55,6 +55,28 @@ export const Open = meta.story({
   },
 });
 
+/** Regression: an item marked `data-keep-open` (the language switch, which slides before the page changes) does not close the menu; closing it removed the switch before it could finish, so it did nothing. Other items close it. */
+export const KeepsTheMenuOpenForTheLanguageSwitch = meta.story({
+  tags: ["!dev"],
+  args: {
+    children: (
+      <>
+        <div data-keep-open>
+          <button type="button">Keep</button>
+        </div>
+        <button type="button">Other</button>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(account(canvas));
+    await userEvent.click(canvas.getByRole("button", { name: "Keep" }));
+    await expect(canvas.getByRole("button", { name: "Keep" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Other" }));
+    await expect(canvas.queryByRole("button", { name: "Keep" })).toBeNull();
+  },
+});
+
 /** Escape closes it and puts the focus back on the button. */
 export const EscapeCloses = meta.story({
   tags: ["!dev"],
