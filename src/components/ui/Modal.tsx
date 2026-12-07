@@ -21,6 +21,17 @@ export function Modal({
 }) {
   const t = useTranslations("Ui");
   const dialog = useRef<HTMLDialogElement>(null);
+  const told = useRef(false);
+  // The page is told once, whether it closed by a button (at once) or by Escape (the browser's `close` event).
+  const tell = () => {
+    if (told.current) return;
+    told.current = true;
+    onClose();
+  };
+  const close = () => {
+    dialog.current?.close();
+    tell();
+  };
 
   useEffect(() => {
     const element = dialog.current;
@@ -31,9 +42,9 @@ export function Modal({
     <dialog
       ref={dialog}
       aria-label={title}
-      onClose={onClose}
+      onClose={tell}
       onClick={(event) => {
-        if (event.target === dialog.current) dialog.current?.close();
+        if (event.target === dialog.current) close();
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-xl animate-dialog rounded-card border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-background/80"
     >
@@ -44,7 +55,7 @@ export function Modal({
           </h2>
           <button
             type="button"
-            onClick={() => dialog.current?.close()}
+            onClick={close}
             aria-label={t("close")}
             className={`${buttonStyles.quiet} -mr-2 -mt-1 shrink-0 px-2`}
           >

@@ -35,7 +35,9 @@ export const Closes = meta.story({
     await userEvent.click(
       within(dialog).getByRole("button", { name: /Fechar|Close/ }),
     );
-    await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
+    // Told once, at once; and the dialog is really closed.
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(dialog).not.toHaveAttribute("open"));
   },
 });
 
