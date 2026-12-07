@@ -294,7 +294,7 @@ export function Book3D({
         : !visible
           ? 5
           : open
-            ? 2.6
+            ? 6
             : view === "carousel"
               ? 7
               : 4.5;
