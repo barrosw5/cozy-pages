@@ -46,7 +46,7 @@ export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
               href="/"
               className="rounded-card focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Wordmark nameClassName="max-sm:sr-only" />
+              <Wordmark size="small" nameClassName="max-sm:sr-only" />
             </Link>
             <Link
               href="/login"

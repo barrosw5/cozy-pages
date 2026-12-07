@@ -1,23 +1,16 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Cozypages";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Spines for the share image: colour, height and width, like the shelf on the home page. */
-const SPINES = [
-  ["#2d5a3d", 330, 54],
-  ["#a5452d", 380, 70],
-  ["#d6a23e", 300, 48],
-  ["#2f6b70", 360, 62],
-  ["#25405e", 320, 84],
-  ["#8aa08a", 290, 50],
-  ["#6b4a2f", 350, 60],
-] as const;
+/** The logo, read once from the public folder and put in the image as a data address. */
+const LOGO = `data:image/png;base64,${readFileSync(join(process.cwd(), "public", "logo.png")).toString("base64")}`;
 
 /**
- * The image shown when the home page is shared: the name over a wooden shelf
- * with a row of books, on cream paper.
+ * The image shown when the home page is shared: the name and the logo, on cream paper.
  */
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -26,7 +19,7 @@ export default function OpenGraphImage() {
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
+        alignItems: "center",
         justifyContent: "space-between",
         background: "#f6f0e4",
         padding: 72,
@@ -35,7 +28,7 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div
           style={{
-            fontSize: 96,
+            fontSize: 110,
             fontWeight: 700,
             color: "#1f1a14",
             fontFamily: "serif",
@@ -43,28 +36,19 @@ export default function OpenGraphImage() {
         >
           Cozypages
         </div>
-        <div style={{ fontSize: 36, color: "#5a4f41", fontFamily: "serif" }}>
+        <div
+          style={{
+            fontSize: 38,
+            color: "#5a4f41",
+            fontFamily: "serif",
+            maxWidth: 460,
+          }}
+        >
           Your books, on a shelf of your own
         </div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 6,
-            paddingLeft: 24,
-          }}
-        >
-          {SPINES.map(([color, height, width]) => (
-            <div
-              key={color}
-              style={{ background: color, height, width, borderRadius: 3 }}
-            />
-          ))}
-        </div>
-        <div style={{ height: 28, background: "#7a5638", borderRadius: 4 }} />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- this is an image for a share card, not a page */}
+      <img src={LOGO} width={464} height={417} alt="" />
     </div>,
     size,
   );
