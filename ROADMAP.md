@@ -85,8 +85,6 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
 - [x] A barcode scanner using the camera, with typing the ISBN as a fallback
 - [x] Find a book by its name, and send it straight to the wishlist
-- [ ] Test on Android and iPhone
-
 **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.
 
 ## 9. Import and backup
@@ -116,7 +114,6 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 - [x] Manifest, icons and install to the home screen
 - [x] A service worker that lets the app open with no Internet and says when a new version is ready
-- [ ] Test in airplane mode, with two devices and with an edit conflict
 
 **Done when:** the installed app opens and works offline on her phone and yours.
 
@@ -125,9 +122,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] End-to-end tests with Playwright against the emulators (a real sign-in, adding, editing and deleting books, the list, the statistics, the shared wishlist, offline edits, accessibility with axe; they run in the CI)
 - [x] Security review of the rules and the build: every rule explained and tested in `docs/SECURITY.md`, a check that no server secret reaches the browser, security headers
 - [x] API keys: the Books key only works for the Books API and lives on the server; the Firebase browser key is public by design and is not restricted by site (that broke sign-in): the rules and App Check protect the data (see `docs/SECURITY.md`)
-- [ ] Set a daily quota for the Books API and a budget alert, in the Google Cloud console (the steps are in `docs/SECURITY.md`)
 - [x] App Check in the code (reCAPTCHA v3, off until `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is set)
-- [ ] Register the app in App Check and turn enforcement on, after watching its metrics (see `docs/SECURITY.md`)
 - [x] Accessibility and error handling: pages for errors and for pages that do not exist (never a blank screen), a `main` and an `h1` on every page, and the 3D shelf falling back to a list when it cannot be drawn
 
 **Done when:** CI is green and you can explain every rule in `firestore.rules`.
