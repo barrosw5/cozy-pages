@@ -23,7 +23,7 @@ const meta = preview.meta({
 });
 
 const field = (canvas: { getByRole: (r: string, o?: object) => HTMLElement }) =>
-  canvas.getByRole("textbox", { name: "ISBN" });
+  canvas.getByRole("textbox", { name: /ISBN para procurar|ISBN to look up/ });
 const search = (canvas: {
   getByRole: (r: string, o?: object) => HTMLElement;
 }) => canvas.getByRole("button", { name: /Procurar|Look up/ });

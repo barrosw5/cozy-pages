@@ -147,6 +147,24 @@ describe("what a book may contain", () => {
     await assertFails(create({ ...validBook, spineColor: "#2D5A3D" }));
   });
 
+  it("accepts a cover picture chosen from her device, and refuses anything else in that field", async () => {
+    const picture = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
+    await assertSucceeds(create({ ...validBook, coverImage: picture }));
+    await assertFails(
+      create({ ...validBook, coverImage: "https://example.com/a.jpg" }),
+    );
+    await assertFails(
+      create({ ...validBook, coverImage: "data:text/html;base64,PGI+" }),
+    );
+    await assertFails(create({ ...validBook, coverImage: 42 }));
+    await assertFails(
+      create({
+        ...validBook,
+        coverImage: `data:image/jpeg;base64,${"A".repeat(200_000)}`,
+      }),
+    );
+  });
+
   it("rejects genres that are not a short list", async () => {
     await assertFails(create({ ...validBook, genres: "Novel" }));
     await assertFails(

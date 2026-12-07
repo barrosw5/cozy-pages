@@ -62,6 +62,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **A espessura segue as páginas.** Um livro de 1000 páginas tem cerca de 3 vezes a espessura de um de 100 (`bookThickness`, com limites). O número de páginas é um campo que se pode pôr à mão. Sem ele, a espessura sai do título. As prateleiras enchem-se pela espessura real dos livros.
 - Cada livro é uma caixa de verdade: duas capas, uma lombada e um bloco de páginas. De pé mostra a lombada, com o título de lado a ler para baixo, como numa lombada real. Quando a prateleira não está cheia, o último livro encosta-se ao anterior.
 - **A cor da lombada vem da capa.** O livro guarda `coverUrl` (a imagem) e `spineColor` (a cor dominante, tirada uma vez por `spineColorFromImage`), por isso a lombada fica certa mesmo sem internet. Sem capa, a lombada usa uma cor da paleta (`spine-*`) escolhida pelo título, e a capa é lisa: cor, título e autor, sem enfeites.
+- **Capa escolhida no aparelho:** além do endereço (`coverUrl`), um livro pode ter `coverImage`: uma imagem do aparelho (ou tirada com a câmara no telemóvel), reduzida para no máximo 600 px de altura e guardada como JPEG dentro do próprio livro (até 200 000 caracteres, validado pelas regras). Não precisa de outro serviço, funciona sem internet, é lida diretamente para a cor da lombada e para a textura 3D (sem CORS), e tem prioridade sobre o endereço.
 - Limite do navegador: só se lêem os píxeis de imagens do mesmo domínio ou com CORS. As capas da Google Books não têm CORS, por isso nesse caso a cor tem de ser tirada no servidor (passo 8).
 - A parede, a madeira e os livros são materiais com cor fixa (tokens `wall`, `wood`, `spine-*`): é a luz que os muda.
 - A cena só desenha quando algo muda (`frameloop="demand"`), respeita `prefers-reduced-motion` (os livros vão para o sítio sem animar) e é invisível para leitores de ecrã: cada livro tem um botão real escondido, por isso o teclado funciona igual.
@@ -93,3 +94,12 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Cursor:** tudo o que se carrega mostra a mãozinha (regra global em `globals.css`) e o que está desativado mostra o cursor de "não permitido".
 - **"Experimentar":** `/try` abre a biblioteca verdadeira com livros de exemplo, sem conta; o que se muda não fica guardado.
 - **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
+
+## Formulário do livro (adicionar e editar)
+
+- **Ideia:** o livro aparece enquanto o preenches. À esquerda, a capa e a lombada lado a lado, em cima de uma tábua, como vão ficar na estante: o título e o autor entram na capa e na lombada, as páginas engrossam a lombada e a cor da lombada vem da capa (`BookPreview`, `Spine`). No telemóvel a pré-visualização vem primeiro.
+- **Ordem:** procurar por ISBN ou câmara (só ao adicionar), depois "O livro" (título, autores, ano, páginas, editora, ISBN, géneros) e "Na tua estante" (estado, avaliação, sinopse, notas). Os campos curtos ficam lado a lado; cada grupo tem um título e um traço fino.
+- **Escolhas em vez de listas:** o estado são quatro botões (os mesmos do cartão do livro: `StatusChips`) e a avaliação são cinco estrelas que se carregam (`RatingInput`), ambos grupos de rádio acessíveis pelo teclado.
+- **Capa:** o botão "Escolher uma imagem" fica logo abaixo da pré-visualização; o endereço de uma imagem fica escondido atrás de "Usar o endereço de uma imagem", e abre sozinho quando já há um endereço.
+- **Guardar sempre à mão:** a barra com "Guardar" e "Cancelar" fica colada ao fundo do ecrã, por isso não é preciso descer o formulário todo. Se houver campos errados, diz que estão assinalados.
+- **Campos:** fundo de superfície (destacam-se da página), texto de 16 px (o teclado do telemóvel não faz zoom), teclado numérico em ano, páginas e ISBN.

@@ -82,7 +82,6 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Validar e converter ISBN (10 ↔ 13)
 - [x] Route handler que consulta a Google Books com a chave só no servidor, protegido para só utilizadores com sessão
 - [x] Capas (a dela, Google, Open Library); a cor da lombada é tirada uma vez através do nosso servidor
-- [ ] A PORBASE para as editoras, se der
 - [x] Ecrã de pesquisa por ISBN que preenche o livro, avisa de duplicados e não apaga o que ela escreveu
 - [x] Leitor de código de barras com a câmara, com o ISBN escrito à mão como alternativa
 - [ ] Testar no Android e no iPhone

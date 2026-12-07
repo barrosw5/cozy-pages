@@ -171,7 +171,6 @@
     "saved": "Saved",
     "newTitle": "Add a book",
     "editTitle": "Edit {title}",
-    "noRating": "No rating",
     "loading": "Opening the book…",
     "notFound": "This book is not in your library.",
     "delete": "Delete book",
@@ -189,12 +188,10 @@
       "genres": "Genres",
       "synopsis": "Synopsis",
       "rating": "My rating",
-      "notes": "My notes",
-      "coverUrl": "Cover image address"
+      "notes": "My notes"
     },
     "hints": {
-      "list": "Separate with commas",
-      "coverUrl": "A web address that starts with https://"
+      "list": "Separate with commas"
     },
     "errors": {
       "title": "Write a title (up to 300 characters).",
@@ -208,11 +205,12 @@
       "synopsis": "The synopsis is too long (up to 5000 characters).",
       "rating": "Choose a rating from 1 to 5, or none.",
       "notes": "The notes are too long (up to 5000 characters).",
-      "coverUrl": "Enter a web address that starts with http:// or https://."
+      "coverUrl": "Enter a web address that starts with http:// or https://.",
+      "coverImage": "The picture could not be used."
     },
     "lookup": {
       "title": "Add by ISBN",
-      "isbnLabel": "ISBN",
+      "isbnLabel": "ISBN to look up",
       "button": "Look up",
       "scan": "Scan the barcode",
       "closeScan": "Close the scanner",
@@ -227,7 +225,8 @@
         "unavailable": "The book services could not be reached. Try again, or fill in the form by hand.",
         "offline": "You are offline. Looking up needs internet, but you can still fill in the form by hand.",
         "unauthorized": "Your session ended. Sign in again."
-      }
+      },
+      "noCoverFound": "No cover was found: you can choose a picture from your device below."
     },
     "scanner": {
       "label": "Camera view for scanning a barcode",
@@ -240,6 +239,38 @@
     "duplicate": {
       "warning": "You already have “{title}” in your library.",
       "open": "Open it"
+    },
+    "cover": {
+      "legend": "Cover",
+      "choose": "Choose a picture",
+      "change": "Choose another picture",
+      "remove": "Remove the picture",
+      "hint": "A photo or an image from your device. On a phone you can take the photo now.",
+      "ownWins": "Your picture is used instead of the address below.",
+      "failed": "This file could not be used as a picture. Choose a photo or an image.",
+      "urlLabel": "Address of the image",
+      "urlInvalid": "Enter a web address that starts with http:// or https://.",
+      "addressToggle": "Use an image address instead"
+    },
+    "sections": {
+      "book": "The book",
+      "shelf": "On your shelf"
+    },
+    "preview": {
+      "label": "How the book will look",
+      "caption": "How it will stand on the shelf",
+      "untitled": "Untitled"
+    },
+    "rating": {
+      "clear": "Clear rating"
+    },
+    "errorsSummary": "Some fields need a look: they are marked above."
+  },
+  "Errors": {
+    "write": {
+      "refused": "A change could not be saved: the database refused it. If this keeps happening, the database rules may be out of date.",
+      "failed": "A change could not be saved. Check your connection and try again.",
+      "dismiss": "Dismiss"
     }
   }
 }

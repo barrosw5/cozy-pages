@@ -171,7 +171,6 @@
     "saved": "Guardado",
     "newTitle": "Adicionar um livro",
     "editTitle": "Editar {title}",
-    "noRating": "Sem avaliação",
     "loading": "A abrir o livro…",
     "notFound": "Este livro não está na tua biblioteca.",
     "delete": "Apagar livro",
@@ -189,12 +188,10 @@
       "genres": "Géneros",
       "synopsis": "Sinopse",
       "rating": "A minha avaliação",
-      "notes": "As minhas notas",
-      "coverUrl": "Endereço da imagem da capa"
+      "notes": "As minhas notas"
     },
     "hints": {
-      "list": "Separa com vírgulas",
-      "coverUrl": "Um endereço web que começa por https://"
+      "list": "Separa com vírgulas"
     },
     "errors": {
       "title": "Escreve um título (até 300 caracteres).",
@@ -208,11 +205,12 @@
       "synopsis": "A sinopse é demasiado longa (até 5000 caracteres).",
       "rating": "Escolhe uma avaliação de 1 a 5, ou nenhuma.",
       "notes": "As notas são demasiado longas (até 5000 caracteres).",
-      "coverUrl": "Indica um endereço web que começa por http:// ou https://."
+      "coverUrl": "Indica um endereço web que começa por http:// ou https://.",
+      "coverImage": "Não foi possível usar a imagem."
     },
     "lookup": {
       "title": "Adicionar por ISBN",
-      "isbnLabel": "ISBN",
+      "isbnLabel": "ISBN para procurar",
       "button": "Procurar",
       "scan": "Ler o código de barras",
       "closeScan": "Fechar o leitor",
@@ -227,7 +225,8 @@
         "unavailable": "Não foi possível falar com os serviços de livros. Tenta de novo, ou preenche o formulário à mão.",
         "offline": "Estás sem ligação. Procurar precisa de internet, mas podes preencher o formulário à mão.",
         "unauthorized": "A tua sessão terminou. Entra de novo."
-      }
+      },
+      "noCoverFound": "Não encontrei capa: podes escolher uma imagem do teu aparelho mais abaixo."
     },
     "scanner": {
       "label": "Imagem da câmara para ler um código de barras",
@@ -240,6 +239,38 @@
     "duplicate": {
       "warning": "Já tens “{title}” na tua biblioteca.",
       "open": "Abrir"
+    },
+    "cover": {
+      "legend": "Capa",
+      "choose": "Escolher uma imagem",
+      "change": "Escolher outra imagem",
+      "remove": "Remover a imagem",
+      "hint": "Uma fotografia ou uma imagem do teu aparelho. No telemóvel podes tirar a fotografia agora.",
+      "ownWins": "A tua imagem é usada em vez do endereço abaixo.",
+      "failed": "Não foi possível usar este ficheiro como imagem. Escolhe uma fotografia ou uma imagem.",
+      "urlLabel": "Endereço da imagem",
+      "urlInvalid": "Indica um endereço web que começa por http:// ou https://.",
+      "addressToggle": "Usar o endereço de uma imagem"
+    },
+    "sections": {
+      "book": "O livro",
+      "shelf": "Na tua estante"
+    },
+    "preview": {
+      "label": "Como o livro vai ficar",
+      "caption": "Como vai ficar na estante",
+      "untitled": "Sem título"
+    },
+    "rating": {
+      "clear": "Tirar a avaliação"
+    },
+    "errorsSummary": "Alguns campos precisam de atenção: estão assinalados acima."
+  },
+  "Errors": {
+    "write": {
+      "refused": "Não foi possível guardar uma alteração: a base de dados recusou-a. Se continuar a acontecer, as regras da base de dados podem estar desatualizadas.",
+      "failed": "Não foi possível guardar uma alteração. Verifica a ligação e tenta de novo.",
+      "dismiss": "Fechar"
     }
   }
 }

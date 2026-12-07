@@ -22,6 +22,7 @@ export const BOOK_LIMITS = {
   synopsis: 5000,
   rating: 5,
   coverUrl: 2000,
+  coverImage: 200_000,
   genre: 60,
   genres: 10,
   pageCount: 100000,
@@ -64,6 +65,13 @@ const bookFields = {
   coverUrl: z
     .url({ protocol: /^https?$/ })
     .max(BOOK_LIMITS.coverUrl)
+    .optional(),
+  // A cover she chose from her own device: a small picture kept inside the book (a data address),
+  // so it needs no other service and works offline. It wins over `coverUrl`.
+  coverImage: z
+    .string()
+    .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/)
+    .max(BOOK_LIMITS.coverImage)
     .optional(),
   spineColor: z
     .string()

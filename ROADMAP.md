@@ -82,7 +82,6 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] Validate and convert ISBNs (10 ↔ 13)
 - [x] A route handler that asks Google Books with the key kept on the server, open only to signed-in users
 - [x] Covers (her own, Google, Open Library); the spine colour is taken once through our server
-- [ ] PORBASE for publishers, if it works
 - [x] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
 - [x] A barcode scanner using the camera, with typing the ISBN as a fallback
 - [ ] Test on Android and iPhone

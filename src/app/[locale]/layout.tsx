@@ -3,6 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { WriteErrorNotice } from "@/components/shared/WriteErrorNotice";
 import { AuthProvider } from "@/hooks/useAuth";
 import { routing } from "@/i18n/routing";
 import { SkyProvider } from "@/hooks/useSky";
@@ -57,7 +58,10 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
           <SkyProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              {children}
+              <WriteErrorNotice />
+            </AuthProvider>
           </SkyProvider>
         </NextIntlClientProvider>
       </body>

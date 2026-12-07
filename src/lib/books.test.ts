@@ -152,6 +152,35 @@ describe("cover fields", () => {
   });
 });
 
+describe("coverImage", () => {
+  const picture = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
+
+  it("accepts a small picture as a data address", () => {
+    expect(
+      bookInputSchema.parse({ title: "x", coverImage: picture }),
+    ).toMatchObject({
+      coverImage: picture,
+    });
+  });
+
+  it("refuses other addresses, other file types and pictures that are too big", () => {
+    for (const coverImage of [
+      "https://example.com/a.jpg",
+      "data:text/html;base64,PGI+",
+      "data:image/svg+xml;base64,PHN2Zz4=",
+      `data:image/png;base64,${"A".repeat(200_000)}`,
+    ]) {
+      expect(() => bookInputSchema.parse({ title: "x", coverImage })).toThrow();
+    }
+  });
+
+  it("lets a patch remove the picture", () => {
+    expect(parseBookPatch({ coverImage: undefined })).toHaveProperty(
+      "coverImage",
+    );
+  });
+});
+
 describe("synopsis, rating and position", () => {
   it("accepts them", () => {
     expect(

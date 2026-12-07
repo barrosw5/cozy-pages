@@ -23,7 +23,7 @@ service cloud.firestore {
     function isValidBook(book) {
       return book.keys().hasOnly([
           'title', 'authors', 'status', 'isbn', 'publisher',
-          'publishedYear', 'pageCount', 'notes', 'coverUrl', 'spineColor', 'genres',
+          'publishedYear', 'pageCount', 'notes', 'coverUrl', 'coverImage', 'spineColor', 'genres',
           'synopsis', 'rating', 'position',
           'createdAt', 'updatedAt'
         ])
@@ -42,6 +42,7 @@ service cloud.firestore {
         && (!('position' in book) || book.position is number)
         && (!('genres' in book) || (book.genres is list && book.genres.size() <= 10))
         && (!('coverUrl' in book) || (book.coverUrl is string && book.coverUrl.matches('^https?://.*') && book.coverUrl.size() <= 2000))
+        && (!('coverImage' in book) || (book.coverImage is string && book.coverImage.matches('^data:image/(jpeg|png|webp);base64,.*') && book.coverImage.size() <= 200000))
         && (!('spineColor' in book) || (book.spineColor is string && book.spineColor.matches('^#[0-9a-f]{6}$')));
     }
   }

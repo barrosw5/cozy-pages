@@ -34,7 +34,7 @@ It started as a throwaway prototype that proved the idea on a real phone: sign-i
 
 - **Stack:** Next.js (App Router) + React + TypeScript in `strict` mode, Tailwind CSS, Firebase (Auth and Firestore), hosted on Vercel.
 - **Why Firebase and not Supabase:** the one thing the app must do well is work offline in a bookshop, and Firestore does that with a few lines of config (local cache, queued writes, several tabs, sync on reconnect). With Supabase it would be a whole extra project. The weak points (no full-text search, no joins) barely matter for one person's library, and the repository layer keeps a later switch to weeks of work, not a rewrite.
-- **Why Vercel for the app:** route handlers give us server code for free, so the Google Books key stays on the server and the national library (PORBASE), which a browser cannot call, becomes possible. Firebase only provides Auth and Firestore.
+- **Why Vercel for the app:** route handlers give us server code for free, so the Google Books key stays on the server and book lookups and cover pictures can go through our own endpoints. Firebase only provides Auth and Firestore.
 - **Layers:** `page.tsx` → component → hook → `src/lib/`. A page is an empty shell that only assembles components. A component shows data and sends events, and calls its own hook for state and logic. `src/lib/` knows nothing about React and is the only place that touches Firestore.
 - **Validated data:** everything that comes from outside (Google, CSV, Firestore) is parsed with `zod`.
 - **Bilingual from the start:** `next-intl` with `/pt` and `/en` routes. No text is written inside components, and a test fails if the two message files do not have the same keys.

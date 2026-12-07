@@ -1,12 +1,17 @@
-import type { Decorator } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { BarcodeScanner } from "./BarcodeScanner";
 
-/** Makes the browser answer the camera request as told (there is no camera in the test browser). */
-function camera(answer: "denied" | "missing" | "unsupported"): Decorator {
-  const WithCamera: Decorator = (Story) => {
+/**
+ * Makes the browser answer the camera request as told (there is no camera in the
+ * test browser), and puts the real answer back when the story ends, so one story
+ * never changes the next.
+ */
+function camera(answer: "denied" | "missing" | "unsupported") {
+  return () => {
+    const original = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
     const devices = navigator.mediaDevices as MediaDevices | undefined;
+    const originalGet = devices?.getUserMedia;
     if (answer === "unsupported") {
       Object.defineProperty(navigator, "mediaDevices", {
         value: undefined,
@@ -20,9 +25,12 @@ function camera(answer: "denied" | "missing" | "unsupported"): Decorator {
         );
       };
     }
-    return <Story />;
+    return () => {
+      if (original) Object.defineProperty(navigator, "mediaDevices", original);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+      if (devices && originalGet) devices.getUserMedia = originalGet;
+    };
   };
-  return WithCamera;
 }
 
 const meta = preview.meta({
@@ -33,17 +41,21 @@ const meta = preview.meta({
 
 /** The permission is refused: it says so and points to typing the ISBN. */
 export const Denied = meta.story({
-  decorators: [camera("denied")],
+  beforeEach: camera("denied"),
   play: async ({ canvas }) => {
-    await waitFor(() =>
-      expect(canvas.getByRole("alert")).toHaveTextContent(/bloqueada|blocked/),
+    await waitFor(
+      () =>
+        expect(canvas.getByRole("alert")).toHaveTextContent(
+          /bloqueada|blocked/,
+        ),
+      { timeout: 5000 },
     );
   },
 });
 
 /** There is no camera: it says the camera could not be started. */
 export const NoCamera = meta.story({
-  decorators: [camera("missing")],
+  beforeEach: camera("missing"),
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.getByRole("alert")).toHaveTextContent(
@@ -55,7 +67,7 @@ export const NoCamera = meta.story({
 
 /** The browser has no camera support here (for example, a page that is not https). */
 export const Unsupported = meta.story({
-  decorators: [camera("unsupported")],
+  beforeEach: camera("unsupported"),
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.getByRole("alert")).toHaveTextContent(

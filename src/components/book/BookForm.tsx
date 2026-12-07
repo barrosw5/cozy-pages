@@ -2,12 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
+import { StatusChips } from "@/components/shared/StatusChips";
+import { BookPreview } from "./BookPreview";
+import { CoverField } from "./CoverField";
+import { RatingInput } from "./RatingInput";
 import { useBookForm, type BookFormState } from "@/hooks/useBookForm";
 import type { BookFormField, BookFormValues } from "@/lib/bookForm";
 import { bookStatusSchema, type BookPatch } from "@/lib/books";
 
 const control =
-  "min-h-11 w-full rounded-card border border-border bg-background px-3 font-sans text-foreground focus-visible:ring-2 focus-visible:ring-accent aria-invalid:border-danger";
+  "min-h-11 w-full rounded-card border border-border bg-surface px-3 font-sans text-base text-foreground focus-visible:ring-2 focus-visible:ring-accent aria-invalid:border-danger";
 
 /** One field: its label, the control and, when it is wrong, the reason. */
 function Field({
@@ -31,7 +35,7 @@ function Field({
   const messageId = `${id}-message`;
   return (
     <div className="flex flex-col gap-1" data-field={field}>
-      <label htmlFor={id} className="font-sans text-sm text-muted">
+      <label htmlFor={id} className="font-sans text-sm text-foreground">
         {label}
       </label>
       {children({
@@ -52,11 +56,29 @@ function Field({
   );
 }
 
+/** A titled part of the form, set off from the next by a hairline. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex flex-col gap-4 border-t border-border pt-6 first:border-t-0 first:pt-0"
+    >
+      <h2 id={id} className="font-serif text-2xl font-bold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 /**
- * The fields of the book form, for a form whose state lives in the page (the page that adds a
- * book fills it from a lookup). The form of a book, to add a new one or to edit all the fields of one. It
- * checks the fields when she saves and says which ones are wrong. It only
- * shows fields and sends the checked data; the rules are in `lib/bookForm`.
+ * The book form, to add a new book or to edit all the fields of one, for a form
+ * whose state lives in the page (the page that adds a book fills it from a lookup).
+ * It has the book itself on the side (cover and spine, changing as she types), the
+ * fields in two groups, and Save and Cancel always within reach at the bottom.
+ * It checks the fields when she saves and says which ones are wrong. It only shows
+ * fields and sends the checked data; the rules are in `lib/bookForm`.
  */
 export function BookFields({
   form,
@@ -68,15 +90,20 @@ export function BookFields({
   onCancel: () => void;
 }) {
   const t = useTranslations("Book");
-  const library = useTranslations("Library");
+  const statusName = useId();
   const error = (field: BookFormField) =>
     form.errors[field] ? t(`errors.${field}`) : undefined;
-  const text = (field: BookFormField, label: string, hint?: string) => (
-    <Field field={field} label={label} hint={hint} error={error(field)}>
+  const text = (
+    field: BookFormField,
+    label: string,
+    options: { hint?: string; inputMode?: "numeric" | "url" } = {},
+  ) => (
+    <Field field={field} label={label} hint={options.hint} error={error(field)}>
       {(props) => (
         <input
           {...props}
           type="text"
+          inputMode={options.inputMode}
           value={form.values[field]}
           onChange={(event) => form.change(field, event.target.value)}
           className={control}
@@ -102,68 +129,87 @@ export function BookFields({
     <form
       onSubmit={form.submit}
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-8"
       aria-label={t("formLabel")}
     >
-      {text("title", t("fields.title"))}
-      {text("authors", t("fields.authors"), t("hints.list"))}
-      <Field field="status" label={t("fields.status")} error={error("status")}>
-        {(props) => (
-          <select
-            {...props}
-            value={form.values.status}
-            onChange={(event) => form.change("status", event.target.value)}
-            className={control}
-          >
-            {bookStatusSchema.options.map((status) => (
-              <option key={status} value={status}>
-                {library(`status.${status}`)}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {text("year", t("fields.year"))}
-        {text("pages", t("fields.pages"))}
-        {text("isbn", t("fields.isbn"))}
-        {text("publisher", t("fields.publisher"))}
+      <div className="grid gap-8 lg:grid-cols-3 lg:gap-12">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+          <BookPreview values={form.values} />
+          <CoverField
+            url={form.values.coverUrl}
+            image={form.values.coverImage}
+            urlInvalid={form.errors.coverUrl === true}
+            onUrl={(url) => form.change("coverUrl", url)}
+            onImage={(image) => form.change("coverImage", image)}
+          />
+        </div>
+        <div className="flex flex-col gap-8 lg:col-span-2">
+          <Group title={t("sections.book")}>
+            {text("title", t("fields.title"))}
+            {text("authors", t("fields.authors"), { hint: t("hints.list") })}
+            <div className="grid grid-cols-2 gap-4">
+              {text("year", t("fields.year"), { inputMode: "numeric" })}
+              {text("pages", t("fields.pages"), { inputMode: "numeric" })}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {text("publisher", t("fields.publisher"))}
+              {text("isbn", t("fields.isbn"), { inputMode: "numeric" })}
+            </div>
+            {text("genres", t("fields.genres"), { hint: t("hints.list") })}
+          </Group>
+          <Group title={t("sections.shelf")}>
+            <div className="flex flex-col gap-2">
+              <p className="font-sans text-sm text-muted">
+                {t("fields.status")}
+              </p>
+              <StatusChips
+                name={statusName}
+                label={t("fields.status")}
+                value={bookStatusSchema
+                  .catch("owned")
+                  .parse(form.values.status)}
+                onChange={(status) => form.change("status", status)}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="font-sans text-sm text-muted">
+                {t("fields.rating")}
+              </p>
+              <RatingInput
+                label={t("fields.rating")}
+                value={form.values.rating}
+                onChange={(rating) => form.change("rating", rating)}
+              />
+              {error("rating") && (
+                <p role="alert" className="font-sans text-sm text-danger">
+                  {error("rating")}
+                </p>
+              )}
+            </div>
+            {area("synopsis", t("fields.synopsis"))}
+            {area("notes", t("fields.notes"))}
+          </Group>
+        </div>
       </div>
-      {text("genres", t("fields.genres"), t("hints.list"))}
-      <Field field="rating" label={t("fields.rating")} error={error("rating")}>
-        {(props) => (
-          <select
-            {...props}
-            value={form.values.rating}
-            onChange={(event) => form.change("rating", event.target.value)}
-            className={control}
-          >
-            <option value="">{t("noRating")}</option>
-            {[1, 2, 3, 4, 5].map((stars) => (
-              <option key={stars} value={stars}>
-                {library("ratingValue", { rating: stars })}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      {area("synopsis", t("fields.synopsis"))}
-      {area("notes", t("fields.notes"))}
-      {text("coverUrl", t("fields.coverUrl"), t("hints.coverUrl"))}
-      <div className="flex flex-wrap gap-2">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-background px-4 py-3 md:-mx-8 md:px-8">
         <button
           type="submit"
-          className="min-h-11 rounded-card bg-accent px-4 font-sans text-sm font-medium text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent"
+          className="min-h-11 rounded-card bg-accent px-6 font-sans text-base font-medium text-accent-foreground transition-colors duration-(--duration-open) hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
         >
           {submitLabel}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-11 rounded-card border border-border px-4 font-sans text-sm hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent"
+          className="min-h-11 rounded-card border border-border px-5 font-sans text-base transition-colors duration-(--duration-open) hover:border-foreground focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
         >
           {t("cancel")}
         </button>
+        {Object.keys(form.errors).length > 0 && (
+          <p role="status" className="font-sans text-sm text-danger">
+            {t("errorsSummary")}
+          </p>
+        )}
       </div>
     </form>
   );

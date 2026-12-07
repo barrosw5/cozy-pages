@@ -1,4 +1,5 @@
 import type { Book } from "@/lib/books";
+import { coverSource } from "@/lib/cover";
 import { readableTextOn } from "@/lib/color";
 import { spineLook, type SpineColor } from "@/lib/spine";
 
@@ -51,7 +52,7 @@ export function BookCover({
 }: {
   book: Pick<
     Book,
-    "title" | "authors" | "pageCount" | "coverUrl" | "spineColor"
+    "title" | "authors" | "pageCount" | "coverUrl" | "coverImage" | "spineColor"
   >;
   /** A cover shown small (a few in a row): the text and the padding shrink with it. */
   small?: boolean;
@@ -59,11 +60,12 @@ export function BookCover({
   const frame =
     "relative aspect-2/3 w-full overflow-hidden rounded-card shadow-lg";
 
-  if (book.coverUrl) {
+  const source = coverSource(book);
+  if (source) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites
       <img
-        src={book.coverUrl}
+        src={source}
         alt=""
         aria-hidden="true"
         draggable={false}

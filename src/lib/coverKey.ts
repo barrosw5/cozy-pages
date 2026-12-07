@@ -1,4 +1,5 @@
 import type { Book } from "./books";
+import { coverSource } from "./cover";
 
 /**
  * A text that changes only when the set of covers changes (a book added or
@@ -11,7 +12,11 @@ import type { Book } from "./books";
  */
 export function coverKey(books: readonly Book[]): string {
   return books
-    .map((book) => `${book.id}:${book.coverUrl ?? ""}`)
+    .map((book) => {
+      const source = coverSource(book) ?? "";
+      // A picture from her device is long: its size and last characters tell a changed one apart.
+      return `${book.id}:${source.length > 300 ? `${source.length}${source.slice(-24)}` : source}`;
+    })
     .sort()
     .join("|");
 }

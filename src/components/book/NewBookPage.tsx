@@ -8,7 +8,7 @@ import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { EMPTY_BOOK_FORM, lookupToFormValues } from "@/lib/bookForm";
 import { findDuplicate } from "@/lib/duplicates";
-import { spineColorFor } from "@/lib/spineColorFor";
+import { spineColorForCover } from "@/lib/spineColorFor";
 import { BookFields } from "./BookForm";
 import { IsbnLookup } from "./IsbnLookup";
 
@@ -28,10 +28,9 @@ export function NewBookPage() {
   const form = useBookForm(EMPTY_BOOK_FORM, (value) => {
     const id = add({ ...value, title: value.title ?? "" });
     if (!id) return;
-    const cover = value.coverUrl;
     // The spine takes the colour of the cover, once, and the book keeps it (so it works offline).
-    if (cover) {
-      void spineColorFor(cover).then((spineColor) => {
+    if (value.coverImage || value.coverUrl) {
+      void spineColorForCover(value).then((spineColor) => {
         if (spineColor) update(id, { spineColor });
       });
     }
@@ -46,7 +45,7 @@ export function NewBookPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
       <div className="flex items-center justify-between">
         <Link
           href="/library"
@@ -56,9 +55,10 @@ export function NewBookPage() {
         </Link>
         <LanguageToggle />
       </div>
-      <h1 className="font-serif text-3xl font-bold leading-tight">
+      <h1 className="font-serif text-4xl font-bold leading-tight text-balance">
         {t("newTitle")}
       </h1>
+      <div aria-hidden="true" className="foil-rule" />
       <IsbnLookup
         onFound={(result) => {
           form.fillEmpty(lookupToFormValues(result));
