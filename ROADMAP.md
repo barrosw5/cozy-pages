@@ -122,10 +122,12 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 13. Quality and security
 
-- [ ] End-to-end tests with Playwright against the emulators
-- [ ] Security review: rules, restricted keys, no secrets in the build
-- [ ] App Check, a budget alert and a daily quota for the Books API
-- [ ] Accessibility and error handling (never a blank screen)
+- [x] End-to-end tests with Playwright against the emulators (a real sign-in, adding, editing and deleting books, the list, the statistics, the shared wishlist, offline edits, accessibility with axe; they run in the CI)
+- [x] Security review of the rules and the build: every rule explained and tested in `docs/SECURITY.md`, a check that no server secret reaches the browser, security headers
+- [ ] Restrict the API keys, set a daily quota for the Books API and a budget alert, in the Google Cloud console (the steps are in `docs/SECURITY.md`)
+- [x] App Check in the code (reCAPTCHA v3, off until `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is set)
+- [ ] Register the app in App Check and turn enforcement on, after watching its metrics (see `docs/SECURITY.md`)
+- [x] Accessibility and error handling: pages for errors and for pages that do not exist (never a blank screen), a `main` and an `h1` on every page, and the 3D shelf falling back to a list when it cannot be drawn
 
 **Done when:** CI is green and you can explain every rule in `firestore.rules`.
 

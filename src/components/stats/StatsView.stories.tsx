@@ -28,7 +28,9 @@ export const Night = meta.story({
 
 /** No finished reading: it says what to do. */
 export const Empty = meta.story({
-  args: { books: sampleBooks },
+  args: {
+    books: sampleBooks.map((book) => ({ ...book, finishedAt: undefined })),
+  },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/Ainda não há leituras|no finished readings/),

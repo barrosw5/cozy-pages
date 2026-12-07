@@ -14,6 +14,9 @@
     "test": "vitest run --project unit --project storybook",
     "test:rules": "firebase emulators:exec --only firestore --project demo-cozy-pages \"vitest run --project rules\"",
     "typecheck": "next typegen && tsc --noEmit",
+    "check:secrets": "node scripts/check-no-secrets.mjs",
+    "build:e2e": "node scripts/build-e2e.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "emulators": "firebase emulators:start --only auth,firestore"
@@ -32,7 +35,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-vitest": "^11.0.2",
     "@storybook/nextjs-vite": "^11.0.2",

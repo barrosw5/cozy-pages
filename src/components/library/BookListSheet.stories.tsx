@@ -19,8 +19,10 @@ const meta = preview.meta({
 
 /** A row for each book. */
 export const Default = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(7);
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(
+      args.books.length,
+    );
   },
 });
 

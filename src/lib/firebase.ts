@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
 import {
   connectFirestoreEmulator,
@@ -7,6 +8,7 @@ import {
   persistentLocalCache,
   persistentMultipleTabManager,
 } from "firebase/firestore";
+import { appCheckSiteKey } from "./appCheck";
 import { parseFirebaseConfig } from "./firebaseConfig";
 
 type FirebaseServices = {
@@ -28,7 +30,8 @@ const globalForFirebase = globalThis as typeof globalThis & {
  * missing environment variables.
  *
  * In the browser Firestore keeps a local cache (it works offline and across
- * tabs). With `NEXT_PUBLIC_USE_EMULATORS=true` it connects to the emulators.
+ * tabs). With `NEXT_PUBLIC_USE_EMULATORS=true` it connects to the emulators. With
+ * `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` set (and no emulators) it starts App Check.
  *
  * @returns The Firebase services, always the same objects.
  * @throws Error if the Firebase config is missing (see `.env.example`).
@@ -53,6 +56,27 @@ export function getFirebase(): FirebaseServices {
               process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
           }),
         );
+
+  // App Check, before Auth and Firestore are used, so every request they make carries its proof.
+  const siteKey = appCheckSiteKey({
+    siteKey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+    emulators: process.env.NEXT_PUBLIC_USE_EMULATORS === "true",
+    browser: typeof window !== "undefined",
+  });
+  if (siteKey) {
+    if (process.env.NODE_ENV === "development") {
+      // On localhost reCAPTCHA does not answer: a debug token (printed in the console) is registered in the Firebase console instead.
+      (
+        globalThis as typeof globalThis & {
+          FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean;
+        }
+      ).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    }
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  }
 
   const auth = getAuth(app);
   const db =

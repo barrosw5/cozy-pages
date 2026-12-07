@@ -327,6 +327,29 @@ const ENTRIES: Entry[] = [
 ];
 
 /**
+ * When the demo's finished books were read, and how she rated them: spread over three years and many months, with
+ * an author read twice (Jane Austen) and a clear favourite, so the statistics page has something to show.
+ * A book listed here is "read", whatever its entry says.
+ */
+const READ: Record<
+  string,
+  { startedAt: string; finishedAt: string; rating: number }
+> = {
+  "16": { startedAt: "2024-03-30", finishedAt: "2024-04-03", rating: 4 },
+  "6": { startedAt: "2024-07-30", finishedAt: "2024-08-17", rating: 5 },
+  "15": { startedAt: "2024-12-10", finishedAt: "2024-12-28", rating: 5 },
+  "4": { startedAt: "2025-02-01", finishedAt: "2025-02-14", rating: 4 },
+  "14": { startedAt: "2025-06-01", finishedAt: "2025-06-21", rating: 4 },
+  "10": { startedAt: "2025-08-01", finishedAt: "2025-09-05", rating: 3 },
+  "5": { startedAt: "2025-10-15", finishedAt: "2025-11-02", rating: 4 },
+  "7": { startedAt: "2026-01-02", finishedAt: "2026-01-18", rating: 5 },
+  "13": { startedAt: "2026-01-25", finishedAt: "2026-02-08", rating: 4 },
+  "1": { startedAt: "2026-02-20", finishedAt: "2026-03-10", rating: 5 },
+  "8": { startedAt: "2026-03-12", finishedAt: "2026-03-27", rating: 4 },
+  "20": { startedAt: "2026-04-28", finishedAt: "2026-05-09", rating: 3 },
+};
+
+/**
  * Builds the demo books in a language: the synopses are in that language (the genres are keys, named by the page).
  *
  * @param locale - `"pt"` or `"en"`.
@@ -337,14 +360,17 @@ export function demoBooksFor(locale: DemoLocale): Book[] {
     id: entry.id,
     title: entry.title,
     authors: entry.authors,
-    status: entry.status,
+    status: READ[entry.id] ? ("read" as const) : entry.status,
+    ...READ[entry.id],
     publishedYear: entry.year,
     pageCount: entry.pages,
     coverUrl: `https://covers.openlibrary.org/b/id/${entry.cover}-L.jpg`,
     spineColor: entry.spine,
     genres: entry.genres,
     synopsis: entry.synopsis[locale],
-    ...(entry.rating !== undefined ? { rating: entry.rating } : {}),
+    ...(entry.rating !== undefined && !READ[entry.id]
+      ? { rating: entry.rating }
+      : {}),
     createdAt: 1_700_000_000_000 + Number(entry.id) * day,
     updatedAt: 1_700_000_000_000 + Number(entry.id) * day,
   }));

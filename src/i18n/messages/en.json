@@ -354,6 +354,12 @@
     }
   },
   "Errors": {
+    "title": "Something went wrong",
+    "message": "This page could not be shown. Your books are safe. Try again or go back to the start.",
+    "retry": "Try again",
+    "home": "Go to the start",
+    "notFoundTitle": "This page does not exist",
+    "notFoundMessage": "The address may be wrong, or the page may have moved.",
     "write": {
       "refused": "A change could not be saved: the database refused it. If this keeps happening, the database rules may be out of date.",
       "failed": "A change could not be saved. Check your connection and try again.",
