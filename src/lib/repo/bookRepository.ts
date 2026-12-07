@@ -14,6 +14,18 @@ export type WriteResult = {
   synced: Promise<void>;
 };
 
+/** What a batch write gives back. */
+export type BatchWriteResult = {
+  /** The ids of the books that were written, in the order they were given. */
+  ids: string[];
+  /**
+   * Settles when the server has accepted every book. It stays pending while the
+   * device is offline, and rejects if the server refuses any of them (some of the
+   * books may already be saved: a big batch is sent in several parts).
+   */
+  synced: Promise<void>;
+};
+
 /**
  * Everything the app needs from the database, for one person's books. The UI
  * and the rules of the app only know this interface, so the database behind
@@ -40,6 +52,14 @@ export type BookRepository = {
    * @throws ZodError if the input is not valid (for example, no title).
    */
   add(input: BookInput): WriteResult;
+
+  /**
+   * Adds many books at once (an import or a restore). Each one is checked first:
+   * if any is not valid, nothing is written.
+   *
+   * @throws ZodError if any input is not valid (for example, no title).
+   */
+  addMany(inputs: readonly BookInput[]): BatchWriteResult;
 
   /**
    * Changes some fields of a book. A field set to `undefined` is removed.

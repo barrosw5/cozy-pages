@@ -1,4 +1,4 @@
-import type { Book } from "./books";
+import type { Book, BookInput } from "./books";
 
 /** The ways the library can be sorted. "custom" is her own order, set by hand. */
 export const SORT_KEYS = [
@@ -99,6 +99,57 @@ export function positionForMove(
   return positionBetween(
     before && positionOf(before),
     after && positionOf(after),
+  );
+}
+
+/**
+ * Gives books a place at the end of her own order, so a batch that is added
+ * at once (an import, a restore) lands after the books she has, in its own order.
+ *
+ * @param books - The books to add. Those with a `position` (a backup keeps it) keep their order
+ *   among themselves; the others follow in the order they came in.
+ * @param existing - The books she has already.
+ * @param now - The current time in ms since 1970 (a new book sorts by it, so the batch starts after it).
+ * @returns The same books with a new `position` each, one millisecond apart.
+ */
+export function placeAtEnd(
+  books: readonly BookInput[],
+  existing: readonly Book[],
+  now: number,
+): BookInput[] {
+  const start = Math.max(now, ...existing.map(positionOf));
+  return books
+    .map((book, index) => ({ book, index }))
+    .sort(
+      (a, b) =>
+        (a.book.position ?? Infinity) - (b.book.position ?? Infinity) ||
+        a.index - b.index,
+    )
+    .map(({ book }, place) => ({ ...book, position: start + 1 + place }));
+}
+
+/**
+ * Works out the new position of a book moved on the shelf. The shelf is her
+ * library without the wishlist (which is kept apart), so the place a book is
+ * dropped on counts only the books that are on the shelf.
+ *
+ * @param books - All her books.
+ * @param id - The book to move.
+ * @param toIndex - Where it should stand among the books of the shelf (0 is first).
+ * @returns The position to save, or `null` if the book is not on the shelf or would not move.
+ */
+export function positionForShelfMove(
+  books: readonly Book[],
+  id: string,
+  toIndex: number,
+): number | null {
+  return positionForMove(
+    sortBooks(
+      books.filter((book) => book.status !== "wishlist"),
+      "custom",
+    ),
+    id,
+    toIndex,
   );
 }
 

@@ -6,9 +6,17 @@ const meta = preview.meta({
   title: "Library/CozyLoading",
   component: CozyLoading,
   parameters: { layout: "fullscreen" },
+  // It fills the 3D area of the page, so the story gives it an area to fill.
+  decorators: [
+    (Story) => (
+      <div className="relative h-96 w-full">
+        <Story />
+      </div>
+    ),
+  ],
 });
 
-/** The screen shown while the library gets ready. */
+/** The screen shown over the 3D area while the shelf gets ready. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toBeVisible();

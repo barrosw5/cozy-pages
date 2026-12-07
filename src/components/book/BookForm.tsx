@@ -5,6 +5,7 @@ import { useId, type ReactNode } from "react";
 import { StatusChips } from "@/components/shared/StatusChips";
 import { BookPreview } from "./BookPreview";
 import { CoverField } from "./CoverField";
+import { GenrePicker } from "./GenrePicker";
 import { RatingInput } from "./RatingInput";
 import { useBookForm, type BookFormState } from "@/hooks/useBookForm";
 import type { BookFormField, BookFormValues } from "@/lib/bookForm";
@@ -155,7 +156,11 @@ export function BookFields({
               {text("publisher", t("fields.publisher"))}
               {text("isbn", t("fields.isbn"), { inputMode: "numeric" })}
             </div>
-            {text("genres", t("fields.genres"), { hint: t("hints.list") })}
+            <GenrePicker
+              value={form.values.genres}
+              invalid={form.errors.genres === true}
+              onChange={(genres) => form.change("genres", genres)}
+            />
           </Group>
           <Group title={t("sections.shelf")}>
             <div className="flex flex-col gap-2">

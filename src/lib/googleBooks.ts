@@ -24,6 +24,41 @@ const responseSchema = z.object({
   items: z.array(z.unknown()).optional(),
 });
 
+/** Turns one volume of an answer into a result, or `null` if it is not usable. */
+function toResult(isbn: string, item: unknown): LookupResult | null {
+  const volume = volumeSchema.safeParse(item);
+  if (!volume.success) return null;
+  const info = volume.data.volumeInfo;
+  const title = info.title.trim();
+  if (!title) return null;
+  const thumbnail =
+    info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail;
+  const pageCount =
+    info.pageCount && Number.isInteger(info.pageCount) && info.pageCount > 0
+      ? info.pageCount
+      : undefined;
+  return {
+    isbn,
+    title,
+    authors: (info.authors ?? []).map((a) => a.trim()).filter(Boolean),
+    publisher: info.publisher?.trim() || undefined,
+    publishedYear: yearFrom(info.publishedDate),
+    pageCount,
+    genres: info.categories?.length ? info.categories.slice(0, 5) : undefined,
+    covers: thumbnail
+      ? // Without the page curl at the edge, and a little bigger than the default thumbnail.
+        [
+          {
+            source: "google",
+            url: toHttps(thumbnail)
+              .replace("&edge=curl", "")
+              .replace("zoom=1", "zoom=2"),
+          },
+        ]
+      : [],
+  };
+}
+
 /**
  * Reads a Google Books "volumes" answer for one ISBN.
  *
@@ -38,37 +73,8 @@ export function parseGoogleBooks(
   const response = responseSchema.safeParse(json);
   if (!response.success) return null;
   for (const item of response.data.items ?? []) {
-    const volume = volumeSchema.safeParse(item);
-    if (!volume.success) continue;
-    const info = volume.data.volumeInfo;
-    const title = info.title.trim();
-    if (!title) continue;
-    const thumbnail =
-      info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail;
-    const pageCount =
-      info.pageCount && Number.isInteger(info.pageCount) && info.pageCount > 0
-        ? info.pageCount
-        : undefined;
-    return {
-      isbn,
-      title,
-      authors: (info.authors ?? []).map((a) => a.trim()).filter(Boolean),
-      publisher: info.publisher?.trim() || undefined,
-      publishedYear: yearFrom(info.publishedDate),
-      pageCount,
-      genres: info.categories?.length ? info.categories.slice(0, 5) : undefined,
-      covers: thumbnail
-        ? // Without the page curl at the edge, and a little bigger than the default thumbnail.
-          [
-            {
-              source: "google",
-              url: toHttps(thumbnail)
-                .replace("&edge=curl", "")
-                .replace("zoom=1", "zoom=2"),
-            },
-          ]
-        : [],
-    };
+    const result = toResult(isbn, item);
+    if (result) return result;
   }
   return null;
 }
@@ -94,4 +100,46 @@ export async function lookupGoogleBooks(
   const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`Google Books answered ${response.status}`);
   return parseGoogleBooks(isbn, await response.json());
+}
+
+/**
+ * Reads a Google Books "volumes" answer to a search by title and author.
+ *
+ * @param json - The answer from Google, which is not trusted.
+ * @returns Every usable volume, best first (their `isbn` is empty: the search did not ask for one).
+ */
+export function parseGoogleSearch(json: unknown): LookupResult[] {
+  const response = responseSchema.safeParse(json);
+  if (!response.success) return [];
+  return (response.data.items ?? []).flatMap((item) => {
+    const result = toResult("", item);
+    return result ? [result] : [];
+  });
+}
+
+/**
+ * Searches Google Books by title and author.
+ *
+ * @param title - The title.
+ * @param author - The first author, if known.
+ * @param key - The Google Books API key (server only).
+ * @param fetchImpl - `fetch`, replaceable in tests.
+ * @returns The volumes found, best first.
+ * @throws Error if Google cannot be reached or refuses the key or the quota.
+ */
+export async function searchGoogleBooks(
+  title: string,
+  author: string | undefined,
+  key: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LookupResult[]> {
+  const url = new URL("https://www.googleapis.com/books/v1/volumes");
+  const quote = (text: string) => `"${text.replaceAll('"', "")}"`;
+  const words = `intitle:${quote(title)}${author ? ` inauthor:${quote(author)}` : ""}`;
+  url.searchParams.set("q", words);
+  url.searchParams.set("maxResults", "5");
+  url.searchParams.set("key", key);
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`Google Books answered ${response.status}`);
+  return parseGoogleSearch(await response.json());
 }

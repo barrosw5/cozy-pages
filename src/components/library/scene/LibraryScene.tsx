@@ -43,13 +43,10 @@ import {
 } from "./Book3D";
 import { Room3D } from "./Room3D";
 
-/** The loading screen stays at least this long (ms), so it never just flashes. */
-const MIN_LOADING_MS = 900;
+/** How many frames are drawn before the scene counts as painted. */
+const FIRST_FRAMES = 4;
 /** How long (ms) the loading screen takes to fade away. */
-const FADE_MS = 700;
-/** Whether the loading screen has already played in this session (it plays once). */
-let introPlayed = false;
-
+const FADE_MS = 500;
 /**
  * Keeps the camera where the whole wall fits, tilting it a little towards the
  * pointer so the room has depth. It never moves in on a book.
@@ -161,6 +158,10 @@ function Lights({
 }
 
 type SceneProps = {
+  /** Whether the loading screen is leaving: the books come into the shelf one after the other from then on. */
+  revealed: boolean;
+  /** Called once, after the scene has been drawn a few times (shaders compiled, textures uploaded), so the loading screen can leave with the shelf already in place. */
+  onPainted: () => void;
   books: Book[];
   visibleIds: ReadonlySet<string>;
   colors: SceneColors;
@@ -204,10 +205,20 @@ function SceneContents({
   onHover,
   canReorder,
   onMove,
+  revealed,
+  onPainted,
 }: Omit<SceneProps, "onClose">) {
   const gl = useThree((state) => state.gl);
   const carouselPosition = useRef(activeIndex);
   const invalidate = useThree((state) => state.invalidate);
+  // The first frames do the heavy work (compiling shaders, sending textures to the graphics card).
+  // Draw a few of them, and only then say the scene is really there.
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current < FIRST_FRAMES) invalidate();
+    else if (frames.current === FIRST_FRAMES) requestAnimationFrame(onPainted);
+  });
   // The carousel glides to the wanted book: its position is a number that eases towards the index.
   useEffect(() => invalidate(), [activeIndex, invalidate]);
   useFrame((_, delta) => {
@@ -310,7 +321,7 @@ function SceneContents({
             view={view}
             index={shownIndex.get(book.id) ?? -1}
             carouselPosition={carouselPosition}
-            visible={visibleIds.has(book.id)}
+            visible={revealed && visibleIds.has(book.id)}
             open={book.id === openId}
             lifted={book.id === focusId}
             stage={stage}
@@ -356,7 +367,6 @@ export default function LibraryScene({
   onHover,
   canReorder,
   onMove,
-  intro = true,
 }: {
   books: Book[];
   /** The books that match the search and filters; the others are put aside. */
@@ -377,8 +387,6 @@ export default function LibraryScene({
   canReorder: boolean;
   /** Called with a book and the index it was dropped on. */
   onMove: (id: string, index: number) => void;
-  /** Whether the full-screen loading screen shows the first time (the app does; the home page does not). */
-  intro?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(container);
@@ -389,27 +397,23 @@ export default function LibraryScene({
   const sky = useSky();
   const { covers, done: coversDone } = useCovers(books);
   const [fontReady, setFontReady] = useState(false);
-  const [minElapsed, setMinElapsed] = useState(introPlayed || !intro);
-  const [gone, setGone] = useState(introPlayed || !intro);
+  const [gone, setGone] = useState(false);
+  // Whether the scene has been drawn: until then the picture stays invisible, so books never pop in.
+  const [painted, setPainted] = useState(false);
 
   useEffect(() => {
     let alive = true;
     loadTitleFont().then(() => alive && setFontReady(true));
-    const timer = introPlayed
-      ? undefined
-      : setTimeout(() => setMinElapsed(true), MIN_LOADING_MS);
     return () => {
       alive = false;
-      clearTimeout(timer);
     };
   }, []);
 
   const ready =
     width > 0 && colors !== null && photos !== null && fontReady && coversDone;
-  const leaving = ready && minElapsed;
+  const leaving = ready && painted;
   useEffect(() => {
     if (!leaving || gone) return;
-    introPlayed = true;
     const timer = setTimeout(() => setGone(true), FADE_MS);
     return () => clearTimeout(timer);
   }, [leaving, gone]);
@@ -467,9 +471,12 @@ export default function LibraryScene({
               onHover={onHover}
               canReorder={canReorder}
               onMove={onMove}
+              revealed={painted}
+              onPainted={() => setPainted(true)}
             />
           </Canvas>
         )}
+        {!gone && <CozyLoading leaving={leaving} />}
         {detail && !small && (
           // On a wide screen the card floats over the right of the scene.
           <div
@@ -489,7 +496,6 @@ export default function LibraryScene({
           {detail}
         </div>
       )}
-      {!gone && <CozyLoading leaving={leaving} />}
     </>
   );
 }

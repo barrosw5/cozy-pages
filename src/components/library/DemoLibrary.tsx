@@ -6,7 +6,7 @@ import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { Link } from "@/i18n/navigation";
 import type { BookPatch } from "@/lib/books";
 import { demoBooksForLocale } from "@/lib/demoBooks";
-import { positionForMove, sortBooks } from "@/lib/sortBooks";
+import { positionForShelfMove } from "@/lib/sortBooks";
 import { Library } from "./Library";
 
 /**
@@ -27,7 +27,7 @@ export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
   const update = (id: string, patch: BookPatch) =>
     setEdits((now) => ({ ...now, [id]: { ...now[id], ...patch } }));
   const move = (id: string, toIndex: number) => {
-    const position = positionForMove(sortBooks(books, "custom"), id, toIndex);
+    const position = positionForShelfMove(books, id, toIndex);
     if (position !== null) update(id, { position });
   };
 
@@ -39,9 +39,10 @@ export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
       onUpdateBook={update}
       onMoveBook={move}
       detailsHref={null}
+      homeHref="/"
       embedded={embedded}
       notice={embedded ? undefined : t("demo.notice")}
-      trailing={
+      actions={
         embedded ? undefined : (
           <>
             <Link
@@ -49,12 +50,6 @@ export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
               className={`${link} bg-accent font-medium text-accent-foreground`}
             >
               {t("nav.signIn")}
-            </Link>
-            <Link
-              href="/"
-              className={`${link} text-muted underline hover:text-foreground`}
-            >
-              {t("demo.back")}
             </Link>
             <LanguageToggle />
           </>

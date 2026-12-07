@@ -17,7 +17,8 @@
       "languageNames": {
         "en": "English",
         "pt": "Português"
-      }
+      },
+      "library": "My library"
     },
     "hero": {
       "title": "Your books, on a shelf of your own",
@@ -88,8 +89,7 @@
       "language": "Language"
     },
     "demo": {
-      "notice": "This is a demo with sample books. Nothing you change is saved.",
-      "back": "Back to the home page"
+      "notice": "This is a demo with sample books. Nothing you change is saved."
     },
     "structured": {
       "description": "A personal book library with a 3D wooden shelf that follows the time of day."
@@ -160,7 +160,10 @@
     "loadFailed": "Could not load your library. Check your connection and try again.",
     "showMore": "Show more books",
     "reorderHint": "Drag a book to a new place. With the keyboard, use Alt and the arrow keys.",
-    "movedTo": "{title} moved to position {position} of {count}"
+    "movedTo": "{title} moved to position {position} of {count}",
+    "wishlistApart": "Your wishlist is kept apart from the library. Choose “Wishlist” in the status filter to see it.",
+    "movedToWishlist": "{title} moved to the wishlist, which is kept apart. Choose “Wishlist” in the status filter to see it.",
+    "backupLink": "Import and backup"
   },
   "Book": {
     "back": "Back to the library",
@@ -185,7 +188,6 @@
       "pages": "Pages",
       "isbn": "ISBN",
       "publisher": "Publisher",
-      "genres": "Genres",
       "synopsis": "Synopsis",
       "rating": "My rating",
       "notes": "My notes"
@@ -264,13 +266,130 @@
     "rating": {
       "clear": "Clear rating"
     },
-    "errorsSummary": "Some fields need a look: they are marked above."
+    "errorsSummary": "Some fields need a look: they are marked above.",
+    "genrePicker": {
+      "genres": "Genres",
+      "genresHint": "Choose up to 10",
+      "genresNone": "Choose genres",
+      "genresPicked": "{count} chosen"
+    }
   },
   "Errors": {
     "write": {
       "refused": "A change could not be saved: the database refused it. If this keeps happening, the database rules may be out of date.",
       "failed": "A change could not be saved. Check your connection and try again.",
       "dismiss": "Dismiss"
+    }
+  },
+  "Genres": {
+    "novel": "Novel",
+    "lovestory": "Romance",
+    "fiction": "Fiction",
+    "classic": "Classic",
+    "fantasy": "Fantasy",
+    "scifi": "Science fiction",
+    "mystery": "Mystery",
+    "thriller": "Thriller",
+    "horror": "Horror",
+    "adventure": "Adventure",
+    "historicalFiction": "Historical fiction",
+    "youngAdult": "Young adult",
+    "children": "Children",
+    "comics": "Comics",
+    "shortStories": "Short stories",
+    "poetry": "Poetry",
+    "drama": "Drama",
+    "humor": "Humour",
+    "essay": "Essay",
+    "biography": "Biography",
+    "memoir": "Memoir",
+    "history": "History",
+    "science": "Science",
+    "philosophy": "Philosophy",
+    "psychology": "Psychology",
+    "selfHelp": "Self-help",
+    "business": "Business",
+    "religion": "Religion",
+    "art": "Art",
+    "travel": "Travel",
+    "cooking": "Cooking"
+  },
+  "Backup": {
+    "title": "Import and backup",
+    "back": "Back to the library",
+    "loading": "Opening your library…",
+    "exportTitle": "Export",
+    "exportIntro": "Take your books with you, whenever you like. The JSON file keeps everything (including covers you chose on your device) and is what you restore from. The CSV opens in Excel, without the pictures.",
+    "exportCount": "{count, plural, one {# book} other {# books}} to export.",
+    "exportDemo": "You only have the demo books so far. Add your own to be able to export them.",
+    "exportJson": "Export JSON (backup)",
+    "exportCsv": "Export CSV (Excel)",
+    "importTitle": "Import or restore",
+    "importIntro": "Choose a CSV file from your spreadsheet, or a JSON backup. Before anything is saved, you see what will happen.",
+    "chooseFile": "Choose a file",
+    "failure": {
+      "unreadable": "The file could not be read.",
+      "empty": "The file has no books: it needs a first row with the column names and at least one book row.",
+      "tooMany": "The file has too many rows ({max} at most). Split it into parts.",
+      "notBackup": "This JSON is not a Cozypages backup.",
+      "newer": "This backup comes from a newer version of the app. Update the app and try again.",
+      "saveFailed": "The books could not be saved. Try again."
+    },
+    "previewTitle": "Preview of {fileName}",
+    "previewCsv": "Spreadsheet",
+    "previewBackup": "Backup",
+    "counts": {
+      "read": "Rows read",
+      "ready": "Ready to add",
+      "duplicates": "Already in the library",
+      "errors": "With errors"
+    },
+    "skipped": "{count, plural, one {One book in the file is not valid and is left out (place {places}).} other {# books in the file are not valid and are left out (places {places}).}}",
+    "columnsTitle": "Columns",
+    "columnsHelp": "Say which column of the sheet holds each piece of information. Only the title is required.",
+    "columnNone": "None",
+    "column": "{field} column",
+    "field": {
+      "title": "Title",
+      "authors": "Authors",
+      "isbn": "ISBN",
+      "publisher": "Publisher",
+      "year": "Year",
+      "pages": "Pages",
+      "status": "Status",
+      "rating": "Rating",
+      "genres": "Genres",
+      "synopsis": "Synopsis",
+      "notes": "Notes",
+      "coverUrl": "Cover address"
+    },
+    "issuesTitle": "What needs attention",
+    "row": "Row {line}",
+    "issue": {
+      "missing": "the {field} is missing: the row is left out.",
+      "invalidTitle": "the title is not valid: the row is left out.",
+      "invalid": "{field} “{value}” was not understood and is left out.",
+      "unknown": "{field} “{value}” is not on the list and is left out.",
+      "duplicateLibrary": "you already have “{title}” in the library.",
+      "duplicateFile": "repeats row {line}."
+    },
+    "moreIssues": "And {count, plural, one {# more row} other {# more rows}}.",
+    "includeDuplicates": "Add the repeated books too",
+    "add": "{count, plural, one {Add # book} other {Add # books}}",
+    "adding": "Saving…",
+    "cancel": "Cancel",
+    "added": "{count, plural, one {Added # book to the library.} other {Added # books to the library.}}",
+    "covers": {
+      "running": "Looking for covers… {done} of {total}",
+      "finished": "Cover search finished: {found} of {total} found.",
+      "stop": "Stop the search",
+      "stopped": {
+        "cancelled": "Cover search stopped: {found} found so far.",
+        "offline": "No internet connection: the cover search stopped ({found} found). The other books stay without a cover until you edit them.",
+        "unauthorized": "Your session expired: the cover search stopped ({found} found).",
+        "unavailable": "The cover services are not answering: the search stopped ({found} found)."
+      },
+      "note": "We search by title and author, and only accept a sure match. Synopses are not imported: only you write them."
     }
   }
 }

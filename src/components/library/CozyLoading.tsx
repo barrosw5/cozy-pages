@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 const SPINES = ["h-8", "h-10", "h-7", "h-9", "h-6"];
 
 /**
- * The screen shown while the library is getting ready: the name, a row of
- * little books standing up one by one, and a line of text. It covers the page
- * and fades away (`leaving`) once the shelf is drawn, so the library appears
- * already in place.
+ * The screen shown over the 3D area while the shelf is getting ready: the name, a
+ * row of little books standing up one by one, and a line of text. The rest of the
+ * page is already there. It fades away (`leaving`) once the scene is drawn, and
+ * the books then come into the shelf. It fills its nearest positioned parent.
  */
 export function CozyLoading({ leaving = false }: { leaving?: boolean }) {
   const t = useTranslations("Library");
@@ -15,7 +15,7 @@ export function CozyLoading({ leaving = false }: { leaving?: boolean }) {
   return (
     <div
       role="status"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background text-foreground transition-opacity duration-700 ease-open ${
+      className={`absolute inset-0 z-10 flex rounded-card flex-col items-center justify-center gap-6 bg-background text-foreground transition-opacity duration-500 ease-open ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >

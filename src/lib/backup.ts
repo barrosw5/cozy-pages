@@ -1,0 +1,165 @@
+import { z } from "zod";
+import { bookInputSchema, type Book, type BookInput } from "./books";
+import { toCsv } from "./csv";
+import { cleanGenres } from "./genres";
+import { positionOf, sortBooks } from "./sortBooks";
+
+/** What a backup file says it is, so another JSON file is never mistaken for one. */
+export const BACKUP_FORMAT = "cozypages-backup";
+
+/** The version of the backup layout. A newer one than this app knows is refused, never half-read. */
+export const BACKUP_VERSION = 1;
+
+/** The columns of the CSV export, in order. The importer knows these names too, so an export can be imported back. */
+export const CSV_COLUMNS = [
+  "title",
+  "authors",
+  "isbn",
+  "publisher",
+  "year",
+  "pages",
+  "status",
+  "rating",
+  "genres",
+  "synopsis",
+  "notes",
+  "coverUrl",
+] as const;
+
+/** What a book keeps in a backup: everything she can edit, where it stands in her order and when it was added. */
+function toBackupBook(book: Book): BookInput {
+  const genres = cleanGenres(book.genres ?? []);
+  return {
+    title: book.title,
+    authors: book.authors,
+    status: book.status,
+    isbn: book.isbn,
+    publisher: book.publisher,
+    publishedYear: book.publishedYear,
+    pageCount: book.pageCount,
+    notes: book.notes,
+    synopsis: book.synopsis,
+    rating: book.rating,
+    genres: genres.length > 0 ? genres : undefined,
+    coverUrl: book.coverUrl,
+    coverImage: book.coverImage,
+    spineColor: book.spineColor,
+    position: positionOf(book),
+    createdAt: book.createdAt,
+  };
+}
+
+/**
+ * Writes the whole library as a backup file: every field of every book
+ * (covers she chose on her device included), in her own order.
+ *
+ * @param books - Her books (never the demo ones).
+ * @param now - The current time in ms since 1970, written in the file.
+ * @returns The JSON text of the file.
+ */
+export function exportBackup(books: readonly Book[], now: number): string {
+  return JSON.stringify(
+    {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt: new Date(now).toISOString(),
+      books: sortBooks(books, "custom").map(toBackupBook),
+    },
+    null,
+    2,
+  );
+}
+
+/**
+ * Writes the library as a spreadsheet (CSV), in her own order. It holds the
+ * facts and her words about each book, not the pictures: covers she chose on
+ * her device only travel in the JSON backup.
+ *
+ * @param books - Her books (never the demo ones).
+ * @returns The CSV text, starting with a byte order mark so Excel reads the accents.
+ */
+export function exportCsv(books: readonly Book[]): string {
+  const rows = sortBooks(books, "custom").map((book) => {
+    const cell: Record<(typeof CSV_COLUMNS)[number], string> = {
+      title: book.title,
+      authors: book.authors.join("; "),
+      isbn: book.isbn ?? "",
+      publisher: book.publisher ?? "",
+      year: book.publishedYear?.toString() ?? "",
+      pages: book.pageCount?.toString() ?? "",
+      status: book.status,
+      rating: book.rating?.toString() ?? "",
+      genres: cleanGenres(book.genres ?? []).join("; "),
+      synopsis: book.synopsis ?? "",
+      notes: book.notes ?? "",
+      coverUrl: book.coverUrl ?? "",
+    };
+    return CSV_COLUMNS.map((column) => cell[column]);
+  });
+  return `﻿${toCsv([[...CSV_COLUMNS], ...rows])}`;
+}
+
+/**
+ * The name of a downloaded file, with the date, so backups sort by day.
+ *
+ * @param kind - `"json"` or `"csv"`.
+ * @param now - The current time in ms since 1970.
+ * @returns For example `cozypages-2026-12-07.json`.
+ */
+export function backupFileName(kind: "json" | "csv", now: number): string {
+  return `cozypages-${new Date(now).toISOString().slice(0, 10)}.${kind}`;
+}
+
+/** What reading a backup file gives. */
+export type BackupRead =
+  | {
+      ok: true;
+      /** The books that are valid, in the file's order. */
+      books: BookInput[];
+      /** The places (1 is the first book) of the books that were not valid and are left out. */
+      skipped: number[];
+    }
+  | { ok: false; reason: "notJson" | "notBackup" | "newer" };
+
+const envelopeSchema = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  version: z.number().int().min(1),
+  books: z.array(z.unknown()),
+});
+
+/**
+ * Reads a backup file. Nothing in the file is trusted: every book is checked
+ * against the same rules as a book she types, and one that does not pass is
+ * left out (and reported) without stopping the others.
+ *
+ * @param text - The text of the file.
+ * @returns The books, or why the file cannot be restored.
+ */
+export function readBackup(text: string): BackupRead {
+  let json: unknown;
+  try {
+    json = JSON.parse(text.replace(/^﻿/, ""));
+  } catch {
+    return { ok: false, reason: "notJson" };
+  }
+  const envelope = envelopeSchema.safeParse(json);
+  if (!envelope.success) return { ok: false, reason: "notBackup" };
+  if (envelope.data.version > BACKUP_VERSION) {
+    return { ok: false, reason: "newer" };
+  }
+
+  const books: BookInput[] = [];
+  const skipped: number[] = [];
+  envelope.data.books.forEach((raw, index) => {
+    const object = typeof raw === "object" && raw !== null ? raw : {};
+    // Older books may hold free-text genres: they become the genre they mean.
+    const genres =
+      "genres" in object && Array.isArray(object.genres)
+        ? cleanGenres(object.genres.filter((g) => typeof g === "string"))
+        : undefined;
+    const parsed = bookInputSchema.safeParse({ ...object, genres });
+    if (parsed.success) books.push(parsed.data);
+    else skipped.push(index + 1);
+  });
+  return { ok: true, books, skipped };
+}
