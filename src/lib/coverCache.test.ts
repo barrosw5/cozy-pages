@@ -90,6 +90,35 @@ describe("coverAddress", () => {
   });
 });
 
+describe("a cover that changes (regression: the new one never loaded until the page was reloaded)", () => {
+  it("is downloaded past the browser's own cache, where an <img> may have kept it with no CORS permission", async () => {
+    const url = "https://covers.openlibrary.org/b/id/20-L.jpg";
+    await coverAddress(url);
+    expect(fetchMock).toHaveBeenCalledWith(
+      url,
+      expect.objectContaining({ mode: "cors", cache: "reload" }),
+    );
+  });
+
+  it("is tried again after a short while when the first try failed, not left out for the whole visit", async () => {
+    vi.useFakeTimers();
+    try {
+      const url = "https://covers.openlibrary.org/b/id/21-L.jpg";
+      fetchMock.mockRejectedValueOnce(new TypeError("a moment"));
+      expect(await coverAddress(url)).toBe(url);
+      // Right away it is not asked for again...
+      expect(await coverAddress(url)).toBe(url);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // ...but a little later it is, and this time it works.
+      vi.advanceTimersByTime(31_000);
+      expect(await coverAddress(url)).toMatch(/^blob:/);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("warmCovers", () => {
   it("keeps the covers that are not kept yet and leaves the kept ones alone", async () => {
     const kept = "https://covers.openlibrary.org/b/id/10-L.jpg";

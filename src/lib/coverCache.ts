@@ -16,8 +16,19 @@ const DOWNLOAD_MS = 8000;
 const ready = new Map<string, string>();
 /** Downloads going on, so the same cover is never fetched twice at the same time. */
 const going = new Map<string, Promise<string>>();
-/** Covers that could not be downloaded in this visit (a site that sends no permission), so they are not asked for again and again. */
-const failed = new Set<string>();
+/** How long (ms) a cover that could not be downloaded is left alone before it is tried again. */
+const RETRY_AFTER_MS = 30_000;
+/** Covers that could not be downloaded, and when (so a site that sends no permission is not asked again and again, but a cover that failed for a moment is tried again). */
+const failed = new Map<string, number>();
+
+/** Whether a cover failed so recently that it is not worth trying again yet. */
+function failedRecently(url: string): boolean {
+  const at = failed.get(url);
+  if (at === undefined) return false;
+  if (Date.now() - at < RETRY_AFTER_MS) return true;
+  failed.delete(url);
+  return false;
+}
 let stored = 0;
 
 /** Whether an address is one of a cover on another site (the covers from her device, and our own files, need no keeping). */
@@ -47,6 +58,9 @@ async function trim(store: Cache): Promise<void> {
 async function download(url: string, store: Cache | null): Promise<Blob> {
   const response = await fetch(url, {
     mode: "cors",
+    // Not from the browser's own cache: the same picture may have been kept there for an <img>, with no
+    // permission (CORS) headers, and a CORS request would fail on that copy.
+    cache: "reload",
     signal: AbortSignal.timeout(DOWNLOAD_MS),
   });
   const type = response.headers.get("content-type") ?? "";
@@ -78,7 +92,7 @@ export function coverAddress(url: string): Promise<string> {
   if (!isRemote(url)) return Promise.resolve(url);
   const known = ready.get(url);
   if (known) return Promise.resolve(known);
-  if (failed.has(url)) return Promise.resolve(url);
+  if (failedRecently(url)) return Promise.resolve(url);
   const pending = going.get(url);
   if (pending) return pending;
   const work = (async () => {
@@ -90,7 +104,7 @@ export function coverAddress(url: string): Promise<string> {
       ready.set(url, local);
       return local;
     } catch {
-      failed.add(url);
+      failed.set(url, Date.now());
       return url;
     } finally {
       going.delete(url);
