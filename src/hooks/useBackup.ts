@@ -22,7 +22,10 @@ import {
 import { downloadFile } from "@/lib/download";
 import type { SeriesInput } from "@/lib/series";
 import { placeAtEnd } from "@/lib/sortBooks";
-import { useCoverSearch, type CoverSearchDeps } from "./useCoverSearch";
+import {
+  useCoverProposals,
+  type CoverProposalsDeps,
+} from "./useCoverProposals";
 import { useLibraryBooks } from "./useLibraryBooks";
 
 /** Why a file could not be used. */
@@ -70,15 +73,16 @@ export type BackupView = {
 /**
  * Everything the backup page does: export the library, read a file she chose
  * (a JSON backup or a CSV sheet), show what would happen, and save it when she
- * confirms. After a sheet is imported it looks for the covers of the new books.
+ * confirms. After a sheet is imported it looks for the covers of the new books, and
+ * it can look for the covers that are missing in the whole library; both only propose them.
  *
  * @param coverDeps - What the cover search needs from outside (replaceable in stories and tests).
  * @returns The view, the actions, and the state of the cover search.
  */
-export function useBackup(coverDeps: CoverSearchDeps = {}) {
+export function useBackup(coverDeps: CoverProposalsDeps = {}) {
   const { books, demo, loading, addMany, update, series, saveSeries } =
     useLibraryBooks();
-  const covers = useCoverSearch(update, coverDeps);
+  const covers = useCoverProposals(update, coverDeps);
   const [source, setSource] = useState<Source | null>(null);
   const [includeDuplicates, setIncludeDuplicates] = useState(false);
   const [failure, setFailure] = useState<BackupFailure | null>(null);
@@ -124,8 +128,30 @@ export function useBackup(coverDeps: CoverSearchDeps = {}) {
       failure,
       added,
     } satisfies BackupView,
-    covers: covers.state,
+    covers: {
+      search: covers.search,
+      proposals: covers.proposals,
+      selected: covers.selected,
+      applied: covers.applied,
+      /** How many of her books have no cover (picture or address). */
+      missing: own.filter((book) => !book.coverUrl && !book.coverImage).length,
+    },
     stopCovers: covers.stop,
+    toggleCover: covers.toggle,
+    applyCovers: covers.apply,
+    discardCovers: covers.discard,
+    /** Looks for the covers of the books that have none (it proposes them; she confirms). */
+    findMissingCovers: () =>
+      covers.start(
+        own
+          .filter((book) => !book.coverUrl && !book.coverImage)
+          .map((book) => ({
+            id: book.id,
+            title: book.title,
+            author: book.authors[0],
+            isbn: book.isbn,
+          })),
+      ),
 
     exportJson: () => {
       const now = Date.now();
@@ -220,6 +246,7 @@ export function useBackup(coverDeps: CoverSearchDeps = {}) {
                     id: ids[index]!,
                     title: book.title,
                     author: book.authors?.[0],
+                    isbn: book.isbn,
                   },
                 ],
           ),

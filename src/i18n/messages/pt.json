@@ -282,7 +282,8 @@
       "failed": "Não foi possível usar este ficheiro como imagem. Escolhe uma fotografia ou uma imagem.",
       "urlLabel": "Endereço da imagem",
       "urlInvalid": "Indica um endereço web que começa por http:// ou https://.",
-      "addressToggle": "Usar o endereço de uma imagem"
+      "addressToggle": "Usar o endereço de uma imagem",
+      "find": "Procurar a capa"
     },
     "preview": {
       "label": "Como o livro vai ficar",
@@ -351,6 +352,19 @@
       "progressNoTotal": "Tens {have} volumes.",
       "missing": "Faltam: {list}.",
       "complete": "A coleção está completa."
+    },
+    "coverFinder": {
+      "title": "Procurar a capa",
+      "hint": "Procuramos pelo ISBN do livro e, se não houver, pelo título e autor. Escolhe a capa certa: só ela é guardada, o resto do formulário não muda.",
+      "loading": "A procurar capas…",
+      "results": "Capas encontradas",
+      "option": "Capa {n}",
+      "errors": {
+        "none": "Não encontrei nenhuma capa para este livro. Podes escolher uma imagem do aparelho ou colar o endereço de uma.",
+        "unavailable": "Não foi possível falar com os serviços de capas. Tenta de novo daqui a pouco.",
+        "unauthorized": "A tua sessão terminou. Entra outra vez.",
+        "offline": "Estás sem internet. A procura de capas precisa dela."
+      }
     }
   },
   "Errors": {
@@ -481,7 +495,22 @@
         "unauthorized": "A sessão expirou: a procura de capas parou ({found} encontradas).",
         "unavailable": "Os serviços de capas não respondem: a procura parou ({found} encontradas)."
       },
-      "note": "Procuramos pelo título e pelo autor, e só aceitamos uma correspondência certa. As sinopses não se importam: só as escreves tu."
+      "note": "Procuramos pelo ISBN (quando há) e pelo título e autor. Nada é guardado sem a tua confirmação. As sinopses não se importam: só as escreves tu."
+    },
+    "proposals": {
+      "title": "{count, plural, one {Encontrei a capa de # livro} other {Encontrei as capas de # livros}}",
+      "hint": "Vê se são as certas e desmarca as que não forem. As marcadas são as que têm a certeza; as outras só parecem o livro e ficam por marcar.",
+      "close": "Parece ser este livro (título parecido): confirma antes de usar.",
+      "apply": "{count, plural, =0 {Usar capas} one {Usar # capa} other {Usar # capas}}",
+      "discard": "Descartar",
+      "applied": "{count, plural, one {Guardei # capa.} other {Guardei # capas.}}"
+    },
+    "missing": {
+      "title": "Capas em falta",
+      "intro": "Procura as capas dos livros que ainda não têm nenhuma, pelo ISBN quando o livro tem e pelo título e autor quando não tem. Mostra o que encontrou e só guarda o que confirmares.",
+      "count": "{count, plural, one {# livro está sem capa.} other {# livros estão sem capa.}}",
+      "none": "Todos os teus livros têm capa.",
+      "button": "Procurar as capas em falta"
     }
   },
   "Share": {

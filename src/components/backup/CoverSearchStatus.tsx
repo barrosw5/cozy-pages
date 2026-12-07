@@ -1,6 +1,6 @@
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
-import type { CoverSearchState } from "@/hooks/useCoverSearch";
+import type { CoverSearchState } from "@/hooks/useCoverProposals";
 
 /** Tells how the search for covers of the imported books is going, and lets her stop it. */
 export function CoverSearchStatus({

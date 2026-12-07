@@ -2,7 +2,13 @@ import type { BookPatch } from "./books";
 import type { LookupAnswer } from "./lookupClient";
 
 /** A book to find a cover for. */
-export type CoverJob = { id: string; title: string; author?: string };
+export type CoverJob = {
+  id: string;
+  title: string;
+  author?: string;
+  /** The ISBN, when the book has one: it finds the exact edition, so it is tried before the title. */
+  isbn?: string;
+};
 
 /** Why the search stopped before the end. */
 export type CoverSearchStop =
@@ -43,7 +49,8 @@ export async function runCoverSearch(
   jobs: readonly CoverJob[],
   deps: {
     search: (job: CoverJob) => Promise<LookupAnswer | null>;
-    apply: (id: string, patch: BookPatch) => void;
+    /** Called with a book and what to give it; `match` says how sure the cover is the right one (a search by title can only be `close`). */
+    apply: (id: string, patch: BookPatch, match?: "sure" | "close") => void;
     colorFor: (url: string) => Promise<string | null>;
     sleep: (ms: number) => Promise<void>;
     shouldStop: () => boolean;
@@ -70,9 +77,9 @@ export async function runCoverSearch(
     if (down >= GIVE_UP_AFTER) return stopped("unavailable");
     const cover =
       answer.status === "found" ? answer.result.covers[0]?.url : undefined;
-    if (cover) {
+    if (cover && answer.status === "found") {
       found++;
-      deps.apply(job.id, { coverUrl: cover });
+      deps.apply(job.id, { coverUrl: cover }, answer.match);
       const spineColor = await deps.colorFor(cover);
       if (spineColor) deps.apply(job.id, { spineColor });
     }

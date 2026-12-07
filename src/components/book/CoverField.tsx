@@ -3,7 +3,9 @@
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import type { CoverCandidatesDeps } from "@/hooks/useCoverCandidates";
 import { imageFileToDataUrl } from "@/lib/imageResize";
+import { CoverFinderDialog } from "./CoverFinderDialog";
 
 /**
  * The controls for a book's cover: a button to choose a picture from the device
@@ -17,6 +19,8 @@ export function CoverField({
   urlInvalid,
   onUrl,
   onImage,
+  find,
+  findDeps,
 }: {
   /** The image address typed or found by a lookup. */
   url: string;
@@ -26,11 +30,16 @@ export function CoverField({
   onUrl: (url: string) => void;
   /** Called with the new picture, or with an empty text when it is removed. */
   onImage: (image: string) => void;
+  /** What the book is (ISBN, title, first author), to look for its cover. Without it there is no "Find the cover" button. */
+  find?: { isbn: string; title: string; author: string };
+  /** Replaces the real token and server call (for stories and tests). */
+  findDeps?: CoverCandidatesDeps;
 }) {
   const t = useTranslations("Book.cover");
   const fileId = useId();
   const urlId = useId();
   const [failed, setFailed] = useState(false);
+  const [finding, setFinding] = useState(false);
   const button =
     "min-h-11 rounded-card border border-border px-4 font-sans text-sm transition-colors duration-(--duration-open) hover:border-foreground focus-visible:ring-2 focus-visible:ring-accent has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none";
 
@@ -62,6 +71,16 @@ export function CoverField({
           }}
           className="sr-only"
         />
+        {find && (
+          <button
+            type="button"
+            disabled={find.title.trim() === "" && find.isbn.trim() === ""}
+            onClick={() => setFinding(true)}
+            className={`${button} disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            {t("find")}
+          </button>
+        )}
         {image && (
           <button type="button" onClick={() => onImage("")} className={button}>
             {t("remove")}
@@ -99,6 +118,23 @@ export function CoverField({
           )}
         </div>
       </details>
+      {find && finding && (
+        <CoverFinderDialog
+          book={{
+            isbn: find.isbn,
+            title: find.title,
+            author: find.author,
+          }}
+          deps={findDeps}
+          onPick={(picked) => {
+            // The cover she chose takes the place of the picture from the device, if there was one.
+            onImage("");
+            onUrl(picked);
+            setFinding(false);
+          }}
+          onClose={() => setFinding(false)}
+        />
+      )}
     </fieldset>
   );
 }

@@ -4,10 +4,12 @@ import { useTranslations } from "next-intl";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useBackup } from "@/hooks/useBackup";
 import { MAX_IMPORT_ROWS } from "@/lib/csvImport";
+import { CoverProposals } from "./CoverProposals";
 import { CoverSearchStatus } from "./CoverSearchStatus";
 import { ExportPanel } from "./ExportPanel";
 import { ImportPicker } from "./ImportPicker";
 import { ImportPreview } from "./ImportPreview";
+import { MissingCoversPanel } from "./MissingCoversPanel";
 import { BackLink } from "@/components/ui/BackLink";
 
 /**
@@ -72,8 +74,30 @@ export function BackupPage() {
             {t("added", { count: view.added })}
           </p>
         )}
-        <CoverSearchStatus state={backup.covers} onStop={backup.stopCovers} />
+        <CoverSearchStatus
+          state={backup.covers.search}
+          onStop={backup.stopCovers}
+        />
+        <CoverProposals
+          proposals={backup.covers.proposals}
+          selected={backup.covers.selected}
+          onToggle={backup.toggleCover}
+          onApply={() => void backup.applyCovers()}
+          onDiscard={backup.discardCovers}
+        />
+        {backup.covers.applied !== null &&
+          backup.covers.proposals.length === 0 && (
+            <p role="status" className="font-serif">
+              {t("proposals.applied", { count: backup.covers.applied })}
+            </p>
+          )}
       </section>
+      <div aria-hidden="true" className="foil-rule" />
+      <MissingCoversPanel
+        count={view.demo ? 0 : backup.covers.missing}
+        busy={backup.covers.search.status === "running"}
+        onFind={backup.findMissingCovers}
+      />
     </main>
   );
 }

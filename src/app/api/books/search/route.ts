@@ -6,7 +6,7 @@ import { searchBooks } from "@/lib/searchBooks";
  * that came from a spreadsheet. See `docs/API.md`.
  *
  * @param request - `GET /api/books/search?title=...&author=...` with `Authorization: Bearer <Firebase ID token>`.
- * @returns 200 with the book, 400 without a title, 401 without a valid token,
+ * @returns 200 with the book and how sure it is (`match`: `sure` or `close`), 400 without a title, 401 without a valid token,
  *   404 when no provider has a confident match, 502 when the providers could not be reached.
  */
 export async function GET(request: Request): Promise<Response> {
@@ -31,5 +31,5 @@ export async function GET(request: Request): Promise<Response> {
   if (outcome === "unavailable") {
     return Response.json({ error: "unavailable" }, { status: 502 });
   }
-  return Response.json({ result: outcome });
+  return Response.json({ result: outcome.result, match: outcome.match });
 }
