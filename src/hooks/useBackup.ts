@@ -131,6 +131,7 @@ export function useBackup(coverDeps: CoverProposalsDeps = {}) {
     covers: {
       search: covers.search,
       proposals: covers.proposals,
+      unmatched: covers.unmatched,
       selected: covers.selected,
       applied: covers.applied,
       /** How many of her books have no cover (picture or address). */
@@ -138,6 +139,7 @@ export function useBackup(coverDeps: CoverProposalsDeps = {}) {
     },
     stopCovers: covers.stop,
     toggleCover: covers.toggle,
+    chooseCover: covers.choose,
     applyCovers: covers.apply,
     discardCovers: covers.discard,
     /** Looks for the covers of the books that have none (it proposes them; she confirms). */

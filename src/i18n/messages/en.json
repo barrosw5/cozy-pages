@@ -486,7 +486,7 @@
     "cancel": "Cancel",
     "added": "{count, plural, one {Added # book to the library.} other {Added # books to the library.}}",
     "covers": {
-      "running": "Looking for covers… {done} of {total}",
+      "running": "Looking for covers… {done} of {total} books ({found} covers found)",
       "finished": "Cover search finished: {found} of {total} found.",
       "stop": "Stop the search",
       "stopped": {
@@ -503,7 +503,13 @@
       "close": "Looks like this book (a similar title): check before using it.",
       "apply": "{count, plural, =0 {Use covers} one {Use # cover} other {Use # covers}}",
       "discard": "Discard",
-      "applied": "{count, plural, one {Saved # cover.} other {Saved # covers.}}"
+      "applied": "{count, plural, one {Saved # cover.} other {Saved # covers.}}",
+      "others": "Other covers",
+      "othersFor": "See other covers of {title}",
+      "unmatchedTitle": "{count, plural, one {# book has no cover} other {# books have no cover}}",
+      "unmatchedHint": "I did not find a cover that was surely right. You can see the covers that exist and choose one by hand.",
+      "choose": "Choose a cover",
+      "chooseFor": "Choose a cover for {title}"
     },
     "missing": {
       "title": "Missing covers",

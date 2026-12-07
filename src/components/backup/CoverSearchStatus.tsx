@@ -15,7 +15,11 @@ export function CoverSearchStatus({
 
   const message =
     state.status === "running"
-      ? t("covers.running", { done: state.done, total: state.total })
+      ? t("covers.running", {
+          done: state.done,
+          total: state.total,
+          found: state.found,
+        })
       : state.status === "finished"
         ? t("covers.finished", { found: state.found, total: state.total })
         : t(`covers.stopped.${state.reason}`, { found: state.found });
@@ -30,7 +34,7 @@ export function CoverSearchStatus({
           aria-label={message}
           value={state.done}
           max={state.total}
-          className="h-2 w-full accent-accent"
+          className="h-3 w-full accent-accent"
         />
       )}
       {state.status === "running" && (

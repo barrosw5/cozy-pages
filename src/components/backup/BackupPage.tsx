@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useBackup } from "@/hooks/useBackup";
 import { MAX_IMPORT_ROWS } from "@/lib/csvImport";
@@ -20,6 +21,19 @@ export function BackupPage() {
   const t = useTranslations("Backup");
   const backup = useBackup();
   const { view } = backup;
+  const coversSection = useRef<HTMLDivElement>(null);
+  const searching = backup.covers.search.status === "running";
+  // When the search starts (from the button, or after an import), the page goes to where it is shown.
+  useEffect(() => {
+    if (searching) {
+      coversSection.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
+    }
+  }, [searching]);
 
   if (view.loading) {
     return (
@@ -74,6 +88,15 @@ export function BackupPage() {
             {t("added", { count: view.added })}
           </p>
         )}
+      </section>
+      <div aria-hidden="true" className="foil-rule" />
+      {/* The covers: the button, how far the search is, and what it found, together, so the bar is next to the button. */}
+      <div ref={coversSection} className="flex flex-col gap-4">
+        <MissingCoversPanel
+          count={view.demo ? 0 : backup.covers.missing}
+          busy={backup.covers.search.status === "running"}
+          onFind={backup.findMissingCovers}
+        />
         <CoverSearchStatus
           state={backup.covers.search}
           onStop={backup.stopCovers}
@@ -81,7 +104,9 @@ export function BackupPage() {
         <CoverProposals
           proposals={backup.covers.proposals}
           selected={backup.covers.selected}
+          unmatched={backup.covers.unmatched}
           onToggle={backup.toggleCover}
+          onChoose={backup.chooseCover}
           onApply={() => void backup.applyCovers()}
           onDiscard={backup.discardCovers}
         />
@@ -91,13 +116,7 @@ export function BackupPage() {
               {t("proposals.applied", { count: backup.covers.applied })}
             </p>
           )}
-      </section>
-      <div aria-hidden="true" className="foil-rule" />
-      <MissingCoversPanel
-        count={view.demo ? 0 : backup.covers.missing}
-        busy={backup.covers.search.status === "running"}
-        onFind={backup.findMissingCovers}
-      />
+      </div>
     </main>
   );
 }

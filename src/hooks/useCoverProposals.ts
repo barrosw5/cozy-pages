@@ -18,6 +18,7 @@ export type CoverProposal = {
   id: string;
   title: string;
   author?: string;
+  isbn?: string;
   /** The address of the cover found. */
   url: string;
   /** `sure`: the same book (an ISBN, or the same title and author). `close`: a similar title, the same author: she should look. */
@@ -53,12 +54,16 @@ export function useCoverProposals(
 ): {
   search: CoverSearchState;
   proposals: CoverProposal[];
+  /** The books the search found no cover for (once it has finished or stopped), so she can choose one by hand. */
+  unmatched: CoverJob[];
   selected: ReadonlySet<string>;
   /** How many covers the last "use" saved (`null` before any). */
   applied: number | null;
   start: (jobs: readonly CoverJob[]) => void;
   stop: () => void;
   toggle: (id: string) => void;
+  /** Puts a cover she chose by hand in place of the one proposed (or in place of none) for a book, and chooses it. */
+  choose: (id: string, url: string) => void;
   /** Saves the chosen covers (and the spine colour of each). */
   apply: () => Promise<void>;
   /** Throws the proposals away. */
@@ -68,6 +73,7 @@ export function useCoverProposals(
   const [proposals, setProposals] = useState<CoverProposal[]>([]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [applied, setApplied] = useState<number | null>(null);
+  const [jobs, setJobs] = useState<readonly CoverJob[]>([]);
   const cancelled = useRef(false);
   const updateRef = useRef(update);
   const depsRef = useRef(deps);
@@ -82,6 +88,7 @@ export function useCoverProposals(
     setProposals([]);
     setSelected(new Set());
     setApplied(null);
+    setJobs(jobs);
     if (jobs.length === 0) return;
     const byId = new Map(jobs.map((job) => [job.id, job]));
     const {
@@ -106,6 +113,7 @@ export function useCoverProposals(
               id,
               title: job.title,
               author: job.author,
+              isbn: job.isbn,
               url: patch.coverUrl!,
               match: quality,
             },
@@ -135,6 +143,27 @@ export function useCoverProposals(
     });
   }, []);
 
+  const choose = useCallback(
+    (id: string, url: string) => {
+      const job = jobs.find((candidate) => candidate.id === id);
+      if (!job) return;
+      setProposals((now) => [
+        ...now.filter((p) => p.id !== id),
+        {
+          id,
+          title: job.title,
+          author: job.author,
+          isbn: job.isbn,
+          url,
+          // She chose it herself: it is the right one.
+          match: "sure",
+        },
+      ]);
+      setSelected((now) => new Set(now).add(id));
+    },
+    [jobs],
+  );
+
   const apply = useCallback(async () => {
     const chosen = proposals.filter((p) => selected.has(p.id));
     const colorFor =
@@ -147,6 +176,7 @@ export function useCoverProposals(
     setApplied(chosen.length);
     setProposals([]);
     setSelected(new Set());
+    setJobs([]);
     for (const proposal of chosen) {
       const spineColor = await colorFor(proposal.url).catch(() => null);
       if (spineColor) updateRef.current(proposal.id, { spineColor });
@@ -156,16 +186,25 @@ export function useCoverProposals(
   const discard = useCallback(() => {
     setProposals([]);
     setSelected(new Set());
+    setJobs([]);
   }, []);
+
+  // Once the search is over, the books it found nothing for can be given a cover by hand.
+  const unmatched =
+    search.status === "finished" || search.status === "stopped"
+      ? jobs.filter((job) => !proposals.some((p) => p.id === job.id))
+      : [];
 
   return {
     search,
     proposals,
+    unmatched,
     selected,
     applied,
     start,
     stop,
     toggle,
+    choose,
     apply,
     discard,
   };

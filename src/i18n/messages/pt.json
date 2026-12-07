@@ -486,7 +486,7 @@
     "cancel": "Cancelar",
     "added": "{count, plural, one {Juntei # livro à biblioteca.} other {Juntei # livros à biblioteca.}}",
     "covers": {
-      "running": "A procurar capas… {done} de {total}",
+      "running": "A procurar capas… {done} de {total} livros ({found} capas encontradas)",
       "finished": "Procura de capas terminada: {found} de {total} encontradas.",
       "stop": "Parar a procura",
       "stopped": {
@@ -503,7 +503,13 @@
       "close": "Parece ser este livro (título parecido): confirma antes de usar.",
       "apply": "{count, plural, =0 {Usar capas} one {Usar # capa} other {Usar # capas}}",
       "discard": "Descartar",
-      "applied": "{count, plural, one {Guardei # capa.} other {Guardei # capas.}}"
+      "applied": "{count, plural, one {Guardei # capa.} other {Guardei # capas.}}",
+      "others": "Outras capas",
+      "othersFor": "Ver outras capas de {title}",
+      "unmatchedTitle": "{count, plural, one {# livro ficou sem capa} other {# livros ficaram sem capa}}",
+      "unmatchedHint": "Não encontrei uma capa que fosse certa. Podes ver as capas que existem e escolher uma à mão.",
+      "choose": "Escolher uma capa",
+      "chooseFor": "Escolher uma capa para {title}"
     },
     "missing": {
       "title": "Capas em falta",
