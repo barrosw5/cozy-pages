@@ -79,11 +79,12 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 8. Adicionar por ISBN e por código de barras
 
-- [ ] Validar e converter ISBN (10 ↔ 13)
-- [ ] Route handler que consulta a Google Books com a chave só no servidor, protegido para só utilizadores com sessão
-- [ ] Capas (a dela, Google, Open Library) e, se der, a PORBASE para as editoras
-- [ ] Ecrã de pesquisa por ISBN que preenche o livro, avisa de duplicados e não apaga o que ela escreveu
-- [ ] Leitor de código de barras com a câmara, com o ISBN escrito à mão como alternativa
+- [x] Validar e converter ISBN (10 ↔ 13)
+- [x] Route handler que consulta a Google Books com a chave só no servidor, protegido para só utilizadores com sessão
+- [x] Capas (a dela, Google, Open Library); a cor da lombada é tirada uma vez através do nosso servidor
+- [ ] A PORBASE para as editoras, se der
+- [x] Ecrã de pesquisa por ISBN que preenche o livro, avisa de duplicados e não apaga o que ela escreveu
+- [x] Leitor de código de barras com a câmara, com o ISBN escrito à mão como alternativa
 - [ ] Testar no Android e no iPhone
 
 **Feito quando:** adicionas 20 livros dela por ISBN ou câmara e quase todos ficam com título, autor e capa.

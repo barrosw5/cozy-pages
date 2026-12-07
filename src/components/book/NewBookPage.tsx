@@ -1,18 +1,49 @@
 "use client";
 
-import { LanguageToggle } from "@/components/shared/LanguageToggle";
-
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
+import { useBookForm } from "@/hooks/useBookForm";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { Link, useRouter } from "@/i18n/navigation";
-import { EMPTY_BOOK_FORM } from "@/lib/bookForm";
-import { BookForm } from "./BookForm";
+import { EMPTY_BOOK_FORM, lookupToFormValues } from "@/lib/bookForm";
+import { findDuplicate } from "@/lib/duplicates";
+import { spineColorFor } from "@/lib/spineColorFor";
+import { BookFields } from "./BookForm";
+import { IsbnLookup } from "./IsbnLookup";
 
-/** The page to add a book by hand: the form, and then the new book's own page. */
+/**
+ * The page to add a book: look it up by ISBN or camera (which fills in the
+ * form without replacing what she typed), or fill the form by hand. It warns
+ * when she already has the book, and ends on the new book's own page.
+ */
 export function NewBookPage() {
   const t = useTranslations("Book");
   const router = useRouter();
-  const { add } = useLibraryBooks();
+  const { books, demo, add, update } = useLibraryBooks();
+  // The cover that the lookup put in the form, so choosing another one may replace it
+  // (but a cover she typed herself is never replaced).
+  const [suggestedCover, setSuggestedCover] = useState("");
+
+  const form = useBookForm(EMPTY_BOOK_FORM, (value) => {
+    const id = add({ ...value, title: value.title ?? "" });
+    if (!id) return;
+    const cover = value.coverUrl;
+    // The spine takes the colour of the cover, once, and the book keeps it (so it works offline).
+    if (cover) {
+      void spineColorFor(cover).then((spineColor) => {
+        if (spineColor) update(id, { spineColor });
+      });
+    }
+    router.push(`/books/${encodeURIComponent(id)}`);
+  });
+
+  // The demo books are not hers, so they never count as duplicates.
+  const duplicate = findDuplicate(demo ? [] : books, {
+    isbn: form.values.isbn,
+    title: form.values.title,
+    authors: [form.values.authors.split(",")[0] ?? ""],
+  });
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
@@ -28,13 +59,38 @@ export function NewBookPage() {
       <h1 className="font-serif text-3xl font-bold leading-tight">
         {t("newTitle")}
       </h1>
-      <BookForm
-        initial={EMPTY_BOOK_FORM}
-        submitLabel={t("add")}
-        onSave={(value) => {
-          const id = add({ ...value, title: value.title ?? "" });
-          if (id) router.push(`/books/${encodeURIComponent(id)}`);
+      <IsbnLookup
+        onFound={(result) => {
+          form.fillEmpty(lookupToFormValues(result));
+          setSuggestedCover(result.covers[0]?.url ?? "");
         }}
+        onPickCover={(url) => {
+          if (
+            form.values.coverUrl === "" ||
+            form.values.coverUrl === suggestedCover
+          ) {
+            form.change("coverUrl", url);
+          }
+          setSuggestedCover(url);
+        }}
+      />
+      {duplicate && (
+        <p
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface p-3 font-serif"
+        >
+          {t("duplicate.warning", { title: duplicate.title })}
+          <Link
+            href={`/books/${encodeURIComponent(duplicate.id)}`}
+            className="font-sans text-sm underline focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t("duplicate.open")}
+          </Link>
+        </p>
+      )}
+      <BookFields
+        form={form}
+        submitLabel={t("add")}
         onCancel={() => router.push("/library")}
       />
     </main>

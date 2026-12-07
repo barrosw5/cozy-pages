@@ -209,6 +209,37 @@
       "rating": "Choose a rating from 1 to 5, or none.",
       "notes": "The notes are too long (up to 5000 characters).",
       "coverUrl": "Enter a web address that starts with http:// or https://."
+    },
+    "lookup": {
+      "title": "Add by ISBN",
+      "isbnLabel": "ISBN",
+      "button": "Look up",
+      "scan": "Scan the barcode",
+      "closeScan": "Close the scanner",
+      "hint": "Type the ISBN or scan the barcode on the back of the book. The title, authors and cover are filled in, and what you type is never replaced.",
+      "loading": "Looking it up…",
+      "found": "Found: {title}",
+      "coversLabel": "Choose a cover",
+      "coverOption": "Cover {n}",
+      "errors": {
+        "invalid": "That is not a valid ISBN. Check the digits (10 or 13).",
+        "not_found": "No book found for this ISBN. You can fill in the form by hand.",
+        "unavailable": "The book services could not be reached. Try again, or fill in the form by hand.",
+        "offline": "You are offline. Looking up needs internet, but you can still fill in the form by hand.",
+        "unauthorized": "Your session ended. Sign in again."
+      }
+    },
+    "scanner": {
+      "label": "Camera view for scanning a barcode",
+      "starting": "Starting the camera…",
+      "scanning": "Point the camera at the barcode on the back of the book.",
+      "denied": "The camera is blocked. Allow it in the browser settings, or type the ISBN.",
+      "unsupported": "This browser cannot use the camera here. Type the ISBN instead.",
+      "failed": "The camera could not be started. Type the ISBN instead."
+    },
+    "duplicate": {
+      "warning": "You already have “{title}” in your library.",
+      "open": "Open it"
     }
   }
 }

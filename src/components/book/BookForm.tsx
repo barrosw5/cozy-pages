@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
-import { useBookForm } from "@/hooks/useBookForm";
+import { useBookForm, type BookFormState } from "@/hooks/useBookForm";
 import type { BookFormField, BookFormValues } from "@/lib/bookForm";
 import { bookStatusSchema, type BookPatch } from "@/lib/books";
 
@@ -53,24 +53,22 @@ function Field({
 }
 
 /**
- * The form of a book, to add a new one or to edit all the fields of one. It
+ * The fields of the book form, for a form whose state lives in the page (the page that adds a
+ * book fills it from a lookup). The form of a book, to add a new one or to edit all the fields of one. It
  * checks the fields when she saves and says which ones are wrong. It only
  * shows fields and sends the checked data; the rules are in `lib/bookForm`.
  */
-export function BookForm({
-  initial,
+export function BookFields({
+  form,
   submitLabel,
-  onSave,
   onCancel,
 }: {
-  initial: BookFormValues;
+  form: BookFormState;
   submitLabel: string;
-  onSave: (value: BookPatch) => void;
   onCancel: () => void;
 }) {
   const t = useTranslations("Book");
   const library = useTranslations("Library");
-  const form = useBookForm(initial, onSave);
   const error = (field: BookFormField) =>
     form.errors[field] ? t(`errors.${field}`) : undefined;
   const text = (field: BookFormField, label: string, hint?: string) => (
@@ -168,5 +166,26 @@ export function BookForm({
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * The form of a book with its own state: it starts from `initial`, and sends
+ * the checked data to `onSave`.
+ */
+export function BookForm({
+  initial,
+  submitLabel,
+  onSave,
+  onCancel,
+}: {
+  initial: BookFormValues;
+  submitLabel: string;
+  onSave: (value: BookPatch) => void;
+  onCancel: () => void;
+}) {
+  const form = useBookForm(initial, onSave);
+  return (
+    <BookFields form={form} submitLabel={submitLabel} onCancel={onCancel} />
   );
 }

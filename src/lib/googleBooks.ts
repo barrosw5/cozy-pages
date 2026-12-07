@@ -1,0 +1,97 @@
+import { z } from "zod";
+import { toHttps, yearFrom, type LookupResult } from "./bookLookup";
+
+/** The part of a Google Books volume that we read (everything else is ignored). */
+const volumeSchema = z.object({
+  volumeInfo: z.object({
+    title: z.string(),
+    subtitle: z.string().optional(),
+    authors: z.array(z.string()).optional(),
+    publisher: z.string().optional(),
+    publishedDate: z.string().optional(),
+    pageCount: z.number().optional(),
+    categories: z.array(z.string()).optional(),
+    imageLinks: z
+      .object({
+        thumbnail: z.string().optional(),
+        smallThumbnail: z.string().optional(),
+      })
+      .optional(),
+  }),
+});
+
+const responseSchema = z.object({
+  items: z.array(z.unknown()).optional(),
+});
+
+/**
+ * Reads a Google Books "volumes" answer for one ISBN.
+ *
+ * @param isbn - The ISBN that was asked for (ISBN-13).
+ * @param json - The answer from Google, which is not trusted.
+ * @returns What the first volume says, or `null` if there is no volume or it is not usable.
+ */
+export function parseGoogleBooks(
+  isbn: string,
+  json: unknown,
+): LookupResult | null {
+  const response = responseSchema.safeParse(json);
+  if (!response.success) return null;
+  for (const item of response.data.items ?? []) {
+    const volume = volumeSchema.safeParse(item);
+    if (!volume.success) continue;
+    const info = volume.data.volumeInfo;
+    const title = info.title.trim();
+    if (!title) continue;
+    const thumbnail =
+      info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail;
+    const pageCount =
+      info.pageCount && Number.isInteger(info.pageCount) && info.pageCount > 0
+        ? info.pageCount
+        : undefined;
+    return {
+      isbn,
+      title,
+      authors: (info.authors ?? []).map((a) => a.trim()).filter(Boolean),
+      publisher: info.publisher?.trim() || undefined,
+      publishedYear: yearFrom(info.publishedDate),
+      pageCount,
+      genres: info.categories?.length ? info.categories.slice(0, 5) : undefined,
+      covers: thumbnail
+        ? // Without the page curl at the edge, and a little bigger than the default thumbnail.
+          [
+            {
+              source: "google",
+              url: toHttps(thumbnail)
+                .replace("&edge=curl", "")
+                .replace("zoom=1", "zoom=2"),
+            },
+          ]
+        : [],
+    };
+  }
+  return null;
+}
+
+/**
+ * Asks Google Books about an ISBN.
+ *
+ * @param isbn - The ISBN-13.
+ * @param key - The Google Books API key (server only).
+ * @param fetchImpl - `fetch`, replaceable in tests.
+ * @returns The result, or `null` if Google has no usable volume.
+ * @throws Error if Google cannot be reached or refuses the key or the quota.
+ */
+export async function lookupGoogleBooks(
+  isbn: string,
+  key: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LookupResult | null> {
+  const url = new URL("https://www.googleapis.com/books/v1/volumes");
+  url.searchParams.set("q", `isbn:${isbn}`);
+  url.searchParams.set("maxResults", "1");
+  url.searchParams.set("key", key);
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`Google Books answered ${response.status}`);
+  return parseGoogleBooks(isbn, await response.json());
+}
