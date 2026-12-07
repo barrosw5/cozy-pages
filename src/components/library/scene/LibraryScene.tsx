@@ -372,7 +372,7 @@ export default function LibraryScene({
         ref={container}
         // On a wide screen the stage fills the space left by the page, so the page does not scroll;
         // on a phone it has the shape of the library and the page scrolls.
-        className="relative w-full overflow-hidden rounded-card shadow-xl md:h-full md:min-h-0"
+        className="relative w-full overflow-hidden rounded-card shadow-xl md:min-h-0 md:flex-1"
         style={
           width < 768
             ? { aspectRatio: `${wall.width} / ${wall.height}` }
@@ -382,6 +382,8 @@ export default function LibraryScene({
         {ready && colors && photos && (
           <Canvas
             aria-hidden="true"
+            // Fill the container even when its height comes from flex (a percentage height would not resolve).
+            style={{ position: "absolute", inset: 0 }}
             frameloop="demand"
             shadows={{ type: PCFShadowMap }}
             // Phones draw fewer pixels, to save graphics memory and battery.

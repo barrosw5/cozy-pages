@@ -127,7 +127,7 @@ export function LibraryStage({
       className="flex flex-1 flex-col gap-6 p-4 md:min-h-0 md:p-6"
     >
       <div
-        className={`min-w-0 md:min-h-0 md:flex-1 ${hoverId ? "cursor-pointer" : ""}`}
+        className={`flex min-w-0 flex-col md:min-h-0 md:flex-1 ${hoverId ? "cursor-pointer" : ""}`}
       >
         {webgl === false ? (
           list(t("noWebGL"))
