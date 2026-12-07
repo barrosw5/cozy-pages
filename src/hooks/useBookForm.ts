@@ -24,6 +24,8 @@ export function useBookForm(
   values: BookFormValues;
   errors: Partial<Record<BookFormField, true>>;
   change: (field: BookFormField, value: string) => void;
+  /** Replaces everything in the form (for the book she chose from a list: nothing of what was there stays). */
+  replace: (values: BookFormValues) => void;
   /** Fills the empty fields with what a lookup found; whatever she typed stays. */
   fillEmpty: (found: Partial<BookFormValues>) => void;
   submit: (event: FormEvent) => void;
@@ -43,6 +45,10 @@ export function useBookForm(
         delete next[field];
         return next;
       });
+    },
+    replace: (next) => {
+      setValues(next);
+      setErrors({});
     },
     fillEmpty: (found) => setValues((current) => fillEmpty(current, found)),
     submit: (event) => {
