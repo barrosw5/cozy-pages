@@ -120,8 +120,20 @@ describe("what a book may contain", () => {
         coverUrl: "https://example.com/cover.jpg",
         spineColor: "#2d5a3d",
         genres: ["Novel", "Classic"],
+        synopsis: "A story about jealousy.",
+        rating: 4,
+        position: 1500.5,
       }),
     );
+  });
+
+  it("rejects a rating outside 1 to 5, a synopsis that is not text, or a position that is not a number", async () => {
+    await assertFails(create({ ...validBook, rating: 0 }));
+    await assertFails(create({ ...validBook, rating: 6 }));
+    await assertFails(create({ ...validBook, rating: 3.5 }));
+    await assertFails(create({ ...validBook, synopsis: 42 }));
+    await assertFails(create({ ...validBook, synopsis: "x".repeat(5001) }));
+    await assertFails(create({ ...validBook, position: "first" }));
   });
 
   it("rejects a cover that is not a web address, or a spine colour that is not a hex colour", async () => {

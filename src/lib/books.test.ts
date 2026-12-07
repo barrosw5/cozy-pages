@@ -153,6 +153,29 @@ describe("cover fields", () => {
   });
 });
 
+describe("synopsis, rating and position", () => {
+  it("accepts them", () => {
+    expect(
+      bookInputSchema.parse({
+        title: "Ulysses",
+        synopsis: "A day in Dublin.",
+        rating: 5,
+        position: 12.5,
+      }),
+    ).toMatchObject({ rating: 5, position: 12.5 });
+  });
+
+  it("rejects a rating that is not a whole number from 1 to 5", () => {
+    for (const rating of [0, 6, 2.5]) {
+      expect(() => bookInputSchema.parse({ title: "x", rating })).toThrow();
+    }
+  });
+
+  it("lets a patch remove the rating", () => {
+    expect(parseBookPatch({ rating: undefined })).toHaveProperty("rating");
+  });
+});
+
 describe("parsePageCount", () => {
   it("reads a whole number", () => {
     expect(parsePageCount(" 440 ")).toEqual({ ok: true, value: 440 });

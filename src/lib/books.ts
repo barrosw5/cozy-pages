@@ -19,6 +19,8 @@ export const BOOK_LIMITS = {
   authors: 20,
   publisher: 200,
   notes: 5000,
+  synopsis: 5000,
+  rating: 5,
   coverUrl: 2000,
   genre: 60,
   genres: 10,
@@ -48,6 +50,12 @@ const bookFields = {
     .optional(),
   pageCount: z.number().int().min(1).max(BOOK_LIMITS.pageCount).optional(),
   notes: z.string().trim().min(1).max(BOOK_LIMITS.notes).optional(),
+  // Her own words about the book. Text from Google Books is not stored here (shown, not copied: roadmap step 8).
+  synopsis: z.string().trim().min(1).max(BOOK_LIMITS.synopsis).optional(),
+  // Her rating, from 1 to 5 stars. No rating means she has not rated it.
+  rating: z.number().int().min(1).max(BOOK_LIMITS.rating).optional(),
+  // Where the book stands in her own order (smaller first). Without it, the book sorts by when it was added.
+  position: z.number().finite().optional(),
   genres: z
     .array(z.string().trim().min(1).max(BOOK_LIMITS.genre))
     .max(BOOK_LIMITS.genres)

@@ -1,0 +1,76 @@
+import type { Book } from "./books";
+
+/** The ways the library can be sorted. "custom" is her own order, set by hand. */
+export const SORT_KEYS = [
+  "custom",
+  "title",
+  "author",
+  "added",
+  "year",
+  "rating",
+] as const;
+export type SortKey = (typeof SORT_KEYS)[number];
+
+/** Compares text the way a person expects (accents and case do not matter). */
+const collator = new Intl.Collator(undefined, { sensitivity: "base" });
+
+/**
+ * Where a book stands in her own order. A book she never moved sorts by when
+ * it was added, so old and new books share one number line.
+ *
+ * @param book - The book.
+ * @returns Its position.
+ */
+export function positionOf(book: Pick<Book, "position" | "createdAt">): number {
+  return book.position ?? book.createdAt;
+}
+
+/**
+ * Sorts books. The sort is stable and ties fall back to her own order, so the
+ * result never jumps around.
+ *
+ * @param books - The books to sort (not changed).
+ * @param key - How to sort. Books without a year or a rating go last.
+ * @returns A new, sorted list.
+ */
+export function sortBooks(books: readonly Book[], key: SortKey): Book[] {
+  const byPosition = (a: Book, b: Book) =>
+    positionOf(a) - positionOf(b) || a.id.localeCompare(b.id);
+  const missingLast = (
+    a: number | undefined,
+    b: number | undefined,
+    direction: 1 | -1,
+  ) => {
+    if (a === undefined && b === undefined) return 0;
+    if (a === undefined) return 1;
+    if (b === undefined) return -1;
+    return (a - b) * direction;
+  };
+  const compare: Record<SortKey, (a: Book, b: Book) => number> = {
+    custom: byPosition,
+    title: (a, b) => collator.compare(a.title, b.title),
+    author: (a, b) =>
+      collator.compare(a.authors[0] ?? "￿", b.authors[0] ?? "￿"),
+    added: (a, b) => b.createdAt - a.createdAt,
+    year: (a, b) => missingLast(a.publishedYear, b.publishedYear, 1),
+    rating: (a, b) => missingLast(a.rating, b.rating, -1),
+  };
+  return [...books].sort((a, b) => compare[key](a, b) || byPosition(a, b));
+}
+
+/**
+ * Picks a position between two neighbours, so moving a book changes only that book.
+ *
+ * @param before - The position of the book before the new place, or `undefined` for the start.
+ * @param after - The position of the book after the new place, or `undefined` for the end.
+ * @returns A position strictly between them (one step beyond the end when one side is missing).
+ */
+export function positionBetween(
+  before: number | undefined,
+  after: number | undefined,
+): number {
+  if (before === undefined && after === undefined) return Date.now();
+  if (before === undefined) return (after as number) - 1000;
+  if (after === undefined) return before + 1000;
+  return (before + after) / 2;
+}

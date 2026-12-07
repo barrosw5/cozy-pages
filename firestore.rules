@@ -24,6 +24,7 @@ service cloud.firestore {
       return book.keys().hasOnly([
           'title', 'authors', 'status', 'isbn', 'publisher',
           'publishedYear', 'pageCount', 'notes', 'coverUrl', 'spineColor', 'genres',
+          'synopsis', 'rating', 'position',
           'createdAt', 'updatedAt'
         ])
         && book.keys().hasAll(['title', 'authors', 'status', 'createdAt', 'updatedAt'])
@@ -36,6 +37,9 @@ service cloud.firestore {
         && (!('publishedYear' in book) || (book.publishedYear is int && book.publishedYear >= 1 && book.publishedYear <= 9999))
         && (!('pageCount' in book) || (book.pageCount is int && book.pageCount >= 1 && book.pageCount <= 100000))
         && (!('notes' in book) || (book.notes is string && book.notes.size() >= 1 && book.notes.size() <= 5000))
+        && (!('synopsis' in book) || (book.synopsis is string && book.synopsis.size() >= 1 && book.synopsis.size() <= 5000))
+        && (!('rating' in book) || (book.rating is int && book.rating >= 1 && book.rating <= 5))
+        && (!('position' in book) || book.position is number)
         && (!('genres' in book) || (book.genres is list && book.genres.size() <= 10))
         && (!('coverUrl' in book) || (book.coverUrl is string && book.coverUrl.matches('^https?://.*') && book.coverUrl.size() <= 2000))
         && (!('spineColor' in book) || (book.spineColor is string && book.spineColor.matches('^#[0-9a-f]{6}$')));

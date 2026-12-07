@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import type { Book } from "./books";
+import { positionBetween, positionOf, sortBooks } from "./sortBooks";
+
+const book = (id: string, extra: Partial<Book> = {}): Book => ({
+  id,
+  title: id,
+  authors: [],
+  status: "owned",
+  createdAt: Number(id.charCodeAt(0)),
+  updatedAt: 0,
+  ...extra,
+});
+const ids = (books: Book[]) => books.map((b) => b.id).join("");
+
+describe("positionOf", () => {
+  it("uses the position, or the time it was added", () => {
+    expect(positionOf({ position: 5, createdAt: 99 })).toBe(5);
+    expect(positionOf({ createdAt: 99 })).toBe(99);
+  });
+});
+
+describe("sortBooks", () => {
+  it("keeps her own order, with unmoved books by when they were added", () => {
+    const list = [
+      book("c"),
+      book("a", { position: 1000 }),
+      book("b", { position: 500 }),
+    ];
+    // a=99 added -> position 99 for "c" (createdAt 99); b=500; a=1000
+    expect(ids(sortBooks(list, "custom"))).toBe("cba");
+  });
+
+  it("sorts by title ignoring accents and case", () => {
+    const list = [
+      book("1", { title: "Zebra" }),
+      book("2", { title: "Éça" }),
+      book("3", { title: "abc" }),
+    ];
+    expect(ids(sortBooks(list, "title"))).toBe("321");
+  });
+
+  it("sorts by the first author, books with none last", () => {
+    const list = [
+      book("1"),
+      book("2", { authors: ["Saramago"] }),
+      book("3", { authors: ["Austen"] }),
+    ];
+    expect(ids(sortBooks(list, "author"))).toBe("321");
+  });
+
+  it("puts the newest first when sorting by when it was added", () => {
+    const list = [
+      book("1", { createdAt: 1 }),
+      book("2", { createdAt: 3 }),
+      book("3", { createdAt: 2 }),
+    ];
+    expect(ids(sortBooks(list, "added"))).toBe("231");
+  });
+
+  it("sorts by year, oldest first, and by rating, best first, with the unknown last", () => {
+    const list = [
+      book("1"),
+      book("2", { publishedYear: 1990, rating: 3 }),
+      book("3", { publishedYear: 1899, rating: 5 }),
+    ];
+    expect(ids(sortBooks(list, "year"))).toBe("321");
+    expect(ids(sortBooks(list, "rating"))).toBe("321");
+  });
+
+  it("does not change the list it receives", () => {
+    const list = [book("b"), book("a")];
+    sortBooks(list, "title");
+    expect(ids(list)).toBe("ba");
+  });
+});
+
+describe("positionBetween", () => {
+  it("lands between two neighbours", () => {
+    expect(positionBetween(10, 20)).toBe(15);
+  });
+  it("goes one step past either end", () => {
+    expect(positionBetween(undefined, 20)).toBeLessThan(20);
+    expect(positionBetween(10, undefined)).toBeGreaterThan(10);
+  });
+});
