@@ -151,7 +151,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Cores:** só tokens. A página acompanha o relógio como a app (creme de dia, madeira escura à noite). A lombada com texto claro ou escuro escolhe o que tem maior contraste (`readableTextOn`).
 - **Cursor:** tudo o que se carrega mostra a mãozinha (regra global em `globals.css`) e o que está desativado mostra o cursor de "não permitido".
 - **"Experimentar":** `/try` abre a biblioteca verdadeira com livros de exemplo, sem conta; o que se muda não fica guardado.
-- **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
+- **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`, **antes** de a página ser enviada: um cookie `cozypages-in` diz ao servidor que há sessão neste aparelho e o `proxy.ts` redireciona; a biblioteca continua a verificar a sessão a sério. Com `?home`, o logótipo da biblioteca, fica-se na página); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
 
 ## Formulário do livro (adicionar e editar)
 

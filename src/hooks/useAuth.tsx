@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { SIGNED_IN_COOKIE } from "@/lib/homeRedirect";
 import { observeAuth, signInWithGoogle, signOutUser } from "@/lib/auth";
 import type { AuthState } from "@/lib/authUser";
 
@@ -30,6 +31,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [signInFailed, setSignInFailed] = useState(false);
 
   useEffect(() => observeAuth(setState), []);
+
+  // A cookie says "signed in" so the server can send the home page straight to the library
+  // (the library still checks the real session). It goes when she signs out.
+  useEffect(() => {
+    if (state.status === "signedIn") {
+      document.cookie = `${SIGNED_IN_COOKIE}=1; path=/; max-age=31536000; samesite=lax`;
+    } else if (state.status === "signedOut") {
+      document.cookie = `${SIGNED_IN_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    }
+  }, [state.status]);
 
   const signIn = useCallback(async () => {
     setSignInFailed(false);
