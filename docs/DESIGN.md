@@ -4,7 +4,7 @@
 
 A biblioteca é um **quarto aconchegante em 3D** (Three.js): prateleiras de madeira abertas, presas a uma parede, com os livros de pé lado a lado e alguns encostados uns aos outros, como no desenho de referência. Ao passar o rato (ou com o foco do teclado) o livro avança um pouco, sem sair do sítio. Ao escolhê-lo, a câmara e a estante ficam onde estão: é o livro que vem devagar na nossa direção, roda para mostrar a capa à esquerda, e à direita (em baixo no telemóvel) aparece em fade o cartão com título, autor e notas (sem a capa, que já está no livro). Clicar na parede, ou em "Fechar", volta tudo ao sítio. A grelha de cartões e o carrossel horizontal são vistas alternativas da mesma biblioteca.
 
-Ao abrir, um ecrã de loading ("a abrir a tua biblioteca") cobre a página até tudo estar carregado, e só depois mostra a estante já no sítio. Sem WebGL, os livros aparecem em lista (não há versão 2D da estante).
+Ao abrir, um ecrã de loading ("a abrir a tua biblioteca") cobre a página até tudo estar carregado **e a cena ter sido desenhada algumas vezes** (shaders compilados, texturas enviadas), e só depois desaparece, por isso a estante já está no sítio, sem livros a aparecer de repente. O ecrã só aparece uma vez por separador: depois de uma recarga (por exemplo, ao mudar de idioma) a página fica sem ele e a cena aparece em fade assim que está desenhada. Sem WebGL, os livros aparecem em lista (não há versão 2D da estante).
 
 ## Dia e noite
 

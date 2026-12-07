@@ -13,6 +13,7 @@ import {
 import { useCarouselIndex, useWheelStep } from "@/hooks/useCarousel";
 import { useOpenBook } from "@/hooks/useOpenBook";
 import { useWebGL } from "@/hooks/useWebGL";
+import { hasIntroPlayed } from "@/lib/intro";
 import type { Book } from "@/lib/books";
 import { BookDetail } from "./BookDetail";
 import { BookList } from "./BookList";
@@ -141,7 +142,10 @@ export function LibraryStage({
         ) : (
           <>
             <SceneBoundary fallback={list(t("sceneFailed"))}>
-              <Suspense fallback={<CozyLoading />}>
+              {/* While the 3D code loads: the loading screen, but only the first time (a reload goes straight to the shelf). */}
+              <Suspense
+                fallback={intro && !hasIntroPlayed() ? <CozyLoading /> : null}
+              >
                 {webgl && (
                   <LibraryScene
                     books={books}

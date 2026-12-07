@@ -23,6 +23,7 @@ import {
   paperMaps,
 } from "@/lib/bookTextures";
 import type { Book } from "@/lib/books";
+import { hasIntroPlayed, markIntroPlayed } from "@/lib/intro";
 import { moveItem } from "@/lib/sortBooks";
 import {
   cameraDistance,
@@ -45,11 +46,10 @@ import { Room3D } from "./Room3D";
 
 /** The loading screen stays at least this long (ms), so it never just flashes. */
 const MIN_LOADING_MS = 900;
+/** How many frames are drawn before the scene counts as painted. */
+const FIRST_FRAMES = 4;
 /** How long (ms) the loading screen takes to fade away. */
 const FADE_MS = 700;
-/** Whether the loading screen has already played in this session (it plays once). */
-let introPlayed = false;
-
 /**
  * Keeps the camera where the whole wall fits, tilting it a little towards the
  * pointer so the room has depth. It never moves in on a book.
@@ -161,6 +161,8 @@ function Lights({
 }
 
 type SceneProps = {
+  /** Called once, after the scene has been drawn a few times (shaders compiled, textures uploaded), so the loading screen can leave with the shelf already in place. */
+  onPainted: () => void;
   books: Book[];
   visibleIds: ReadonlySet<string>;
   colors: SceneColors;
@@ -204,10 +206,19 @@ function SceneContents({
   onHover,
   canReorder,
   onMove,
+  onPainted,
 }: Omit<SceneProps, "onClose">) {
   const gl = useThree((state) => state.gl);
   const carouselPosition = useRef(activeIndex);
   const invalidate = useThree((state) => state.invalidate);
+  // The first frames do the heavy work (compiling shaders, sending textures to the graphics card).
+  // Draw a few of them, and only then say the scene is really there.
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current < FIRST_FRAMES) invalidate();
+    else if (frames.current === FIRST_FRAMES) requestAnimationFrame(onPainted);
+  });
   // The carousel glides to the wanted book: its position is a number that eases towards the index.
   useEffect(() => invalidate(), [activeIndex, invalidate]);
   useFrame((_, delta) => {
@@ -389,13 +400,15 @@ export default function LibraryScene({
   const sky = useSky();
   const { covers, done: coversDone } = useCovers(books);
   const [fontReady, setFontReady] = useState(false);
-  const [minElapsed, setMinElapsed] = useState(introPlayed || !intro);
-  const [gone, setGone] = useState(introPlayed || !intro);
+  const [minElapsed, setMinElapsed] = useState(hasIntroPlayed() || !intro);
+  const [gone, setGone] = useState(hasIntroPlayed() || !intro);
+  // Whether the scene has been drawn: until then the picture stays invisible, so books never pop in.
+  const [painted, setPainted] = useState(false);
 
   useEffect(() => {
     let alive = true;
     loadTitleFont().then(() => alive && setFontReady(true));
-    const timer = introPlayed
+    const timer = hasIntroPlayed()
       ? undefined
       : setTimeout(() => setMinElapsed(true), MIN_LOADING_MS);
     return () => {
@@ -406,10 +419,10 @@ export default function LibraryScene({
 
   const ready =
     width > 0 && colors !== null && photos !== null && fontReady && coversDone;
-  const leaving = ready && minElapsed;
+  const leaving = ready && minElapsed && painted;
   useEffect(() => {
     if (!leaving || gone) return;
-    introPlayed = true;
+    markIntroPlayed();
     const timer = setTimeout(() => setGone(true), FADE_MS);
     return () => clearTimeout(timer);
   }, [leaving, gone]);
@@ -433,6 +446,8 @@ export default function LibraryScene({
       >
         {ready && colors && photos && (
           <Canvas
+            // Hidden until it has been drawn, then it fades in: no popping, even without the loading screen.
+            className={`transition-opacity duration-300 motion-reduce:transition-none ${painted ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
             // Fill the container even when its height comes from flex (a percentage height would not resolve).
             style={{ position: "absolute", inset: 0 }}
@@ -467,6 +482,7 @@ export default function LibraryScene({
               onHover={onHover}
               canReorder={canReorder}
               onMove={onMove}
+              onPainted={() => setPainted(true)}
             />
           </Canvas>
         )}
