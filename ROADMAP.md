@@ -124,7 +124,8 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 - [x] End-to-end tests with Playwright against the emulators (a real sign-in, adding, editing and deleting books, the list, the statistics, the shared wishlist, offline edits, accessibility with axe; they run in the CI)
 - [x] Security review of the rules and the build: every rule explained and tested in `docs/SECURITY.md`, a check that no server secret reaches the browser, security headers
-- [ ] Restrict the API keys, set a daily quota for the Books API and a budget alert, in the Google Cloud console (the steps are in `docs/SECURITY.md`)
+- [x] API keys: the Books key only works for the Books API and lives on the server; the Firebase browser key is public by design and is not restricted by site (that broke sign-in): the rules and App Check protect the data (see `docs/SECURITY.md`)
+- [ ] Set a daily quota for the Books API and a budget alert, in the Google Cloud console (the steps are in `docs/SECURITY.md`)
 - [x] App Check in the code (reCAPTCHA v3, off until `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is set)
 - [ ] Register the app in App Check and turn enforcement on, after watching its metrics (see `docs/SECURITY.md`)
 - [x] Accessibility and error handling: pages for errors and for pages that do not exist (never a blank screen), a `main` and an `h1` on every page, and the 3D shelf falling back to a list when it cannot be drawn

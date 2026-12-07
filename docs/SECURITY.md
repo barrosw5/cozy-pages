@@ -54,10 +54,8 @@ Cada regra tem testes contra o emulador em `src/lib/repo/*.rules.test.ts` (`pnpm
 
 Não consigo fazer isto por ti (são contas tuas). Faz por esta ordem e diz-me quando estiver feito, para eu marcar no roadmap.
 
-1. **Restringir a chave do Firebase** (Google Cloud > APIs e serviços > Credenciais > a chave do browser):
-   - _Restrições de aplicações:_ referenciadores HTTP: o domínio da Vercel (`https://cozy-pages.vercel.app/*`, o domínio próprio se tiveres, e `http://localhost:3000/*` para desenvolver).
-   - _Restrições de API:_ só as APIs que o Firebase usa (Identity Toolkit, Token Service, Cloud Firestore, Firebase App Check; a Firebase Installations se aparecer).
-2. **Restringir a chave da Google Books** (outra chave): restrição de API só à Books API. Como corre no servidor da Vercel (sem IP fixo), não se restringe por referenciador.
+1. **A chave do Firebase fica sem restrição de aplicações, por decisão.** É pública por natureza (vai no código de qualquer app Firebase) e o que protege os dados são as regras e o App Check. Restringi-la por referenciadores HTTP **partiu a entrada com Google** (o popup ficava a carregar), porque os pedidos do auxiliar de autenticação saem de endereços do projeto (`firebaseapp.com`, a cópia em `/__/auth`) que são fáceis de esquecer na lista. Fica só a restrição de API que o Firebase criou (as 25 APIs). O custo de não a restringir: quem copiar a chave pode gastar quota das APIs listadas (por exemplo criar contas) em nome do projeto; o App Check (quando estiver ligado) e o alerta de orçamento limitam isso. Se um dia quiseres restringir, faz um endereço de cada vez e testa a entrada em cada passo.
+2. **Chave da Google Books** (outra chave): restrição de API só à Books API. Como corre no servidor da Vercel (sem IP fixo e sem referenciador), **não leva restrição de aplicações** (uma restrição por referenciadores faria a Google recusar os pedidos do servidor).
 3. **Quota diária da Books API** (APIs e serviços > Books API > Quotas): põe um limite diário baixo (por exemplo 1 000 pedidos por dia). Qualquer conta Google consegue entrar e chamar `/api/books/*`, por isso **a quota é o limite real do custo e do abuso**.
 4. **Alerta de orçamento** (Faturação > Orçamentos e alertas): cria um orçamento pequeno (por exemplo 5 € por mês) com alertas a 50 %, 90 % e 100 %, enviados para o teu e-mail.
 5. **App Check:**

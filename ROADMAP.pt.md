@@ -125,7 +125,8 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Testes de ponta a ponta com o Playwright contra os emuladores (uma entrada a sério, juntar, editar e apagar livros, a lista, as estatísticas, a lista de desejos partilhada, edições sem internet, acessibilidade com o axe; correm no CI)
 - [x] Revisão de segurança das regras e do build: cada regra explicada e testada em `docs/SECURITY.md`, uma verificação de que nenhum segredo do servidor chega ao navegador, cabeçalhos de segurança
-- [ ] Restringir as chaves de API, pôr um limite diário na Books API e um alerta de orçamento, na consola do Google Cloud (os passos estão em `docs/SECURITY.md`)
+- [x] Chaves de API: a da Books só funciona para a Books API e vive no servidor; a do Firebase no navegador é pública por natureza e não se restringe por site (isso partiu a entrada): as regras e o App Check protegem os dados (ver `docs/SECURITY.md`)
+- [ ] Pôr um limite diário na Books API e um alerta de orçamento, na consola do Google Cloud (os passos estão em `docs/SECURITY.md`)
 - [x] App Check no código (reCAPTCHA v3, desligado até haver `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`)
 - [ ] Registar a app no App Check e ligar a imposição, depois de ver as métricas (ver `docs/SECURITY.md`)
 - [x] Acessibilidade e tratamento de erros: páginas para erros e para páginas que não existem (nunca um ecrã em branco), um `main` e um `h1` em cada página, e a estante 3D a cair para uma lista quando não se consegue desenhar
