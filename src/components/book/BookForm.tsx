@@ -97,13 +97,17 @@ export function BookFields({
   const text = (
     field: BookFormField,
     label: string,
-    options: { hint?: string; inputMode?: "numeric" | "url" } = {},
+    options: {
+      hint?: string;
+      inputMode?: "numeric" | "url";
+      type?: "text" | "date";
+    } = {},
   ) => (
     <Field field={field} label={label} hint={options.hint} error={error(field)}>
       {(props) => (
         <input
           {...props}
-          type="text"
+          type={options.type ?? "text"}
           inputMode={options.inputMode}
           value={form.values[field]}
           onChange={(event) => form.change(field, event.target.value)}
@@ -156,6 +160,12 @@ export function BookFields({
               {text("publisher", t("fields.publisher"))}
               {text("isbn", t("fields.isbn"), { inputMode: "numeric" })}
             </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                {text("series", t("fields.series"))}
+              </div>
+              {text("volume", t("fields.volume"), { inputMode: "numeric" })}
+            </div>
             <GenrePicker
               value={form.values.genres}
               invalid={form.errors.genres === true}
@@ -193,6 +203,16 @@ export function BookFields({
             </div>
             {area("synopsis", t("fields.synopsis"))}
             {area("notes", t("fields.notes"))}
+          </Group>
+          <Group title={t("sections.reading")}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {text("startedAt", t("fields.startedAt"), { type: "date" })}
+              {text("finishedAt", t("fields.finishedAt"), { type: "date" })}
+              {text("currentPage", t("fields.currentPage"), {
+                inputMode: "numeric",
+              })}
+            </div>
+            {area("review", t("fields.review"))}
           </Group>
         </div>
       </div>

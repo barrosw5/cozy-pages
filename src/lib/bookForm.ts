@@ -1,4 +1,9 @@
-import { bookPatchSchema, type Book, type BookPatch } from "./books";
+import {
+  bookPatchSchema,
+  type Book,
+  type BookInput,
+  type BookPatch,
+} from "./books";
 import type { LookupResult } from "./bookLookup";
 import { genreFor, genresFor } from "./genres";
 import { toIsbn13 } from "./isbn";
@@ -17,6 +22,14 @@ export type BookFormValues = {
   rating: string;
   notes: string;
   coverUrl: string;
+  series: string;
+  /** The number in the series, as typed. */
+  volume: string;
+  /** `YYYY-MM-DD`, as a date field gives it. */
+  startedAt: string;
+  finishedAt: string;
+  currentPage: string;
+  review: string;
   /** A picture from her device, as a data address (not typed: chosen with the file button). */
   coverImage: string;
 };
@@ -36,6 +49,12 @@ export const BOOK_FORM_FIELDS = [
   "notes",
   "coverUrl",
   "coverImage",
+  "series",
+  "volume",
+  "startedAt",
+  "finishedAt",
+  "currentPage",
+  "review",
 ] as const;
 export type BookFormField = (typeof BOOK_FORM_FIELDS)[number];
 
@@ -54,6 +73,12 @@ export const EMPTY_BOOK_FORM: BookFormValues = {
   notes: "",
   coverUrl: "",
   coverImage: "",
+  series: "",
+  volume: "",
+  startedAt: "",
+  finishedAt: "",
+  currentPage: "",
+  review: "",
 };
 
 /**
@@ -81,6 +106,12 @@ export function bookToFormValues(book: Book): BookFormValues {
     notes: book.notes ?? "",
     coverUrl: book.coverUrl ?? "",
     coverImage: book.coverImage ?? "",
+    series: book.series ?? "",
+    volume: book.volume?.toString() ?? "",
+    startedAt: book.startedAt ?? "",
+    finishedAt: book.finishedAt ?? "",
+    currentPage: book.currentPage?.toString() ?? "",
+    review: book.review ?? "",
   };
 }
 
@@ -139,6 +170,12 @@ export function parseBookForm(
     notes: textOrUndefined(values.notes),
     coverUrl: textOrUndefined(values.coverUrl),
     coverImage: textOrUndefined(values.coverImage),
+    series: textOrUndefined(values.series),
+    volume: numberOrUndefined(values.volume),
+    startedAt: textOrUndefined(values.startedAt),
+    finishedAt: textOrUndefined(values.finishedAt),
+    currentPage: numberOrUndefined(values.currentPage),
+    review: textOrUndefined(values.review),
   };
   const parsed = bookPatchSchema.safeParse(candidate);
   if (!parsed.success) {
@@ -153,6 +190,14 @@ export function parseBookForm(
       if (field) errors[field] = true;
     }
     return { ok: false, errors };
+  }
+  // A reading cannot end before it starts (ISO dates sort as text).
+  if (
+    candidate.startedAt !== undefined &&
+    candidate.finishedAt !== undefined &&
+    candidate.finishedAt < candidate.startedAt
+  ) {
+    return { ok: false, errors: { finishedAt: true } };
   }
   // Zod drops the keys that are undefined: put them back, so editing removes those fields.
   return { ok: true, value: { ...candidate, ...parsed.data } as BookPatch };
@@ -176,6 +221,28 @@ export function lookupToFormValues(
     pages: result.pageCount?.toString() ?? "",
     genres: genresFor(result.genres ?? []).join(","),
     coverUrl: result.covers[0]?.url ?? "",
+  };
+}
+
+/**
+ * Turns what a lookup found into a book to save, with the wishlist status:
+ * for a book she wants and does not have yet.
+ *
+ * @param result - What the search found.
+ * @returns The book. Only what the search knows is set (an empty ISBN is left out).
+ */
+export function lookupToWishlistBook(result: LookupResult): BookInput {
+  const genres = genresFor(result.genres ?? []);
+  return {
+    title: result.title,
+    authors: result.authors,
+    status: "wishlist",
+    isbn: result.isbn || undefined,
+    publisher: result.publisher,
+    publishedYear: result.publishedYear,
+    pageCount: result.pageCount,
+    genres: genres.length > 0 ? genres : undefined,
+    coverUrl: result.covers[0]?.url,
   };
 }
 

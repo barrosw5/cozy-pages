@@ -6,11 +6,15 @@ import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useBookForm } from "@/hooks/useBookForm";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { Link, useRouter } from "@/i18n/navigation";
-import { EMPTY_BOOK_FORM, lookupToFormValues } from "@/lib/bookForm";
+import {
+  EMPTY_BOOK_FORM,
+  lookupToFormValues,
+  lookupToWishlistBook,
+} from "@/lib/bookForm";
 import { findDuplicate } from "@/lib/duplicates";
 import { spineColorForCover } from "@/lib/spineColorFor";
 import { BookFields } from "./BookForm";
-import { IsbnLookup } from "./IsbnLookup";
+import { BookFinder } from "./BookFinder";
 
 /**
  * The page to add a book: look it up by ISBN or camera (which fills in the
@@ -59,7 +63,24 @@ export function NewBookPage() {
         {t("newTitle")}
       </h1>
       <div aria-hidden="true" className="foil-rule" />
-      <IsbnLookup
+      <BookFinder
+        onWishlist={(result) => {
+          // The demo books are not hers, so they never count as duplicates.
+          const owned = findDuplicate(demo ? [] : books, {
+            isbn: result.isbn,
+            title: result.title,
+            authors: result.authors,
+          });
+          if (owned) return "duplicate";
+          const input = lookupToWishlistBook(result);
+          const id = add(input);
+          if (id && input.coverUrl) {
+            void spineColorForCover(input).then((spineColor) => {
+              if (spineColor) update(id, { spineColor });
+            });
+          }
+          return "added";
+        }}
         onFound={(result) => {
           form.fillEmpty(lookupToFormValues(result));
           setSuggestedCover(result.covers[0]?.url ?? "");

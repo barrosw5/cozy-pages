@@ -13,6 +13,7 @@ const meta = preview.meta({
     saved: false,
     onSave: fn(),
     onDelete: fn(),
+    onReread: fn(),
     onCancel: fn(),
   },
 });

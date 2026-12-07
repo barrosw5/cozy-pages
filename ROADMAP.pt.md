@@ -84,6 +84,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Capas (a dela, Google, Open Library); a cor da lombada é tirada uma vez através do nosso servidor
 - [x] Ecrã de pesquisa por ISBN que preenche o livro, avisa de duplicados e não apaga o que ela escreveu
 - [x] Leitor de código de barras com a câmara, com o ISBN escrito à mão como alternativa
+- [x] Procurar um livro pelo nome, e enviá-lo logo para a lista de desejos
 - [ ] Testar no Android e no iPhone
 
 **Feito quando:** adicionas 20 livros dela por ISBN ou câmara e quase todos ficam com título, autor e capa.
@@ -98,17 +99,17 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 10. Wishlist partilhada
 
-- [ ] Link com um id aleatório, que ela pode criar e deixar de partilhar
-- [ ] Página só de leitura, em tempo real, que abre sem conta
-- [ ] Regras e testes: quem tem o link vê, ninguém lista, só a dona escreve
+- [x] Link com um id aleatório, que ela pode criar e deixar de partilhar
+- [x] Página só de leitura, em tempo real, que abre sem conta
+- [x] Regras e testes: quem tem o link vê, ninguém lista, só a dona escreve
 
 **Feito quando:** uma amiga abre o link sem conta e vê as alterações em tempo real.
 
 ## 11. Leitura
 
-- [ ] Datas, avaliação, opinião, página atual e notas
-- [ ] Releituras e séries
-- [ ] Estatísticas (livros por ano e por género, páginas lidas) e resumo do ano
+- [x] Datas, avaliação, opinião, página atual e notas
+- [x] Releituras e séries (o número da série aparece em baixo na lombada)
+- [x] Estatísticas (livros por ano e por género, páginas lidas) e resumo do ano
 
 **Feito quando:** os números batem com uma contagem à mão de uma amostra.
 

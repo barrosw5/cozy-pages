@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toHttps, yearFrom, type LookupResult } from "./bookLookup";
+import { toIsbn13 } from "./isbn";
 
 /** The part of a Google Books volume that we read (everything else is ignored). */
 const volumeSchema = z.object({
@@ -11,6 +12,9 @@ const volumeSchema = z.object({
     publishedDate: z.string().optional(),
     pageCount: z.number().optional(),
     categories: z.array(z.string()).optional(),
+    industryIdentifiers: z
+      .array(z.object({ type: z.string(), identifier: z.string() }))
+      .optional(),
     imageLinks: z
       .object({
         thumbnail: z.string().optional(),
@@ -23,6 +27,18 @@ const volumeSchema = z.object({
 const responseSchema = z.object({
   items: z.array(z.unknown()).optional(),
 });
+
+/** The first valid ISBN a volume lists (as an ISBN-13), or an empty text. */
+function isbnOf(item: unknown): string {
+  const volume = volumeSchema.safeParse(item);
+  if (!volume.success) return "";
+  for (const { identifier } of volume.data.volumeInfo.industryIdentifiers ??
+    []) {
+    const isbn = toIsbn13(identifier);
+    if (isbn) return isbn;
+  }
+  return "";
+}
 
 /** Turns one volume of an answer into a result, or `null` if it is not usable. */
 function toResult(isbn: string, item: unknown): LookupResult | null {
@@ -112,9 +128,33 @@ export function parseGoogleSearch(json: unknown): LookupResult[] {
   const response = responseSchema.safeParse(json);
   if (!response.success) return [];
   return (response.data.items ?? []).flatMap((item) => {
-    const result = toResult("", item);
+    const result = toResult(isbnOf(item), item);
     return result ? [result] : [];
   });
+}
+
+/**
+ * Searches Google Books for words (a title, a title and an author, a few words of either).
+ *
+ * @param text - What was typed.
+ * @param key - The Google Books API key (server only).
+ * @param fetchImpl - `fetch`, replaceable in tests.
+ * @returns Up to eight volumes, best first. Their ISBN is empty when the volume lists none.
+ * @throws Error if Google cannot be reached or refuses the key or the quota.
+ */
+export async function queryGoogleBooks(
+  text: string,
+  key: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LookupResult[]> {
+  const url = new URL("https://www.googleapis.com/books/v1/volumes");
+  url.searchParams.set("q", text);
+  url.searchParams.set("maxResults", "8");
+  url.searchParams.set("printType", "books");
+  url.searchParams.set("key", key);
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`Google Books answered ${response.status}`);
+  return parseGoogleSearch(await response.json());
 }
 
 /**

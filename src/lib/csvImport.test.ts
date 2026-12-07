@@ -7,6 +7,7 @@ import {
   MAX_IMPORT_ROWS,
   planBooks,
   planImport,
+  readDate,
   readTable,
   type ImportTable,
 } from "./csvImport";
@@ -274,5 +275,46 @@ describe("planBooks", () => {
       warnings: 0,
     });
     expect(booksToImport(plan).map((b) => b.title)).toEqual(["New"]);
+  });
+});
+
+describe("reading columns", () => {
+  it("reads series, volume, dates (day first), page and review", () => {
+    const row = plan(
+      "Título;Série;Volume;Início;Fim;Página atual;Opinião;Notas\n" +
+        "Dune Messiah;Dune;2;05/01/2026;10-02-2026;120;Ótimo final;Emprestado\n",
+    ).rows[0]!;
+    expect(row.warnings).toEqual([]);
+    expect(row.input).toMatchObject({
+      series: "Dune",
+      volume: 2,
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: 120,
+      review: "Ótimo final",
+      notes: "Emprestado",
+    });
+  });
+
+  it("warns about a date or a volume it cannot read, and still imports the book", () => {
+    const row = plan("Title,Started,Volume\nA,31/02/2026,two\n").rows[0]!;
+    expect(row.input?.startedAt).toBeUndefined();
+    expect(row.warnings.map((w) => w.field).sort()).toEqual([
+      "started",
+      "volume",
+    ]);
+  });
+});
+
+describe("readDate", () => {
+  it("reads the ways a sheet writes a day, and refuses what is not a day", () => {
+    expect(readDate("2026-02-10")).toBe("2026-02-10");
+    expect(readDate("2026/2/1")).toBe("2026-02-01");
+    expect(readDate("1/2/2026")).toBe("2026-02-01");
+    expect(readDate("10.02.2026 14:30")).toBe("2026-02-10");
+    expect(readDate("2026-02-10T08:00:00Z")).toBe("2026-02-10");
+    expect(readDate("29/02/2025")).toBeUndefined();
+    expect(readDate("yesterday")).toBeUndefined();
+    expect(readDate("")).toBeUndefined();
   });
 });

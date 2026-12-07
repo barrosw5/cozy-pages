@@ -163,7 +163,16 @@
     "movedTo": "{title} passou para a posição {position} de {count}",
     "wishlistApart": "A tua lista de desejos fica à parte da biblioteca. Escolhe «Lista de desejos» no filtro de estado para a ver.",
     "movedToWishlist": "{title} passou para a lista de desejos, que fica à parte. Escolhe «Lista de desejos» no filtro de estado para a ver.",
-    "backupLink": "Importar e cópia de segurança"
+    "backupLink": "Importar e cópia de segurança",
+    "shareWishlist": "Partilhar a lista de desejos",
+    "seriesVolume": "{series}, n.º {volume}",
+    "progress": "Página {page} de {pages}",
+    "progressPage": "Na página {page}",
+    "progressLabel": "Progresso da leitura",
+    "startedOn": "Comecei a {date}",
+    "finishedOn": "Acabei a {date}",
+    "review": "Opinião",
+    "statsLink": "Estatísticas"
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -190,7 +199,13 @@
       "publisher": "Editora",
       "synopsis": "Sinopse",
       "rating": "A minha avaliação",
-      "notes": "As minhas notas"
+      "notes": "As minhas notas",
+      "series": "Série",
+      "volume": "Número na série",
+      "startedAt": "Comecei a ler",
+      "finishedAt": "Acabei de ler",
+      "currentPage": "Página em que vou",
+      "review": "A minha opinião"
     },
     "hints": {
       "list": "Separa com vírgulas"
@@ -208,7 +223,13 @@
       "rating": "Escolhe uma avaliação de 1 a 5, ou nenhuma.",
       "notes": "As notas são demasiado longas (até 5000 caracteres).",
       "coverUrl": "Indica um endereço web que começa por http:// ou https://.",
-      "coverImage": "Não foi possível usar a imagem."
+      "coverImage": "Não foi possível usar a imagem.",
+      "series": "O nome da série é demasiado longo.",
+      "volume": "Indica um número inteiro de 1 a 999, ou deixa vazio.",
+      "startedAt": "Indica uma data válida.",
+      "finishedAt": "Indica uma data válida, que não seja antes de começares.",
+      "currentPage": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
+      "review": "A opinião é demasiado longa (até 5000 caracteres)."
     },
     "lookup": {
       "title": "Adicionar por ISBN",
@@ -256,7 +277,8 @@
     },
     "sections": {
       "book": "O livro",
-      "shelf": "Na tua estante"
+      "shelf": "Na tua estante",
+      "reading": "A tua leitura"
     },
     "preview": {
       "label": "Como o livro vai ficar",
@@ -272,6 +294,39 @@
       "genresHint": "Escolhe até 10",
       "genresNone": "Escolher géneros",
       "genresPicked": "{count} escolhidos"
+    },
+    "finder": {
+      "label": "Como procurar o livro",
+      "title": "Pelo nome",
+      "isbn": "Pelo ISBN ou código de barras"
+    },
+    "titleSearch": {
+      "title": "Procurar pelo nome",
+      "hint": "Escreve o título (e o autor, se quiseres) e escolhe o livro certo na lista. Ficam preenchidos o título, os autores e a capa, e o que escreveste nunca é substituído. Se o livro ainda não o tens, junta-o logo à lista de desejos.",
+      "label": "Título ou autor",
+      "button": "Procurar",
+      "loading": "A procurar…",
+      "none": "Não encontrei nenhum livro. Experimenta menos palavras, ou preenche o formulário à mão.",
+      "results": "Livros encontrados",
+      "choose": "Escolher",
+      "chooseNamed": "Escolher {title}",
+      "wishlist": "Para a lista de desejos",
+      "wishlistNamed": "Para a lista de desejos: {title}",
+      "wishlisted": "{title} está na tua lista de desejos.",
+      "alreadyHave": "Já tens {title}.",
+      "errors": {
+        "invalid_query": "Escreve pelo menos duas letras.",
+        "unavailable": "Não foi possível falar com os serviços de livros. Tenta de novo, ou preenche o formulário à mão.",
+        "offline": "Estás sem internet. A procura precisa dela, mas podes preencher o formulário à mão.",
+        "unauthorized": "A tua sessão terminou. Entra outra vez."
+      }
+    },
+    "history": {
+      "title": "Leituras",
+      "reading": "{n}.ª leitura",
+      "noDates": "sem datas",
+      "reread": "Ler outra vez",
+      "rereadNote": "Guarda esta leitura (datas, avaliação e opinião) aqui em cima e começa uma nova hoje. As tuas notas ficam."
     }
   },
   "Errors": {
@@ -361,7 +416,13 @@
       "genres": "Géneros",
       "synopsis": "Sinopse",
       "notes": "Notas",
-      "coverUrl": "Endereço da capa"
+      "coverUrl": "Endereço da capa",
+      "series": "Série",
+      "volume": "Número na série",
+      "started": "Início da leitura",
+      "finished": "Fim da leitura",
+      "currentPage": "Página atual",
+      "review": "Opinião"
     },
     "issuesTitle": "O que merece atenção",
     "row": "Linha {line}",
@@ -391,5 +452,57 @@
       },
       "note": "Procuramos pelo título e pelo autor, e só aceitamos uma correspondência certa. As sinopses não se importam: só as escreves tu."
     }
+  },
+  "Share": {
+    "title": "Partilhar a lista de desejos",
+    "back": "Voltar à biblioteca",
+    "loading": "A ver se já a partilhas…",
+    "demo": "Ainda só tens os livros de demonstração. Junta os teus à lista de desejos para a poderes partilhar.",
+    "intro": "Cria um link e envia-o a quem quiseres. Quem o abrir vê a tua lista de desejos (título, autores e capa) sem precisar de conta, e vê as mudanças assim que as fazes. Nunca mostramos as tuas notas, avaliações nem sinopses, nem os livros que já tens. Podes deixar de partilhar quando quiseres.",
+    "notSharing": "Ainda não estás a partilhar. A tua lista de desejos tem {count, plural, =0 {nenhum livro} one {# livro} other {# livros}}.",
+    "start": "Criar um link para partilhar",
+    "sharing": "Estás a partilhar {count, plural, =0 {uma lista de desejos vazia} one {# livro} other {# livros}}. Quem tem o link vê a lista sempre atualizada.",
+    "linkLabel": "O link para enviar",
+    "copy": "Copiar o link",
+    "copied": "Link copiado.",
+    "copyFailed": "Não foi possível copiar. Seleciona o link e copia-o à mão.",
+    "stop": "Deixar de partilhar",
+    "stopNote": "Ao deixares de partilhar, o link deixa de funcionar de imediato. Se voltares a partilhar, o link é outro.",
+    "failed": "Não foi possível concluir. Verifica a ligação e tenta de novo."
+  },
+  "Shared": {
+    "title": "Uma lista de desejos",
+    "loading": "A abrir a lista de desejos…",
+    "count": "{count, plural, one {# livro} other {# livros}} na lista de desejos.",
+    "empty": "Esta lista de desejos ainda não tem livros.",
+    "missing": "Este link já não funciona. A pessoa pode ter deixado de partilhar a lista, ou o link está incompleto.",
+    "failed": "Não foi possível abrir a lista de desejos. Verifica a ligação e tenta de novo.",
+    "footer": "Feita com o Cozypages, uma biblioteca pessoal de livros.",
+    "footerLink": "Saber mais",
+    "books": "Livros da lista de desejos"
+  },
+  "Stats": {
+    "title": "A tua leitura em números",
+    "back": "Voltar à biblioteca",
+    "loading": "A contar os teus livros…",
+    "failed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
+    "demo": "Ainda só tens os livros de demonstração. Junta os teus e marca as datas em que os acabas de ler para ver as estatísticas.",
+    "empty": "Ainda não há leituras acabadas para contar. Quando marcas um livro como lido (ou preenches «Acabei de ler»), ele aparece aqui.",
+    "year": "Ano",
+    "books": "Livros lidos",
+    "pages": "Páginas lidas",
+    "withoutPages": "{count, plural, one {falta o número de páginas de # livro} other {falta o número de páginas de # livros}}",
+    "averageRating": "Avaliação média",
+    "rereads": "Releituras",
+    "summaryTitle": "O teu {year}",
+    "summary": "{books, plural, =0 {Não acabaste nenhum livro} one {Acabaste # livro} other {Acabaste # livros}} e leste {pages, plural, one {# página} other {# páginas}}.",
+    "longest": "O mais longo: {title} ({pages} páginas).",
+    "shortest": "O mais curto: {title} ({pages} páginas).",
+    "best": "O que mais gostaste: {title} ({rating} em 5).",
+    "perMonth": "Livros acabados por mês",
+    "byGenre": "Por género",
+    "perYear": "Livros por ano",
+    "howWeCount": "Conta cada leitura acabada no ano da data em que a acabaste; reler um livro conta outra vez. Livros por ler, a ler ou na lista de desejos não contam.",
+    "undated": "{count, plural, one {# livro lido não tem data de fim e por isso não está contado.} other {# livros lidos não têm data de fim e por isso não estão contados.}}"
   }
 }

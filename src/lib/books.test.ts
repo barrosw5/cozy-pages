@@ -245,3 +245,69 @@ describe("genres saved before the list existed", () => {
     ).toThrow();
   });
 });
+
+describe("reading fields", () => {
+  it("accepts series, volume, dates, page, review and earlier readings", () => {
+    const parsed = bookInputSchema.parse({
+      title: "Dune Messiah",
+      series: "Dune",
+      volume: 2,
+      startedAt: "2026-01-05",
+      finishedAt: "2026-02-10",
+      currentPage: 120,
+      review: "Great end.",
+      previousReadings: [{ finishedAt: "2020-02-01", rating: 4 }],
+    });
+    expect(parsed.volume).toBe(2);
+    expect(parsed.previousReadings).toEqual([
+      { finishedAt: "2020-02-01", rating: 4 },
+    ]);
+  });
+
+  it("refuses a date that is not a real day, whatever its shape", () => {
+    for (const startedAt of [
+      "2026-02-30",
+      "2026-13-01",
+      "5/1/2026",
+      "2026-1-5",
+      "tomorrow",
+    ]) {
+      expect(bookInputSchema.safeParse({ title: "X", startedAt }).success).toBe(
+        false,
+      );
+    }
+    expect(
+      bookInputSchema.safeParse({ title: "X", startedAt: "2024-02-29" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("refuses a volume or a page that is not a whole number of at least 1, and a bad earlier reading", () => {
+    for (const bad of [
+      { volume: 0 },
+      { volume: 1.5 },
+      { currentPage: 0 },
+      { series: " " },
+    ]) {
+      expect(bookInputSchema.safeParse({ title: "X", ...bad }).success).toBe(
+        false,
+      );
+    }
+    expect(
+      bookInputSchema.safeParse({
+        title: "X",
+        previousReadings: [{ rating: 9 }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("removes a field of the reading when the patch sets it to undefined", () => {
+    expect(parseBookPatch({ finishedAt: undefined })).toHaveProperty(
+      "finishedAt",
+      undefined,
+    );
+    expect("finishedAt" in parseBookPatch({ finishedAt: undefined })).toBe(
+      true,
+    );
+  });
+});

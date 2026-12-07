@@ -25,3 +25,12 @@ export const Thick = meta.story({
 export const Thin = meta.story({
   args: { book: { ...sampleBooks[0]!, pageCount: 80 } },
 });
+
+/** A book in a series shows its number upright at the foot of the spine. */
+export const InASeries = meta.story({
+  args: { book: { ...sampleBooks[0]!, volume: 2 } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("2")).toBeInTheDocument();
+    await expect(canvas.getByText("Dom Casmurro")).toBeInTheDocument();
+  },
+});

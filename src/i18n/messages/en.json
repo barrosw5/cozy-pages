@@ -163,7 +163,16 @@
     "movedTo": "{title} moved to position {position} of {count}",
     "wishlistApart": "Your wishlist is kept apart from the library. Choose “Wishlist” in the status filter to see it.",
     "movedToWishlist": "{title} moved to the wishlist, which is kept apart. Choose “Wishlist” in the status filter to see it.",
-    "backupLink": "Import and backup"
+    "backupLink": "Import and backup",
+    "shareWishlist": "Share the wishlist",
+    "seriesVolume": "{series}, number {volume}",
+    "progress": "Page {page} of {pages}",
+    "progressPage": "On page {page}",
+    "progressLabel": "Reading progress",
+    "startedOn": "Started {date}",
+    "finishedOn": "Finished {date}",
+    "review": "Review",
+    "statsLink": "Statistics"
   },
   "Book": {
     "back": "Back to the library",
@@ -190,7 +199,13 @@
       "publisher": "Publisher",
       "synopsis": "Synopsis",
       "rating": "My rating",
-      "notes": "My notes"
+      "notes": "My notes",
+      "series": "Series",
+      "volume": "Number in the series",
+      "startedAt": "Started reading",
+      "finishedAt": "Finished reading",
+      "currentPage": "Page I am on",
+      "review": "My review"
     },
     "hints": {
       "list": "Separate with commas"
@@ -208,7 +223,13 @@
       "rating": "Choose a rating from 1 to 5, or none.",
       "notes": "The notes are too long (up to 5000 characters).",
       "coverUrl": "Enter a web address that starts with http:// or https://.",
-      "coverImage": "The picture could not be used."
+      "coverImage": "The picture could not be used.",
+      "series": "The series name is too long.",
+      "volume": "Enter a whole number from 1 to 999, or leave it empty.",
+      "startedAt": "Enter a valid date.",
+      "finishedAt": "Enter a valid date, not before you started.",
+      "currentPage": "Enter a whole number from 1 to 100000, or leave it empty.",
+      "review": "The review is too long (up to 5000 characters)."
     },
     "lookup": {
       "title": "Add by ISBN",
@@ -256,7 +277,8 @@
     },
     "sections": {
       "book": "The book",
-      "shelf": "On your shelf"
+      "shelf": "On your shelf",
+      "reading": "Your reading"
     },
     "preview": {
       "label": "How the book will look",
@@ -272,6 +294,39 @@
       "genresHint": "Choose up to 10",
       "genresNone": "Choose genres",
       "genresPicked": "{count} chosen"
+    },
+    "finder": {
+      "label": "How to look the book up",
+      "title": "By name",
+      "isbn": "By ISBN or barcode"
+    },
+    "titleSearch": {
+      "title": "Find by name",
+      "hint": "Type the title (and the author, if you like) and choose the right book from the list. The title, authors and cover are filled in, and what you type is never replaced. If you do not own the book yet, add it straight to your wishlist.",
+      "label": "Title or author",
+      "button": "Search",
+      "loading": "Searching…",
+      "none": "No books found. Try fewer words, or fill in the form by hand.",
+      "results": "Books found",
+      "choose": "Choose",
+      "chooseNamed": "Choose {title}",
+      "wishlist": "To the wishlist",
+      "wishlistNamed": "To the wishlist: {title}",
+      "wishlisted": "{title} is on your wishlist.",
+      "alreadyHave": "You already have {title}.",
+      "errors": {
+        "invalid_query": "Type at least two letters.",
+        "unavailable": "The book services could not be reached. Try again, or fill in the form by hand.",
+        "offline": "You are offline. Searching needs internet, but you can still fill in the form by hand.",
+        "unauthorized": "Your session ended. Sign in again."
+      }
+    },
+    "history": {
+      "title": "Readings",
+      "reading": "Reading {n}",
+      "noDates": "no dates",
+      "reread": "Read it again",
+      "rereadNote": "Keeps this reading (dates, rating and review) up here and starts a new one today. Your notes stay."
     }
   },
   "Errors": {
@@ -361,7 +416,13 @@
       "genres": "Genres",
       "synopsis": "Synopsis",
       "notes": "Notes",
-      "coverUrl": "Cover address"
+      "coverUrl": "Cover address",
+      "series": "Series",
+      "volume": "Number in the series",
+      "started": "Started reading",
+      "finished": "Finished reading",
+      "currentPage": "Current page",
+      "review": "Review"
     },
     "issuesTitle": "What needs attention",
     "row": "Row {line}",
@@ -391,5 +452,57 @@
       },
       "note": "We search by title and author, and only accept a sure match. Synopses are not imported: only you write them."
     }
+  },
+  "Share": {
+    "title": "Share your wishlist",
+    "back": "Back to the library",
+    "loading": "Checking whether you share it already…",
+    "demo": "You only have the demo books so far. Add your own books to the wishlist to be able to share it.",
+    "intro": "Make a link and send it to whoever you like. Whoever opens it sees your wishlist (title, authors and cover) without needing an account, and sees changes as you make them. We never show your notes, ratings or synopses, nor the books you already own. You can stop sharing whenever you like.",
+    "notSharing": "You are not sharing yet. Your wishlist has {count, plural, =0 {no books} one {# book} other {# books}}.",
+    "start": "Make a link to share",
+    "sharing": "You are sharing {count, plural, =0 {an empty wishlist} one {# book} other {# books}}. Whoever has the link sees the list always up to date.",
+    "linkLabel": "The link to send",
+    "copy": "Copy the link",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy. Select the link and copy it by hand.",
+    "stop": "Stop sharing",
+    "stopNote": "When you stop sharing, the link stops working at once. If you share again, the link is a new one.",
+    "failed": "Could not finish. Check your connection and try again."
+  },
+  "Shared": {
+    "title": "A wishlist",
+    "loading": "Opening the wishlist…",
+    "count": "{count, plural, one {# book} other {# books}} on the wishlist.",
+    "empty": "This wishlist has no books yet.",
+    "missing": "This link does not work any more. The person may have stopped sharing the list, or the link is incomplete.",
+    "failed": "Could not open the wishlist. Check your connection and try again.",
+    "footer": "Made with Cozypages, a personal book library.",
+    "footerLink": "Find out more",
+    "books": "Wishlist books"
+  },
+  "Stats": {
+    "title": "Your reading in numbers",
+    "back": "Back to the library",
+    "loading": "Counting your books…",
+    "failed": "The library could not be loaded. Check your connection and try again.",
+    "demo": "You only have the demo books so far. Add your own and record the days you finish them to see the statistics.",
+    "empty": "There are no finished readings to count yet. When you mark a book as read (or fill in “Finished reading”), it shows up here.",
+    "year": "Year",
+    "books": "Books read",
+    "pages": "Pages read",
+    "withoutPages": "{count, plural, one {# book has no page count} other {# books have no page count}}",
+    "averageRating": "Average rating",
+    "rereads": "Re-reads",
+    "summaryTitle": "Your {year}",
+    "summary": "{books, plural, =0 {You finished no books} one {You finished # book} other {You finished # books}} and read {pages, plural, one {# page} other {# pages}}.",
+    "longest": "The longest: {title} ({pages} pages).",
+    "shortest": "The shortest: {title} ({pages} pages).",
+    "best": "Your favourite: {title} ({rating} out of 5).",
+    "perMonth": "Books finished per month",
+    "byGenre": "By genre",
+    "perYear": "Books per year",
+    "howWeCount": "Each finished reading counts in the year of the day you finished it; reading a book again counts again. Books you have not read, are reading or have on the wishlist do not count.",
+    "undated": "{count, plural, one {# read book has no finish date, so it is not counted.} other {# read books have no finish date, so they are not counted.}}"
   }
 }

@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { useRouter } from "@/i18n/navigation";
+import { rereadPatch, todayIso } from "@/lib/reading";
 import { spineColorForCover } from "@/lib/spineColorFor";
 import { BookEditor } from "./BookEditor";
 
@@ -49,6 +50,11 @@ export function BookPage() {
         if (!book) return;
         remove(book.id);
         router.push("/library");
+      }}
+      onReread={() => {
+        if (!book) return;
+        update(book.id, rereadPatch(book, todayIso()));
+        setSaved(false);
       }}
       onCancel={() => router.push("/library")}
     />

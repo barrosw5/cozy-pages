@@ -251,6 +251,7 @@ export type SpineMaps = {
  * @param inks - The text colours to use on a dark and on a light spine.
  * @param foil - The colour of the gold foil lines (`#rrggbb`).
  * @param maxHeight - The tallest texture allowed (px), from the graphics card.
+ * @param volume - The number in its series, if it has one: shown upright at the foot of the spine.
  * @returns The colour and the foil mask (roughness and metalness).
  * @throws Error if the browser has no 2D canvas.
  */
@@ -261,6 +262,7 @@ export function spineMaps(
   inks: Inks,
   foil: string,
   maxHeight = 2048,
+  volume?: number,
 ): SpineMaps {
   const height = Math.min(maxHeight, 1280);
   const width = Math.max(48, Math.round(height / ratio));
@@ -293,7 +295,8 @@ export function spineMaps(
   }
 
   // The title, the whole of it, turned a quarter turn and reading downwards.
-  const usable = height * (1 - 0.22);
+  // A volume number takes a little of the foot, so the title is a bit shorter.
+  const usable = height * (1 - 0.22 - (volume === undefined ? 0 : 0.07));
   const layout = fitTitle(title, {
     length: usable,
     thickness: width * 0.7,
@@ -304,7 +307,10 @@ export function spineMaps(
     },
   });
   c.save();
-  c.translate(width / 2, height / 2);
+  c.translate(
+    width / 2,
+    height / 2 - (volume === undefined ? 0 : height * 0.035),
+  );
   c.rotate(Math.PI / 2);
   c.fillStyle = ink;
   c.textAlign = "center";
@@ -316,6 +322,23 @@ export function spineMaps(
     c.fillText(line, 0, offset);
   });
   c.restore();
+
+  // The number in the series, upright, between the title and the foot bands.
+  if (volume !== undefined) {
+    const size = Math.min(width * 0.46, height * 0.045);
+    for (const [context, fill] of [
+      [c, ink],
+      [orm.context, "rgb(0,90,255)"],
+    ] as const) {
+      if (context === orm.context && readableTextOn(color) !== "light")
+        continue;
+      context.fillStyle = fill;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = `700 ${size}px ${TITLE_FONT}`;
+      context.fillText(String(volume), width / 2, height * 0.9);
+    }
+  }
 
   // The title is stamped in foil on dark spines, so the ink is shiny too.
   if (readableTextOn(color) === "light") {
@@ -421,6 +444,7 @@ export function fallbackCoverTexture(
  * @param inks - The text colours to use on a dark and on a light spine.
  * @param variant - A number that picks the layout (the same book always gets the same one).
  * @param maxHeight - The tallest texture allowed (px), from the graphics card.
+ * @param volume - The number in its series, if it has one: it takes the place of the publisher's ring at the foot.
  * @returns The colour map.
  * @throws Error if the browser has no 2D canvas.
  */
@@ -432,6 +456,7 @@ export function paperbackSpineMap(
   inks: Inks,
   variant: number,
   maxHeight = 2048,
+  volume?: number,
 ): Texture {
   const height = Math.min(maxHeight, 1280);
   const width = Math.max(48, Math.round(height / ratio));
@@ -505,12 +530,20 @@ export function paperbackSpineMap(
     );
   }
 
-  // The publisher's mark: a small ring at the very foot.
+  // The publisher's mark: a small ring at the very foot, with the number of the volume in it when there is one.
   c.strokeStyle = ink;
   c.lineWidth = Math.max(1.5, width * 0.03);
+  const ring = volume === undefined ? 0.17 : 0.3;
   c.beginPath();
-  c.arc(width / 2, height * 0.955, width * 0.17, 0, Math.PI * 2);
+  c.arc(width / 2, height * 0.945, width * ring, 0, Math.PI * 2);
   c.stroke();
+  if (volume !== undefined) {
+    c.fillStyle = ink;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = `700 ${width * (String(volume).length > 2 ? 0.26 : 0.4)}px ${TITLE_FONT}`;
+    c.fillText(String(volume), width / 2, height * 0.945);
+  }
 
   // Wear: the hinges go pale, there is a bent line across the spine, and the print has speckle.
   c.fillStyle = "#ffffff";

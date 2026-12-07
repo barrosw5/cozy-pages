@@ -1,5 +1,6 @@
 import {
   bookInputSchema,
+  dateSchema,
   bookStatusSchema,
   type Book,
   type BookInput,
@@ -29,6 +30,12 @@ export const IMPORT_FIELDS = [
   "synopsis",
   "notes",
   "coverUrl",
+  "series",
+  "volume",
+  "started",
+  "finished",
+  "currentPage",
+  "review",
 ] as const;
 export type ImportField = (typeof IMPORT_FIELDS)[number];
 
@@ -110,16 +117,7 @@ const HEADERS: Record<ImportField, string[]> = {
     "resumo",
     "summary",
   ],
-  notes: [
-    "notes",
-    "notas",
-    "comments",
-    "comentarios",
-    "observacoes",
-    "opiniao",
-    "review",
-    "obs",
-  ],
+  notes: ["notes", "notas", "comments", "comentarios", "observacoes", "obs"],
   coverUrl: [
     "coverurl",
     "cover url",
@@ -129,6 +127,40 @@ const HEADERS: Record<ImportField, string[]> = {
     "image",
     "url da capa",
     "link da capa",
+  ],
+  series: ["series", "serie", "saga", "colecao", "collection"],
+  volume: ["volume", "vol", "numero", "number", "tomo", "book number"],
+  started: [
+    "started",
+    "start",
+    "inicio",
+    "data de inicio",
+    "comecei",
+    "started reading",
+    "date started",
+    "iniciado",
+  ],
+  finished: [
+    "finished",
+    "finish",
+    "fim",
+    "data de fim",
+    "terminei",
+    "data de leitura",
+    "date read",
+    "date finished",
+    "lido em",
+    "read on",
+    "terminado em",
+  ],
+  currentPage: ["current page", "currentpage", "pagina atual", "on page"],
+  review: [
+    "review",
+    "critica",
+    "opiniao",
+    "resenha",
+    "my review",
+    "a minha opiniao",
   ],
 };
 
@@ -289,6 +321,26 @@ const shorten = (value: string) =>
 /** The text of a cell, without the apostrophe an export puts before a formula-like text. */
 function cellText(value: string | undefined): string {
   return (value ?? "").trim().replace(/^'(?=[=+\-@])/, "");
+}
+
+/**
+ * Reads a date as a sheet writes it: `2026-02-10`, `10/02/2026`, `10-02-2026` or `10.02.2026`
+ * (day first, as in Portugal), or a date with a time after it.
+ *
+ * @param text - The cell.
+ * @returns `YYYY-MM-DD`, or `undefined` when it is not a real date.
+ */
+export function readDate(text: string): string | undefined {
+  const match =
+    /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:\D.*)?$/.exec(text) ??
+    /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:\D.*)?$/.exec(text);
+  if (!match) return undefined;
+  const [a, b, c] = [match[1]!, match[2]!, match[3]!];
+  const iso =
+    a.length === 4
+      ? `${a}-${b.padStart(2, "0")}-${c.padStart(2, "0")}`
+      : `${c}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`;
+  return dateSchema.safeParse(iso).success ? iso : undefined;
 }
 
 /** Reads a status word ("Lido", "to read"), or `undefined` when it is none of them. */
@@ -467,7 +519,29 @@ export function planImport(
     }
 
     for (const [field, key] of [
+      ["started", "startedAt"],
+      ["finished", "finishedAt"],
+    ] as const) {
+      const text = cell(field);
+      if (text === "") continue;
+      const date = readDate(text);
+      if (date) raw[key] = date;
+      else warn(field, "invalid", text);
+    }
+    for (const [field, key] of [
+      ["volume", "volume"],
+      ["currentPage", "currentPage"],
+    ] as const) {
+      const text = cell(field);
+      if (text === "") continue;
+      if (/^\d{1,6}$/.test(text) && Number(text) > 0) raw[key] = Number(text);
+      else warn(field, "invalid", text);
+    }
+
+    for (const [field, key] of [
       ["publisher", "publisher"],
+      ["series", "series"],
+      ["review", "review"],
       ["synopsis", "synopsis"],
       ["notes", "notes"],
       ["coverUrl", "coverUrl"],
@@ -490,6 +564,12 @@ export function planImport(
       synopsis: "synopsis",
       notes: "notes",
       coverUrl: "coverUrl",
+      series: "series",
+      volume: "volume",
+      startedAt: "started",
+      finishedAt: "finished",
+      currentPage: "currentPage",
+      review: "review",
     };
     let input: BookInput | null = null;
     while (errors.length === 0 && input === null) {

@@ -129,6 +129,40 @@ describe("what a book may contain", () => {
     );
   });
 
+  it("accepts what she records about reading a book: series, dates, page, review and earlier readings", async () => {
+    await assertSucceeds(
+      create({
+        ...validBook,
+        series: "Dune",
+        volume: 2,
+        startedAt: "2026-01-05",
+        finishedAt: "2026-02-10",
+        currentPage: 120,
+        review: "Slow start, great end.",
+        previousReadings: [
+          { startedAt: "2020-01-01", finishedAt: "2020-02-01", rating: 4 },
+        ],
+      }),
+    );
+  });
+
+  it("rejects bad reading data: a date that is not a date, a volume of 0, a page of 0, too many readings", async () => {
+    await assertFails(create({ ...validBook, startedAt: "05/01/2026" }));
+    await assertFails(create({ ...validBook, finishedAt: 20260105 }));
+    await assertFails(create({ ...validBook, volume: 0 }));
+    await assertFails(create({ ...validBook, volume: 1.5 }));
+    await assertFails(create({ ...validBook, currentPage: 0 }));
+    await assertFails(create({ ...validBook, series: "" }));
+    await assertFails(create({ ...validBook, review: "" }));
+    await assertFails(create({ ...validBook, previousReadings: "often" }));
+    await assertFails(
+      create({
+        ...validBook,
+        previousReadings: Array.from({ length: 51 }, () => ({})),
+      }),
+    );
+  });
+
   it("rejects a rating outside 1 to 5, a synopsis that is not text, or a position that is not a number", async () => {
     await assertFails(create({ ...validBook, rating: 0 }));
     await assertFails(create({ ...validBook, rating: 6 }));
