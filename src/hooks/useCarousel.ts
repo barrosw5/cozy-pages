@@ -89,3 +89,60 @@ export function useWheelStep(
     return () => element.removeEventListener("wheel", onWheel);
   }, [ref, enabled]);
 }
+
+/** A swipe must go at least this far sideways (px) to move the carousel. */
+const SWIPE_MIN = 40;
+
+/**
+ * Lets a finger swipe sideways move the carousel one book at a time (the
+ * touch screen's version of the mouse wheel). A swipe is mostly horizontal;
+ * a vertical drag is left to the page, which scrolls as usual. The element
+ * should allow vertical panning only (`touch-action: pan-y`), so the browser
+ * keeps the vertical scroll and hands the horizontal movement over to us.
+ *
+ * @param ref - The element that listens (it must be mounted).
+ * @param enabled - Whether the carousel is showing and no book is open.
+ * @param step - Moves the carousel by one in a direction (-1 or 1).
+ */
+export function useSwipeStep(
+  ref: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  step: (direction: number) => void,
+): void {
+  const latest = useRef(step);
+  useEffect(() => {
+    latest.current = step;
+  });
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !enabled) return;
+    let start: { x: number; y: number; id: number } | null = null;
+    const onDown = (event: PointerEvent) => {
+      // Only a finger or a pen: the mouse has the wheel and the arrow keys.
+      if (event.pointerType === "mouse") return;
+      start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!start || event.pointerId !== start.id) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      start = null;
+      // Mostly sideways and far enough: a swipe to the left shows the next book.
+      if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        latest.current(dx < 0 ? 1 : -1);
+      }
+    };
+    const onCancel = () => {
+      start = null;
+    };
+    element.addEventListener("pointerdown", onDown);
+    element.addEventListener("pointerup", onUp);
+    element.addEventListener("pointercancel", onCancel);
+    return () => {
+      element.removeEventListener("pointerdown", onDown);
+      element.removeEventListener("pointerup", onUp);
+      element.removeEventListener("pointercancel", onCancel);
+    };
+  }, [ref, enabled]);
+}

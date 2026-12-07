@@ -70,7 +70,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 
 ## Carrossel, pesquisa e filtros
 
-- **Carrossel:** fica no meio do ecrã. A roda do rato, as setas do teclado e o deslizar no telemóvel andam um livro de cada vez, com animação suave, e pára sempre com um livro ao centro (maior e a cores; os outros mais pequenos e menos saturados, sem perder contraste).
+- **Carrossel:** fica no meio do ecrã. A roda do rato, as setas do teclado e o deslizar do dedo no telemóvel (para os lados, com `touch-action: pan-y` para o scroll vertical da página continuar a funcionar; não com um livro aberto) andam um livro de cada vez, com animação suave, e pára sempre com um livro ao centro (maior e a cores; os outros mais pequenos e menos saturados, sem perder contraste).
 - **Pesquisa e filtros:** todas as vistas (estante, grelha e carrossel) têm a mesma barra de pesquisa e os mesmos filtros por estado e por género. A pesquisa ignora maiúsculas e acentos, procura no título, nos autores, nos géneros e na editora, e exige todas as palavras escritas. Os filtros mantêm-se ao mudar de vista. Sem resultados, aparece uma mensagem em vez de um ecrã vazio.
 - **Géneros:** cada livro tem uma lista opcional `genres` (até 10, com as regras do Firestore a validar o tamanho).
 - **Mudar de vista:** a estante 3D, depois de aparecer uma vez, fica escondida em vez de ser destruída, por isso voltar a ela é instantâneo.
