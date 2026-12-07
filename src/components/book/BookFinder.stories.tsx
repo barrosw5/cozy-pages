@@ -7,6 +7,7 @@ const meta = preview.meta({
   component: BookFinder,
   args: {
     onFound: fn(),
+    onChoose: fn(),
     onPickCover: fn(),
     onWishlist: fn(() => "added" as const),
   },

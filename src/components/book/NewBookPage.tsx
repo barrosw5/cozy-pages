@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useBookForm } from "@/hooks/useBookForm";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
@@ -17,11 +17,24 @@ import { BookFields } from "./BookForm";
 import { BookFinder } from "./BookFinder";
 
 /**
- * The page to add a book: look it up by ISBN or camera (which fills in the
- * form without replacing what she typed), or fill the form by hand. It warns
- * when she already has the book, and ends on the new book's own page.
+ * The page to add a book. The form always starts empty: when she leaves the
+ * page (saved or not) the form is thrown away, because the app keeps the pages
+ * she has visited alive and she would find the last book's data waiting.
  */
 export function NewBookPage() {
+  const [session, setSession] = useState(0);
+  // A new, empty form every time she leaves (the cleanup also runs when the kept page is hidden).
+  useEffect(() => () => setSession((n) => n + 1), []);
+  return <NewBookForm key={session} />;
+}
+
+/**
+ * The form to add a book: find the book by name (choosing one replaces what is
+ * in the form) or by ISBN or camera (which fills in the form without replacing what she
+ * typed), or fill the form by hand. It warns when she already has the book, and
+ * ends on the library, with the new book on the shelf.
+ */
+function NewBookForm() {
   const t = useTranslations("Book");
   const router = useRouter();
   const { books, demo, add, update } = useLibraryBooks();
@@ -38,7 +51,7 @@ export function NewBookPage() {
         if (spineColor) update(id, { spineColor });
       });
     }
-    router.push(`/books/${encodeURIComponent(id)}`);
+    router.push("/library");
   });
 
   // The demo books are not hers, so they never count as duplicates.
@@ -64,6 +77,11 @@ export function NewBookPage() {
       </h1>
       <div aria-hidden="true" className="foil-rule" />
       <BookFinder
+        onChoose={(result) => {
+          // The book she chose from the list takes the place of whatever was in the form.
+          form.replace({ ...EMPTY_BOOK_FORM, ...lookupToFormValues(result) });
+          setSuggestedCover(result.covers[0]?.url ?? "");
+        }}
         onWishlist={(result) => {
           // The demo books are not hers, so they never count as duplicates.
           const owned = findDuplicate(demo ? [] : books, {

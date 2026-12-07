@@ -2,7 +2,8 @@ import { expect, fn, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { bookToFormValues, EMPTY_BOOK_FORM } from "@/lib/bookForm";
 import { sampleBooks } from "../fixtures/books";
-import { BookForm } from "./BookForm";
+import { useBookForm } from "@/hooks/useBookForm";
+import { BookFields, BookForm } from "./BookForm";
 
 const meta = preview.meta({
   title: "Book/BookForm",
@@ -120,5 +121,54 @@ export const ClearsPages = meta.story({
     await expect(args.onSave).toHaveBeenCalledWith(
       expect.objectContaining({ pageCount: undefined }),
     );
+  },
+});
+
+/** Stands for the add page: a form with a button that picks another book from a list, as "Choose" does. */
+function ChoosingHarness() {
+  const form = useBookForm(
+    {
+      ...EMPTY_BOOK_FORM,
+      title: "Old book",
+      notes: "Old notes",
+      series: "Old series",
+    },
+    () => {},
+  );
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          form.replace({
+            ...EMPTY_BOOK_FORM,
+            title: "Chosen book",
+            authors: "Ana",
+          })
+        }
+      >
+        Choose another
+      </button>
+      <BookFields form={form} submitLabel="Save" onCancel={() => {}} />
+    </>
+  );
+}
+
+/** Regression: choosing a book from the list replaces everything in the form; nothing of the previous book stays (it used to be filled in only where the form was empty, so choosing did nothing). */
+export const ChoosingReplacesEverything = meta.story({
+  tags: ["!dev"],
+  render: () => <ChoosingHarness />,
+  play: async ({ canvas }) => {
+    await expect(title(canvas)).toHaveValue("Old book");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Choose another" }),
+    );
+    await expect(title(canvas)).toHaveValue("Chosen book");
+    await expect(
+      canvas.getByRole("textbox", { name: /notas|notes/i }),
+    ).toHaveValue("");
+    await expect(
+      canvas.getByRole("textbox", { name: /Série|Series/ }),
+    ).toHaveValue("");
   },
 });
