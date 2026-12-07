@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
-import { Link } from "@/i18n/navigation";
+import { AddBookLink } from "./AddBookLink";
+import { BackupLink } from "./BackupLink";
 import { Library } from "./Library";
 
 /**
@@ -39,17 +40,14 @@ export function HomeLibrary() {
       pendingIds={pendingIds}
       onUpdateBook={update}
       onMoveBook={move}
+      homeHref="/library"
       notice={demo ? t("demoNote") : undefined}
-      trailing={
+      actions={
         <>
-          <Link
-            href="/books/new"
-            className="flex min-h-11 items-center rounded-card bg-accent px-3 font-sans text-sm font-medium text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            {t("addBook")}
-          </Link>
-          <LanguageToggle />
+          <AddBookLink />
+          <BackupLink />
           <SignOutButton />
+          <LanguageToggle />
         </>
       }
     />

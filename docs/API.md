@@ -31,6 +31,17 @@ Procura um livro pelo ISBN no Google Books (com a chave só no servidor, `GOOGLE
 - **Exemplo:** `curl -H "Authorization: Bearer $TOKEN" "https://cozy-pages.vercel.app/api/books/lookup?isbn=978-0-14-143951-8"`
 - **Chamadas externas:** `GET https://www.googleapis.com/books/v1/volumes?q=isbn:<isbn13>&maxResults=1&key=...` (a chave tem de ter a Books API ativada no projeto; sem isso a Google responde 403 e a procura segue só na Open Library) e `GET https://openlibrary.org/api/books?bibkeys=ISBN:<isbn13>&format=json&jscmd=data` (sem chave).
 
+### GET /api/books/search
+
+Procura um livro pelo título e pelo autor (Google Books com a chave só no servidor, e Open Library `search.json`), para dar capa aos livros que vieram de uma folha de cálculo. Só aceita uma correspondência certa: o título tem de ser o mesmo (aceita-se um subtítulo depois dele) e, havendo autor, o apelido dele tem de aparecer entre os autores do resultado. Na dúvida, não devolve nada: uma capa errada é pior do que nenhuma.
+
+- **Autenticação:** ID token do Firebase (`Authorization: Bearer <token>`)
+- **Pedido:** query `title` (obrigatória, até 300 caracteres) e `author` (opcional, até 200)
+- **Respostas:** 200 `{ "result": { "isbn": "", "title": "...", "authors": ["..."], "publishedYear": 1899, "covers": [{ "source": "google" | "openlibrary", "url": "https://..." }] } }` (o `isbn` vem vazio: a procura não o pediu). Só se usam factos e endereços de capas; as sinopses não são devolvidas nem guardadas.
+- **Erros:** 400 `invalid_title` (sem título), 401 `unauthorized`, 404 `not_found` (nenhuma correspondência certa), 502 `unavailable` (um fornecedor falhou e nenhum outro encontrou o livro)
+- **Exemplo:** `curl -H "Authorization: Bearer $TOKEN" "https://cozy-pages.vercel.app/api/books/search?title=Dom%20Casmurro&author=Machado%20de%20Assis"`
+- **Chamadas externas:** `GET https://www.googleapis.com/books/v1/volumes?q=intitle:<título> inauthor:<autor>&maxResults=5&key=...` e `GET https://openlibrary.org/search.json?title=...&author=...&limit=5&fields=title,author_name,cover_i,first_publish_year` (sem chave). A Open Library pede no máximo um pedido por segundo e que não se use como base de dados de terceiros: por isso a app procura as capas devagar, uma de cada vez (cerca de 1,1 s entre pedidos), só para os livros importados que não têm capa, e guarda apenas o endereço da capa. Não se envia nenhum dado pessoal aos fornecedores além do título e do autor.
+
 ### GET /api/covers
 
 Entrega uma capa através do nosso servidor, para o navegador poder ler os píxeis e tirar a cor da lombada (as capas do Google não enviam cabeçalhos CORS). Só aceita endereços `https` de `books.google.com`, `books.googleusercontent.com`, `covers.openlibrary.org` e `archive.org` (e subdomínios); os redirecionamentos são seguidos à mão e cada um tem de estar na lista.
@@ -40,6 +51,8 @@ Entrega uma capa através do nosso servidor, para o navegador poder ler os píxe
 - **Respostas:** 200 com a imagem (`image/*`, até 3 MB, `Cache-Control: private, max-age=86400`)
 - **Erros:** 400 `forbidden` (endereço fora da lista), 401 `unauthorized`, 404 `not_found`, 413 `too_big`, 502 `not_image` ou `failed`
 - **Exemplo:** `curl -H "Authorization: Bearer $TOKEN" "https://cozy-pages.vercel.app/api/covers?url=https%3A%2F%2Fcovers.openlibrary.org%2Fb%2Fid%2F647501-L.jpg" -o capa.jpg`
+
+**Sinopses:** não se importam. As da Google não se podem guardar, e a Open Library não indica, nas páginas de licença e de API, nenhuma licença para as descrições (só diz que o Internet Archive não reclama direitos novos, podendo haver direitos de terceiros). Enquanto isso não mudar, a sinopse é só o que a própria pessoa escreve.
 
 **Termos da Google Books:** a página dos termos não pôde ser lida automaticamente (é desenhada no navegador), por isso a regra é a prudente: guardam-se só factos (título, autores, editora, ano, páginas, géneros) e o endereço da capa, que é mostrada a partir da origem e nunca copiada para o nosso armazenamento. A sinopse do Google não é guardada. Se quiseres guardar mais, lê primeiro os termos atuais.
 

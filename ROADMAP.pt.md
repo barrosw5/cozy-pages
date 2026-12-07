@@ -90,9 +90,10 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 9. Importar e cópia de segurança
 
-- [ ] Exportar tudo para JSON e CSV, e restaurar a partir de JSON
-- [ ] Importar o CSV dela, com pré-visualização dos erros e deteção de duplicados
-- [ ] Capas e sinopses para os livros importados, a partir do título e autor
+- [x] Exportar tudo para JSON e CSV, e restaurar a partir de JSON
+- [x] Importar o CSV dela, com pré-visualização dos erros e deteção de duplicados
+- [x] Capas para os livros importados, a partir do título e autor
+- [ ] Sinopses para os livros importados (só quando houver uma fonte cujos termos permitam guardá-las: as da Google não se podem guardar e a Open Library não indica licença para as descrições)
 
 **Feito quando:** os livros dela estão na app, o total bate com a folha e o restauro funciona.
 

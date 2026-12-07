@@ -90,9 +90,10 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 9. Import and backup
 
-- [ ] Export everything to JSON and CSV, and restore from JSON
-- [ ] Import her CSV, with a preview of the errors and duplicate detection
-- [ ] Covers and synopses for imported books, matched by title and author
+- [x] Export everything to JSON and CSV, and restore from JSON
+- [x] Import her CSV, with a preview of the errors and duplicate detection
+- [x] Covers for imported books, matched by title and author
+- [ ] Synopses for imported books (only once there is a source whose terms allow saving them: Google's may not be saved, and Open Library does not state a licence for descriptions)
 
 **Done when:** her books are in the app, the total matches her sheet, and a restore works.
 

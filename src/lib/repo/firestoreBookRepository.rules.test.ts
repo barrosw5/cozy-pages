@@ -308,6 +308,46 @@ describe("the book repository, against the rules", () => {
     expect(() => repo.add({ title: " " })).toThrow();
   });
 
+  it("adds many books at once, in several batches, with their order, covers and all", async () => {
+    const repo = createFirestoreBookRepository(
+      as("alice"),
+      "alice",
+      () => 7000,
+    );
+    // 450 books pass the 400 writes of one batch, and a few carry a big device cover.
+    const cover = `data:image/jpeg;base64,${"A".repeat(150_000)}`;
+    const inputs = Array.from({ length: 450 }, (_, i) => ({
+      title: `Book ${i}`,
+      position: 10_000 + i,
+      ...(i % 100 === 0 ? { coverImage: cover } : {}),
+    }));
+    const added = repo.addMany(inputs);
+    expect(added.ids).toHaveLength(450);
+    expect(new Set(added.ids).size).toBe(450);
+    await added.synced;
+    const books = await waitForList(repo, (list) => list.length === 451);
+    expect(books.find((b) => b.title === "Book 449")).toMatchObject({
+      position: 10_449,
+      createdAt: 7000,
+      status: "owned",
+    });
+    expect(books.filter((b) => b.coverImage)).toHaveLength(5);
+  });
+
+  it("writes none of a batch when one book is not valid", async () => {
+    const repo = createFirestoreBookRepository(as("alice"), "alice");
+    expect(() =>
+      repo.addMany([{ title: "Fine" }, { title: "" }, { title: "Also fine" }]),
+    ).toThrow();
+    const books = await waitForList(repo, (list) => list.length >= 1);
+    expect(books.map((b) => b.id)).toEqual(["b1"]);
+  });
+
+  it("rejects the sync of a batch the rules refuse", async () => {
+    const repo = createFirestoreBookRepository(as("bob"), "alice");
+    await expect(repo.addMany([{ title: "Sneaky" }]).synced).rejects.toThrow();
+  });
+
   it("rejects the sync of a write the rules refuse", async () => {
     const repo = createFirestoreBookRepository(as("bob"), "alice");
     await expect(repo.add({ title: "Sneaky" }).synced).rejects.toThrow();

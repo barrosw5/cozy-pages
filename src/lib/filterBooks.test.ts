@@ -6,6 +6,7 @@ import {
   hasFilters,
   NO_FILTERS,
   normalizeText,
+  shelfBooks,
 } from "./filterBooks";
 
 function book(id: string, title: string, extra: Partial<Book> = {}): Book {
@@ -139,5 +140,35 @@ describe("filterBooks with genre names", () => {
     expect(
       filterBooks(named, { query: "classic", statuses: [], genre: null }),
     ).toHaveLength(1);
+  });
+});
+
+describe("the wishlist", () => {
+  const withWishlist = [
+    ...books,
+    book("4", "Dom Casmurro", { status: "wishlist", genres: ["Romance"] }),
+  ];
+
+  it("stays out of the library while no status is chosen", () => {
+    expect(ids(filterBooks(withWishlist, NO_FILTERS))).toEqual(["1", "2", "3"]);
+    expect(ids(shelfBooks(withWishlist, NO_FILTERS))).toEqual(["1", "2", "3"]);
+    // Not even a search that matches it brings it in.
+    expect(
+      ids(filterBooks(withWishlist, { ...NO_FILTERS, query: "casmurro" })),
+    ).toEqual([]);
+  });
+
+  it("shows when its status is chosen, alone or with others", () => {
+    expect(
+      ids(filterBooks(withWishlist, { ...NO_FILTERS, statuses: ["wishlist"] })),
+    ).toEqual(["4"]);
+    expect(
+      ids(
+        filterBooks(withWishlist, {
+          ...NO_FILTERS,
+          statuses: ["wishlist", "read"],
+        }),
+      ),
+    ).toEqual(["3", "4"]);
   });
 });

@@ -75,6 +75,20 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Géneros:** cada livro tem uma lista opcional `genres` (até 10, com as regras do Firestore a validar o tamanho).
 - **Mudar de vista:** a estante 3D, depois de aparecer uma vez, fica escondida em vez de ser destruída, por isso voltar a ela é instantâneo.
 
+## Barra de topo e lista de desejos
+
+- **Duas filas, cada uma com um só trabalho.** A de cima é a da app: o nome (que leva à biblioteca) à esquerda e, à direita, "Adicionar um livro" (o botão principal, cheio), "Importar e cópia de segurança", "Sair" e o globo do idioma, sempre no canto superior direito. A de baixo é a do que se vê: pesquisa, filtros e ordenação à esquerda e o seletor de vista (estante, grelha, carrossel) à direita. No telemóvel, "Adicionar" e "Importar" mostram só o ícone (o nome fica para os leitores de ecrã) para a fila de cima caber em 360 px; na demonstração só há "Entrar" e o globo. Sem botões (a página inicial) não há fila de cima.
+- **A lista de desejos é uma prateleira à parte.** Os livros com o estado "lista de desejos" não aparecem na estante, na grelha nem no carrossel: só aparecem quando o filtro de estado inclui "Lista de desejos" (`shelfBooks`, em `src/lib/filterBooks.ts`). Não contam para a ordem da biblioteca ao arrastar (`positionForShelfMove`). Uma biblioteca que só tem livros desejados diz onde eles estão em vez de parecer vazia, e um livro que passa para a lista de desejos a partir do cartão avisa para onde foi, em vez de desaparecer.
+
+## Importar e cópia de segurança
+
+- **Onde:** `/library/backup` (fora dos motores de busca, como a biblioteca), com o botão na barra de topo.
+- **Exportar:** o JSON guarda tudo (também as capas escolhidas no aparelho, a cor da lombada e a ordem dela) com um `format` e uma `version`, e serve para restaurar; o CSV abre no Excel (UTF-8 com BOM, sem imagens, e com um apóstrofo antes de texto que começa por `=`, `+`, `-` ou `@` para o Excel não o correr como fórmula). Os livros de demonstração nunca se exportam.
+- **Importar:** aceita o CSV do Excel em português (separador `;`, acentos em Windows-1252) e o de outros programas (`,`). As colunas são reconhecidas pelo cabeçalho em português e inglês e podem ser corrigidas à mão. Só o título é obrigatório: uma célula ilegível (um ISBN que o Excel estragou para `9.78E+12`, uma avaliação de 9, um género fora da lista) fica de fora com um aviso e o livro entra na mesma; uma linha sem título é um erro. Vários autores separam-se por `;`, `|` ou `&` (uma vírgula fica dentro do nome: "Harari, Yuval").
+- **Pré-visualização antes de guardar:** linhas lidas, prontas, repetidas e com erros, com o número da linha da folha (a primeira é a 2). Os repetidos (mesmo ISBN, ou mesmo título e primeiro autor, na biblioteca ou numa linha anterior) ficam de fora, a não ser que se peça para os juntar. Restaurar um JSON usa a mesma pré-visualização e valida cada livro como se tivesse sido escrito à mão; o que não passa fica de fora e é dito.
+- **Ordem:** os livros importados ficam no fim da biblioteca, pela ordem do ficheiro (ou pela ordem que o JSON guardava). São escritos em lotes (400 livros ou 2 milhões de caracteres), validados todos antes do primeiro.
+- **Capas:** depois de importar uma folha, procura-se a capa de cada livro sem capa, devagar, pelo título e autor (`/api/books/search`). Só entra uma correspondência certa, e a lombada ganha a cor dessa capa. Para sozinha se ficar sem internet, e pode ser parada. As sinopses não se importam (ver `docs/API.md`).
+
 ## Realismo (3D)
 
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.

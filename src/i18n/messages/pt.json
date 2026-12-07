@@ -88,8 +88,7 @@
       "language": "Idioma"
     },
     "demo": {
-      "notice": "Isto é uma demonstração com livros de exemplo. O que mudares não fica guardado.",
-      "back": "Voltar à página inicial"
+      "notice": "Isto é uma demonstração com livros de exemplo. O que mudares não fica guardado."
     },
     "structured": {
       "description": "Uma biblioteca pessoal de livros com uma estante de madeira em 3D que segue a hora do dia."
@@ -160,7 +159,10 @@
     "loadFailed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
     "showMore": "Mostrar mais livros",
     "reorderHint": "Arrasta um livro para outro sítio. Com o teclado, usa Alt e as setas.",
-    "movedTo": "{title} passou para a posição {position} de {count}"
+    "movedTo": "{title} passou para a posição {position} de {count}",
+    "wishlistApart": "A tua lista de desejos fica à parte da biblioteca. Escolhe «Lista de desejos» no filtro de estado para a ver.",
+    "movedToWishlist": "{title} passou para a lista de desejos, que fica à parte. Escolhe «Lista de desejos» no filtro de estado para a ver.",
+    "backupLink": "Importar e cópia de segurança"
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -310,5 +312,83 @@
     "art": "Arte",
     "travel": "Viagens",
     "cooking": "Culinária"
+  },
+  "Backup": {
+    "title": "Importar e cópia de segurança",
+    "back": "Voltar à biblioteca",
+    "loading": "A abrir a tua biblioteca…",
+    "exportTitle": "Exportar",
+    "exportIntro": "Leva os teus livros contigo, quando quiseres. O ficheiro JSON guarda tudo (incluindo as capas que escolheste no aparelho) e serve para restaurar. O CSV abre no Excel, sem as imagens.",
+    "exportCount": "{count, plural, one {# livro} other {# livros}} para exportar.",
+    "exportDemo": "Ainda só tens os livros de demonstração. Junta os teus para os poderes exportar.",
+    "exportJson": "Exportar JSON (cópia de segurança)",
+    "exportCsv": "Exportar CSV (Excel)",
+    "importTitle": "Importar ou restaurar",
+    "importIntro": "Escolhe um ficheiro CSV da tua folha de cálculo, ou um JSON de cópia de segurança. Antes de guardar, vês o que vai acontecer.",
+    "chooseFile": "Escolher um ficheiro",
+    "failure": {
+      "unreadable": "Não foi possível ler o ficheiro.",
+      "empty": "O ficheiro não tem livros: precisa de uma primeira linha com os títulos das colunas e pelo menos uma linha de livro.",
+      "tooMany": "O ficheiro tem demasiadas linhas ({max} no máximo). Divide-o em partes.",
+      "notBackup": "Este JSON não é uma cópia de segurança do Cozypages.",
+      "newer": "Esta cópia de segurança é de uma versão mais recente da app. Atualiza a app e tenta de novo.",
+      "saveFailed": "Não foi possível guardar os livros. Tenta de novo."
+    },
+    "previewTitle": "Pré-visualização de {fileName}",
+    "previewCsv": "Folha de cálculo",
+    "previewBackup": "Cópia de segurança",
+    "counts": {
+      "read": "Linhas lidas",
+      "ready": "Prontas a juntar",
+      "duplicates": "Já na biblioteca",
+      "errors": "Com erros"
+    },
+    "skipped": "{count, plural, one {Um livro do ficheiro não é válido e fica de fora (posição {places}).} other {# livros do ficheiro não são válidos e ficam de fora (posições {places}).}}",
+    "columnsTitle": "Colunas",
+    "columnsHelp": "Diz que coluna da folha tem cada informação. Só o título é obrigatório.",
+    "columnNone": "Nenhuma",
+    "column": "Coluna de {field}",
+    "field": {
+      "title": "Título",
+      "authors": "Autores",
+      "isbn": "ISBN",
+      "publisher": "Editora",
+      "year": "Ano",
+      "pages": "Páginas",
+      "status": "Estado",
+      "rating": "Avaliação",
+      "genres": "Géneros",
+      "synopsis": "Sinopse",
+      "notes": "Notas",
+      "coverUrl": "Endereço da capa"
+    },
+    "issuesTitle": "O que merece atenção",
+    "row": "Linha {line}",
+    "issue": {
+      "missing": "falta o {field}: a linha fica de fora.",
+      "invalidTitle": "o título não é válido: a linha fica de fora.",
+      "invalid": "{field} «{value}» não foi percebido e fica de fora.",
+      "unknown": "{field} «{value}» não existe na lista e fica de fora.",
+      "duplicateLibrary": "já tens «{title}» na biblioteca.",
+      "duplicateFile": "repete a linha {line}."
+    },
+    "moreIssues": "E mais {count, plural, one {# linha} other {# linhas}}.",
+    "includeDuplicates": "Juntar também os livros repetidos",
+    "add": "{count, plural, one {Juntar # livro} other {Juntar # livros}}",
+    "adding": "A guardar…",
+    "cancel": "Cancelar",
+    "added": "{count, plural, one {Juntei # livro à biblioteca.} other {Juntei # livros à biblioteca.}}",
+    "covers": {
+      "running": "A procurar capas… {done} de {total}",
+      "finished": "Procura de capas terminada: {found} de {total} encontradas.",
+      "stop": "Parar a procura",
+      "stopped": {
+        "cancelled": "Procura de capas parada: {found} encontradas até aqui.",
+        "offline": "Sem ligação à internet: a procura de capas parou ({found} encontradas). Os livros ficam sem capa até a editares.",
+        "unauthorized": "A sessão expirou: a procura de capas parou ({found} encontradas).",
+        "unavailable": "Os serviços de capas não respondem: a procura parou ({found} encontradas)."
+      },
+      "note": "Procuramos pelo título e pelo autor, e só aceitamos uma correspondência certa. As sinopses não se importam: só as escreves tu."
+    }
   }
 }

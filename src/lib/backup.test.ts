@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import {
+  backupFileName,
+  BACKUP_FORMAT,
+  exportBackup,
+  exportCsv,
+  readBackup,
+} from "./backup";
+import type { Book } from "./books";
+import { parseCsv } from "./csv";
+
+const book = (id: string, extra: Partial<Book> = {}): Book => ({
+  id,
+  title: `Book ${id}`,
+  authors: ["Ana"],
+  status: "owned",
+  createdAt: Number(id),
+  updatedAt: Number(id),
+  ...extra,
+});
+
+const books = [
+  book("2", {
+    title: "Ensaio, sobre a Cegueira",
+    authors: ["José Saramago", "Outro"],
+    status: "read",
+    rating: 5,
+    isbn: "9780141439518",
+    genres: ["novel", "Clássico", "free text that means nothing"],
+    synopsis: "Uma cidade cega.",
+    notes: "Line 1\nLine 2",
+    coverImage: "data:image/jpeg;base64,AAAA",
+    spineColor: "#aabbcc",
+    position: 5,
+  }),
+  book("1", { status: "wishlist" }),
+];
+
+describe("exportBackup and readBackup", () => {
+  it("restores every field, in her own order", () => {
+    const read = readBackup(exportBackup(books, 0));
+    if (!read.ok) throw new Error("not read");
+    expect(read.skipped).toEqual([]);
+    // Book 1 has no position, so it sorts by when it was added (1) before book 2 (position 5).
+    expect(read.books.map((b) => b.title)).toEqual([
+      "Book 1",
+      "Ensaio, sobre a Cegueira",
+    ]);
+    const restored = read.books[1]!;
+    expect(restored).toMatchObject({
+      authors: ["José Saramago", "Outro"],
+      status: "read",
+      rating: 5,
+      isbn: "9780141439518",
+      genres: ["novel", "classic"],
+      synopsis: "Uma cidade cega.",
+      notes: "Line 1\nLine 2",
+      coverImage: "data:image/jpeg;base64,AAAA",
+      spineColor: "#aabbcc",
+      position: 5,
+    });
+  });
+
+  it("marks the file as a backup of this app", () => {
+    expect(JSON.parse(exportBackup([], 0))).toMatchObject({
+      format: BACKUP_FORMAT,
+      version: 1,
+      books: [],
+    });
+  });
+
+  it("leaves out the books that are not valid and says which", () => {
+    const text = JSON.stringify({
+      format: BACKUP_FORMAT,
+      version: 1,
+      books: [
+        { title: "Good" },
+        { title: "" },
+        "nonsense",
+        { title: "Bad rating", rating: 9 },
+      ],
+    });
+    const read = readBackup(text);
+    if (!read.ok) throw new Error("not read");
+    expect(read.books.map((b) => b.title)).toEqual(["Good"]);
+    expect(read.skipped).toEqual([2, 3, 4]);
+  });
+
+  it("refuses what is not a backup, or is from a newer app", () => {
+    expect(readBackup("{oops")).toEqual({ ok: false, reason: "notJson" });
+    expect(readBackup('{"books":[]}')).toEqual({
+      ok: false,
+      reason: "notBackup",
+    });
+    expect(
+      readBackup(`{"format":"${BACKUP_FORMAT}","version":2,"books":[]}`),
+    ).toEqual({ ok: false, reason: "newer" });
+  });
+});
+
+describe("exportCsv", () => {
+  it("writes a header and one row per book, with a byte order mark", () => {
+    const text = exportCsv(books);
+    expect(text.startsWith("﻿title,authors,")).toBe(true);
+    const rows = parseCsv(text);
+    expect(rows).toHaveLength(3);
+    expect(rows[2]).toEqual([
+      "Ensaio, sobre a Cegueira",
+      "José Saramago; Outro",
+      "9780141439518",
+      "",
+      "",
+      "",
+      "read",
+      "5",
+      "novel; classic",
+      "Uma cidade cega.",
+      "Line 1\nLine 2",
+      "",
+    ]);
+  });
+
+  it("does not put the picture of a device cover in the spreadsheet", () => {
+    expect(exportCsv(books)).not.toContain("base64");
+  });
+});
+
+describe("backupFileName", () => {
+  it("names the file after the day", () => {
+    expect(backupFileName("json", Date.UTC(2026, 11, 7, 12))).toBe(
+      "cozypages-2026-12-07.json",
+    );
+  });
+});

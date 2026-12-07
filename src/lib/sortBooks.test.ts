@@ -3,9 +3,11 @@ import type { Book } from "./books";
 import {
   positionBetween,
   positionForMove,
+  positionForShelfMove,
   positionOf,
   sortBooks,
   moveItem,
+  placeAtEnd,
 } from "./sortBooks";
 
 const book = (id: string, extra: Partial<Book> = {}): Book => ({
@@ -125,6 +127,35 @@ describe("positionForMove", () => {
   });
 });
 
+describe("positionForShelfMove", () => {
+  // The wishlist book sits between two others in her own order, but it is not on the shelf.
+  const all = [
+    book("a", { position: 10 }),
+    book("w", { position: 15, status: "wishlist" }),
+    book("b", { position: 20 }),
+    book("c", { position: 30 }),
+  ];
+  const after = (id: string, to: number) => {
+    const position = positionForShelfMove(all, id, to);
+    return ids(
+      sortBooks(
+        all.map((b) => (b.id === id ? { ...b, position: position ?? 0 } : b)),
+        "custom",
+      ).filter((b) => b.status !== "wishlist"),
+    );
+  };
+
+  it("counts only the books of the shelf, so the book lands where it was dropped", () => {
+    // Index 1 on the shelf (a, b, c) is between a and b, not after the wishlist book.
+    expect(after("c", 1)).toBe("acb");
+    expect(after("a", 2)).toBe("bca");
+  });
+
+  it("does not move a wishlist book", () => {
+    expect(positionForShelfMove(all, "w", 0)).toBeNull();
+  });
+});
+
 describe("moveItem", () => {
   const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
   const order = (items: readonly { id: string }[]) =>
@@ -139,5 +170,40 @@ describe("moveItem", () => {
   it("keeps the place inside the list, and ignores an unknown item", () => {
     expect(order(moveItem(list, "a", 99))).toBe("bca");
     expect(moveItem(list, "zzz", 0)).toEqual(list);
+  });
+});
+
+describe("placeAtEnd", () => {
+  const existing = [
+    book("a", { position: 5000 }),
+    book("b", { createdAt: 99 }),
+  ];
+
+  it("puts the batch after every book she has, one step apart", () => {
+    const placed = placeAtEnd([{ title: "x" }, { title: "y" }], existing, 1000);
+    expect(placed).toEqual([
+      { title: "x", position: 5001 },
+      { title: "y", position: 5002 },
+    ]);
+  });
+
+  it("starts after now when she has fewer books than that", () => {
+    expect(placeAtEnd([{ title: "x" }], [], 1000)).toEqual([
+      { title: "x", position: 1001 },
+    ]);
+  });
+
+  it("keeps the order a backup had, and puts books with no place last", () => {
+    const placed = placeAtEnd(
+      [
+        { title: "late", position: 9 },
+        { title: "none" },
+        { title: "early", position: 2 },
+      ],
+      [],
+      0,
+    );
+    expect(placed.map((p) => p.title)).toEqual(["early", "late", "none"]);
+    expect(placed.map((p) => p.position)).toEqual([1, 2, 3]);
   });
 });

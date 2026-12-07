@@ -119,3 +119,16 @@ export function genresFor(texts: readonly string[], max = 3): Genre[] {
   }
   return found.slice(0, max);
 }
+
+/**
+ * Turns saved or imported genre texts into genres of the list. A text that is a
+ * genre stays; free text (older books, a spreadsheet) becomes the genre it means,
+ * and what means none is left out.
+ *
+ * @param texts - Genre texts of any kind.
+ * @param max - How many at most (10, the most a book can have).
+ * @returns The genres of the list, each once.
+ */
+export function cleanGenres(texts: readonly string[], max = 10): Genre[] {
+  return genresFor(texts, max);
+}

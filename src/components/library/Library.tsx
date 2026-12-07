@@ -11,6 +11,8 @@ import { useGridDrag } from "@/hooks/useGridDrag";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
+import { Wordmark } from "@/components/shared/Wordmark";
+import { Link } from "@/i18n/navigation";
 import { BookDialog } from "./BookDialog";
 import { BookGrid } from "./BookGrid";
 import { LibraryStage } from "./LibraryStage";
@@ -31,15 +33,18 @@ export function Library({
   detailsHref,
   embedded = false,
   notice,
-  trailing,
+  actions,
+  homeHref,
 }: {
   books: Book[];
   /** The book that starts open (for a story or a link). */
   defaultOpenId?: string | null;
   /** A short note under the search (for example, that these are demo books). */
   notice?: string;
-  /** Something to show at the end of the top bar (for example, the sign-out button). */
-  trailing?: ReactNode;
+  /** Where the name in the top bar goes (the page it belongs to). Without it, the name is not a link. */
+  homeHref?: string;
+  /** The buttons at the end of the top bar (add a book, sign out, language...). Without them there is no top bar. */
+  actions?: ReactNode;
   onUpdateBook?: (id: string, patch: BookPatch) => void;
   /** Moves a book to a place in her own order (0 is first). Without it the order cannot be changed. */
   onMoveBook?: (id: string, toIndex: number) => void;
@@ -64,23 +69,36 @@ export function Library({
   );
   // In the grid, a search glides the cards that stay and fades the others.
   const transition = useViewTransition(view === "grid");
-  const noMatches = books.length > 0 && search.results.length === 0;
+  // The wishlist is a shelf of its own: a library that only holds wishlist books looks empty until that status is chosen.
+  const onlyWishlist =
+    books.length > 0 && search.sorted.length === 0 && !search.active;
+  const noMatches =
+    books.length > 0 && search.results.length === 0 && !onlyWishlist;
   // The order can be changed only in her own order, and when no filter hides books from it.
   const canReorder =
     onMoveBook !== undefined && search.sort === "custom" && !search.active;
   const [gridOpenId, setGridOpenId] = useState<string | null>(null);
   const [gridLimit, setGridLimit] = useState(GRID_PAGE);
   const gridBook = search.results.find((book) => book.id === gridOpenId);
+  // What a screen reader hears after a book is moved.
+  const [moved, setMoved] = useState("");
   const detailProps = (book: Book) => ({
     book,
     pending: pendingIds?.has(book.id),
     detailsHref,
     onStatus:
       onUpdateBook &&
-      ((status: Book["status"]) => onUpdateBook(book.id, { status })),
+      ((status: Book["status"]) => {
+        onUpdateBook(book.id, { status });
+        // The book leaves the shelf for the wishlist: say so, or it would just vanish.
+        if (
+          status === "wishlist" &&
+          !search.filters.statuses.includes("wishlist")
+        ) {
+          setMoved(t("movedToWishlist", { title: book.title }));
+        }
+      }),
   });
-  // What a screen reader hears after a book is moved.
-  const [moved, setMoved] = useState("");
   const moveBook = (id: string, toIndex: number) => {
     const at = Math.max(0, Math.min(search.results.length - 1, toIndex));
     const book = search.results.find((candidate) => candidate.id === id);
@@ -118,7 +136,22 @@ export function Library({
       onKeyDown={onKeyDown}
       className={`flex flex-1 flex-col md:overflow-hidden ${embedded ? "md:min-h-0" : "md:h-svh"}`}
     >
-      <div className="flex flex-col gap-4 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
+      {actions && (
+        <header className="flex items-center justify-between gap-2 px-4 pt-4 md:px-6">
+          {homeHref ? (
+            <Link
+              href={homeHref}
+              className="rounded-card focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Wordmark />
+            </Link>
+          ) : (
+            <Wordmark />
+          )}
+          <div className="flex items-center gap-1 sm:gap-2">{actions}</div>
+        </header>
+      )}
+      <div className="flex flex-col gap-3 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
         <LibraryFilters
           filters={search.filters}
           genres={search.genres}
@@ -132,8 +165,7 @@ export function Library({
           onGenre={(genre) => transition.run(() => search.setGenre(genre))}
           onClear={() => transition.run(search.clear)}
         />
-        <div className="flex items-center gap-2 md:items-end">
-          {trailing}
+        <div>
           <p id={labelId} className="sr-only">
             {t("view.label")}
           </p>
@@ -191,6 +223,14 @@ export function Library({
       <p role="status" className="sr-only">
         {moved}
       </p>
+      {onlyWishlist && (
+        <p
+          role="status"
+          className="p-6 text-center font-serif italic text-muted"
+        >
+          {t("wishlistApart")}
+        </p>
+      )}
       {noMatches && (
         <p
           role="status"
@@ -199,7 +239,7 @@ export function Library({
           {t("noResults")}
         </p>
       )}
-      {stageBuilt && (
+      {stageBuilt && !onlyWishlist && (
         <div
           hidden={view === "grid"}
           className="flex flex-1 flex-col md:min-h-0"
@@ -217,7 +257,7 @@ export function Library({
           />
         </div>
       )}
-      {view === "grid" && !noMatches && (
+      {view === "grid" && !noMatches && !onlyWishlist && (
         // On a wide screen the grid scrolls inside the page, so the page itself does not.
         <div
           // Focusable, so the keyboard can scroll it.
