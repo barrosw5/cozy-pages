@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import {
   lazy,
+  type ComponentProps,
   Suspense,
   useMemo,
   useRef,
@@ -12,7 +13,7 @@ import {
 import { useCarouselIndex, useWheelStep } from "@/hooks/useCarousel";
 import { useOpenBook } from "@/hooks/useOpenBook";
 import { useWebGL } from "@/hooks/useWebGL";
-import type { Book, BookPatch } from "@/lib/books";
+import type { Book } from "@/lib/books";
 import { BookDetail } from "./BookDetail";
 import { BookList } from "./BookList";
 import { CozyLoading } from "./CozyLoading";
@@ -34,7 +35,7 @@ export function LibraryStage({
   view,
   active,
   defaultOpenId = null,
-  onUpdateBook,
+  detailFor,
 }: {
   /** All the books, so the scene keeps them all and animates the ones put aside. */
   books: Book[];
@@ -45,8 +46,8 @@ export function LibraryStage({
   active: boolean;
   /** The book that starts open (for a story or a link). */
   defaultOpenId?: string | null;
-  /** Called when a book is edited in its card (for example, its page count). */
-  onUpdateBook?: (id: string, patch: BookPatch) => void;
+  /** What the card of a book needs (status change, order buttons, sync mark). */
+  detailFor: (book: Book) => Omit<ComponentProps<typeof BookDetail>, "onClose">;
 }) {
   const t = useTranslations("Library");
   const { openId, toggle, close } = useOpenBook(defaultOpenId);
@@ -97,11 +98,7 @@ export function LibraryStage({
   }
 
   const detail = openBook && (
-    <BookDetail
-      book={openBook}
-      onClose={close}
-      onUpdate={onUpdateBook && ((patch) => onUpdateBook(openBook.id, patch))}
-    />
+    <BookDetail {...detailFor(openBook)} onClose={close} />
   );
 
   const list = (message: string) => (

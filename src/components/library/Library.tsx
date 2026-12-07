@@ -10,6 +10,7 @@ import {
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useViewTransition } from "@/hooks/useViewTransition";
 import type { Book, BookPatch } from "@/lib/books";
+import { BookDialog } from "./BookDialog";
 import { BookGrid } from "./BookGrid";
 import { LibraryStage } from "./LibraryStage";
 import { LibraryFilters } from "./LibraryFilters";
@@ -21,6 +22,8 @@ export function Library({
   initialView = "shelf",
   defaultOpenId,
   onUpdateBook,
+  onMoveBook,
+  pendingIds,
   notice,
   trailing,
 }: {
@@ -32,6 +35,10 @@ export function Library({
   /** Something to show at the end of the top bar (for example, the sign-out button). */
   trailing?: ReactNode;
   onUpdateBook?: (id: string, patch: BookPatch) => void;
+  /** Moves a book to a place in her own order (0 is first). Without it the order cannot be changed. */
+  onMoveBook?: (id: string, toIndex: number) => void;
+  /** The books with a change the server has not accepted yet. */
+  pendingIds?: ReadonlySet<string>;
   initialView?: LibraryView;
 }) {
   const t = useTranslations("Library");
@@ -48,6 +55,29 @@ export function Library({
   // In the grid, a search glides the cards that stay and fades the others.
   const transition = useViewTransition(view === "grid");
   const noMatches = books.length > 0 && search.results.length === 0;
+  // The order can be changed only in her own order, and when no filter hides books from it.
+  const canReorder =
+    onMoveBook !== undefined && search.sort === "custom" && !search.active;
+  const [gridOpenId, setGridOpenId] = useState<string | null>(null);
+  const gridBook = search.results.find((book) => book.id === gridOpenId);
+  const detailProps = (book: Book) => {
+    const position = search.results.findIndex((b) => b.id === book.id);
+    return {
+      book,
+      pending: pendingIds?.has(book.id),
+      onStatus:
+        onUpdateBook &&
+        ((status: Book["status"]) => onUpdateBook(book.id, { status })),
+      reorder: canReorder
+        ? {
+            canMoveEarlier: position > 0,
+            canMoveLater: position < search.results.length - 1,
+            onMove: (direction: -1 | 1) =>
+              onMoveBook(book.id, position + direction),
+          }
+        : undefined,
+    };
+  };
 
   return (
     <div className="flex flex-1 flex-col md:h-svh md:overflow-hidden">
@@ -56,6 +86,8 @@ export function Library({
           filters={search.filters}
           genres={search.genres}
           active={search.active}
+          sort={search.sort}
+          onSort={(sort) => transition.run(() => search.setSort(sort))}
           onQuery={(query) => transition.run(() => search.setQuery(query))}
           onToggleStatus={(status) =>
             transition.run(() => search.toggleStatus(status))
@@ -128,12 +160,12 @@ export function Library({
           className="flex flex-1 flex-col md:min-h-0"
         >
           <LibraryStage
-            books={books}
+            books={search.sorted}
             visibleBooks={search.results}
             view={stageView}
             active={view !== "grid"}
             defaultOpenId={defaultOpenId}
-            onUpdateBook={onUpdateBook}
+            detailFor={detailProps}
           />
         </div>
       )}
@@ -146,7 +178,17 @@ export function Library({
           aria-label={t("gridLabel")}
           className="flex-1 focus-visible:outline-2 focus-visible:outline-accent md:min-h-0 md:overflow-y-auto"
         >
-          <BookGrid books={search.results} />
+          <BookGrid
+            books={search.results}
+            pendingIds={pendingIds}
+            onOpen={setGridOpenId}
+          />
+          {gridBook && (
+            <BookDialog
+              {...detailProps(gridBook)}
+              onClose={() => setGridOpenId(null)}
+            />
+          )}
         </div>
       )}
     </div>

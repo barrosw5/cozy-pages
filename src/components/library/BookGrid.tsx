@@ -7,7 +7,16 @@ import { BookCard } from "./BookCard";
  * Each card has a name for the browser's View Transitions, so searching glides
  * the cards that stay and fades the others.
  */
-export function BookGrid({ books }: { books: Book[] }) {
+export function BookGrid({
+  books,
+  pendingIds,
+  onOpen,
+}: {
+  books: Book[];
+  /** The books with a change the server has not accepted yet. */
+  pendingIds?: ReadonlySet<string>;
+  onOpen?: (id: string) => void;
+}) {
   const t = useTranslations("Library");
 
   if (books.length === 0) {
@@ -30,7 +39,11 @@ export function BookGrid({ books }: { books: Book[] }) {
             // A name for each book, so a search moves the cards that stay and fades the others.
             style={{ viewTransitionName: `book-${book.id}` }}
           >
-            <BookCard book={book} />
+            <BookCard
+              book={book}
+              pending={pendingIds?.has(book.id)}
+              onOpen={() => onOpen?.(book.id)}
+            />
           </li>
         ))}
       </ul>

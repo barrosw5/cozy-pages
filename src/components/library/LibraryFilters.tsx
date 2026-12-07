@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { bookStatusSchema, type BookStatus } from "@/lib/books";
 import type { BookFilters } from "@/lib/filterBooks";
+import { SORT_KEYS, type SortKey } from "@/lib/sortBooks";
 import { Dropdown } from "../ui/Dropdown";
 
 /**
@@ -14,6 +15,8 @@ export function LibraryFilters({
   filters,
   genres,
   active,
+  sort,
+  onSort,
   onQuery,
   onToggleStatus,
   onGenre,
@@ -24,6 +27,8 @@ export function LibraryFilters({
   genres: string[];
   /** Whether any filter is on (shows "Clear filters"). */
   active: boolean;
+  sort: SortKey;
+  onSort: (sort: SortKey) => void;
   onQuery: (query: string) => void;
   onToggleStatus: (status: BookStatus) => void;
   onGenre: (genre: string | null) => void;
@@ -79,6 +84,19 @@ export function LibraryFilters({
             onChoose={(value) => onGenre(value === ALL ? null : value)}
           />
         )}
+        <Dropdown
+          label={t("sortBy")}
+          summary={sort === "custom" ? "" : t(`sort.${sort}`)}
+          options={SORT_KEYS.map((key) => ({
+            value: key,
+            label: t(`sort.${key}`),
+            selected: sort === key,
+          }))}
+          onChoose={(value) => {
+            const key = SORT_KEYS.find((k) => k === value);
+            if (key) onSort(key);
+          }}
+        />
         {active && (
           <button
             type="button"

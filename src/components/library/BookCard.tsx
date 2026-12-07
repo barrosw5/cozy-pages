@@ -7,9 +7,20 @@ import { BookCover } from "./BookCover";
 
 /**
  * A book as a card: its cover, title, authors and status. With a mouse, it
- * tilts and moves a little towards the pointer (the "magnetic" hover).
+ * tilts and moves a little towards the pointer (the "magnetic" hover). It is a
+ * button that opens the book.
  */
-export function BookCard({ book }: { book: Book }) {
+export function BookCard({
+  book,
+  pending = false,
+  onOpen,
+}: {
+  book: Book;
+  /** Whether a change to this book has not reached the server yet. */
+  pending?: boolean;
+  /** Called when the card is chosen. */
+  onOpen?: () => void;
+}) {
   const t = useTranslations("Library");
   const magnet = useMagneticTilt();
 
@@ -19,15 +30,25 @@ export function BookCard({ book }: { book: Book }) {
       onPointerLeave={magnet.onPointerLeave}
       className="magnetic flex flex-col gap-2"
     >
-      <BookCover book={book} />
+      {/* The cover is a bigger target for the mouse; the title below is the real button. */}
+      <div aria-hidden="true" onClick={onOpen} className="cursor-pointer">
+        <BookCover book={book} />
+      </div>
       <h3 className="font-serif text-base font-bold leading-tight">
-        {book.title}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="rounded-card text-left focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {book.title}
+        </button>
       </h3>
       <p className="font-serif text-sm italic text-muted">
         {book.authors.length > 0 ? book.authors.join(", ") : t("noAuthor")}
       </p>
       <p className="font-sans text-xs text-muted">
         {t(`status.${book.status}`)}
+        {pending && ` · ${t("notSyncedYet")}`}
       </p>
     </article>
   );

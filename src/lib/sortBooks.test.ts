@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Book } from "./books";
-import { positionBetween, positionOf, sortBooks } from "./sortBooks";
+import {
+  positionBetween,
+  positionForMove,
+  positionOf,
+  sortBooks,
+} from "./sortBooks";
 
 const book = (id: string, extra: Partial<Book> = {}): Book => ({
   id,
@@ -82,5 +87,39 @@ describe("positionBetween", () => {
   it("goes one step past either end", () => {
     expect(positionBetween(undefined, 20)).toBeLessThan(20);
     expect(positionBetween(10, undefined)).toBeGreaterThan(10);
+  });
+});
+
+describe("positionForMove", () => {
+  const ordered = [
+    book("a", { position: 10 }),
+    book("b", { position: 20 }),
+    book("c", { position: 30 }),
+  ];
+  const after = (id: string, to: number) => {
+    const position = positionForMove(ordered, id, to);
+    return ids(
+      sortBooks(
+        ordered.map((b) =>
+          b.id === id ? { ...b, position: position ?? 0 } : b,
+        ),
+        "custom",
+      ),
+    );
+  };
+
+  it("moves a book to the start, the middle and the end", () => {
+    expect(after("c", 0)).toBe("cab");
+    expect(after("a", 1)).toBe("bac");
+    expect(after("a", 2)).toBe("bca");
+  });
+
+  it("changes nothing when the book stays or is unknown", () => {
+    expect(positionForMove(ordered, "b", 1)).toBeNull();
+    expect(positionForMove(ordered, "zzz", 0)).toBeNull();
+  });
+
+  it("keeps the place inside the list when asked for one outside it", () => {
+    expect(after("a", 99)).toBe("bca");
   });
 });

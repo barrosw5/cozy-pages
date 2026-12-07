@@ -74,3 +74,30 @@ export function positionBetween(
   if (after === undefined) return before + 1000;
   return (before + after) / 2;
 }
+
+/**
+ * Works out the new position of a book moved to a place in her own order.
+ *
+ * @param ordered - All the books in her own order (see `sortBooks` with "custom").
+ * @param id - The book to move.
+ * @param toIndex - Where it should stand in the list once it is moved (0 is first).
+ * @returns The position to save for that book, or `null` if the book is not in the list
+ *   or would not move.
+ */
+export function positionForMove(
+  ordered: readonly Book[],
+  id: string,
+  toIndex: number,
+): number | null {
+  const from = ordered.findIndex((book) => book.id === id);
+  if (from === -1) return null;
+  const target = Math.max(0, Math.min(ordered.length - 1, toIndex));
+  if (target === from) return null;
+  const others = ordered.filter((book) => book.id !== id);
+  const before = others[target - 1];
+  const after = others[target];
+  return positionBetween(
+    before && positionOf(before),
+    after && positionOf(after),
+  );
+}

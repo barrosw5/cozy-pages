@@ -55,6 +55,25 @@
     "noResults": "No books match. Try other words or clear the filters.",
     "genres": "Genres",
     "nChosen": "{count} chosen",
-    "demoNote": "These are demo books. Yours will show here once you add some."
+    "demoNote": "These are demo books. Yours will show here once you add some.",
+    "ratingValue": "Rated {rating} out of 5",
+    "changeStatus": "Change status",
+    "notSyncedYet": "Not synced yet",
+    "seeDetails": "See details",
+    "synopsis": "Synopsis",
+    "moveEarlier": "Move earlier",
+    "moveLater": "Move later",
+    "sortBy": "Sort by",
+    "sort": {
+      "custom": "My order",
+      "title": "Title",
+      "author": "Author",
+      "added": "Recently added",
+      "year": "Year",
+      "rating": "Rating"
+    },
+    "addBook": "Add a book",
+    "loadFailed": "Could not load your library. Check your connection and try again.",
+    "showMore": "Show more books"
   }
 }

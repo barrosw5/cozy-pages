@@ -55,6 +55,25 @@
     "noResults": "Nenhum livro encontrado. Experimenta outras palavras ou limpa os filtros.",
     "genres": "Géneros",
     "nChosen": "{count} escolhidos",
-    "demoNote": "Estes são livros de demonstração. Os teus aparecem aqui quando juntares alguns."
+    "demoNote": "Estes são livros de demonstração. Os teus aparecem aqui quando juntares alguns.",
+    "ratingValue": "Avaliação: {rating} em 5",
+    "changeStatus": "Mudar o estado",
+    "notSyncedYet": "Ainda não sincronizado",
+    "seeDetails": "Ver detalhes",
+    "synopsis": "Sinopse",
+    "moveEarlier": "Mover para trás",
+    "moveLater": "Mover para a frente",
+    "sortBy": "Ordenar por",
+    "sort": {
+      "custom": "A minha ordem",
+      "title": "Título",
+      "author": "Autor",
+      "added": "Adicionados há pouco",
+      "year": "Ano",
+      "rating": "Avaliação"
+    },
+    "addBook": "Adicionar um livro",
+    "loadFailed": "Não foi possível carregar a biblioteca. Verifica a ligação e tenta de novo.",
+    "showMore": "Mostrar mais livros"
   }
 }
