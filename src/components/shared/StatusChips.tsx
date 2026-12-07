@@ -26,7 +26,7 @@ export function StatusChips({
       {bookStatusSchema.options.map((status) => (
         <label
           key={status}
-          className="flex min-h-11 items-center rounded-card border border-border px-3 font-sans text-sm transition-colors duration-(--duration-open) hover:border-foreground has-checked:border-accent has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none"
+          className="flex min-h-11 items-center rounded-card border border-border px-3 font-sans text-sm transition-colors duration-(--duration-open) hover:border-foreground has-checked:border-accent has-checked:animate-select has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none"
         >
           <input
             type="radio"

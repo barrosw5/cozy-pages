@@ -25,7 +25,7 @@ export function WriteErrorNotice() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl flex-wrap items-center gap-3 rounded-card border border-danger bg-surface p-4 font-sans text-sm text-foreground shadow-xl"
+      className="fixed inset-x-4 bottom-4 z-50 animate-rise mx-auto flex max-w-xl flex-wrap items-center gap-3 rounded-card border border-danger bg-surface p-4 font-sans text-sm text-foreground shadow-xl"
     >
       <p className="min-w-0 flex-1">{t(`write.${error}`)}</p>
       <button

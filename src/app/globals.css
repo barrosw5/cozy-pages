@@ -110,6 +110,50 @@
   --duration-open: 300ms;
   --animate-open: open-in var(--duration-open) var(--ease-open);
   --animate-pop: pop 0.5s var(--ease-open);
+  /* Brief and precise: feedback is quick (menus, presses), a thing arriving is a little slower. */
+  --duration-quick: 160ms;
+  --duration-enter: 260ms;
+  /* Without "both", the final state is not forced, so a drag or a hover can still move the element after it arrived. */
+  --animate-rise: rise var(--duration-enter) var(--ease-open) backwards;
+  --animate-menu: menu-in var(--duration-quick) var(--ease-open) backwards;
+  --animate-dialog: dialog-in var(--duration-enter) var(--ease-open) backwards;
+  --animate-select: select var(--duration-enter) var(--ease-open);
+  --animate-grow-x: grow-x 600ms var(--ease-open) backwards;
+  --animate-grow-y: grow-y 600ms var(--ease-open) backwards;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.97);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes select {
+    from {
+      transform: scale(0.94);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
 
   @keyframes pop {
     0% {
@@ -176,15 +220,55 @@
   }
 }
 
+/*
+ * Motion that answers what a person does or what changes, and nothing else:
+ * - a press gives a small, quick push (it comes back at once on release);
+ * - a page settles in once when it opens;
+ * - a dialog's backdrop fades in with the dialog.
+ */
+@layer base {
+  button:not(:disabled):active,
+  a[class~="min-h-11"]:active {
+    scale: 0.97;
+  }
+  button,
+  a[class~="min-h-11"] {
+    transition-property: scale;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-open);
+  }
+  main {
+    animation: rise var(--duration-enter) var(--ease-open) backwards;
+  }
+  dialog::backdrop {
+    animation: fade-backdrop var(--duration-enter) var(--ease-open) backwards;
+  }
+  @keyframes fade-backdrop {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-serif);
 }
 
+/* Motion is optional: with the system setting on, everything arrives and changes at once (never in a loop). */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-open: 1ms;
+    --duration-quick: 1ms;
+    --duration-enter: 1ms;
+  }
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

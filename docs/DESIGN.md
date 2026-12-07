@@ -55,7 +55,17 @@ Escala do Tailwind (`p-4`, `gap-6`...). Alvos de toque com pelo menos `min-h-11`
 
 ### Movimento
 
-Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a lombada subir e para o livro abrir. Com `prefers-reduced-motion`, a duração passa a 1 ms.
+Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a lombada subir e para o livro abrir. Com `prefers-reduced-motion`, a duração passa a 1 ms e todas as animações e transições da interface ficam desligadas (nunca em ciclo).
+
+**Animações da interface** (guiadas pela página Motion da Apple: com propósito, breves e precisas, sem animar o que se faz muitas vezes, e que se deixam cancelar). Dois tempos: `--duration-quick` (160 ms, para responder a um gesto) e `--duration-enter` (260 ms, para algo que chega), com a mesma `ease-open`.
+
+- **Carregar:** um botão ou ligação com `min-h-11` encolhe para 0,97 enquanto se carrega e volta logo ao largar (`scale`, não mexe no layout).
+- **Menus (dropdown):** descem 4 px e crescem de 0,97 a 1 em 160 ms, a partir do canto do botão.
+- **Diálogo do livro:** cresce de 0,97 a 1 com fade e o fundo desvanece-se (`dialog::backdrop`).
+- **Avisos** (versão nova, sem ligação, erro de gravação): sobem 8 px com fade ao aparecer.
+- **Páginas:** cada `main` assenta uma vez ao abrir (fade e 8 px). **Cartões da grelha:** os primeiros 8 chegam com 35 ms de intervalo e os outros de uma vez.
+- **Estatísticas:** as barras crescem desde a base ou desde a esquerda em 600 ms, que é o que mostra a grandeza. **Estados** (chips): um pequeno "assentar" de 0,94 a 1 ao escolher.
+- As entradas usam `backwards` (não forçam o estado final), por isso arrastar ou passar o rato continuam a mexer no elemento depois de ele chegar. Nas stories e nos testes a animação está desligada (o navegador de teste corre com "reduzir movimento"), para os testes de contraste nunca apanharem um elemento a meio do fade.
 
 ## Estante 3D
 

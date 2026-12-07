@@ -41,7 +41,10 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright({}),
+            // The tests run with "reduce motion" on: nothing is half-faded when the contrast and accessibility checks look at it.
+            provider: playwright({
+              contextOptions: { reducedMotion: "reduce" },
+            }),
             instances: [{ browser: "chromium" }],
           },
         },

@@ -48,7 +48,7 @@ export function BookGrid({
             : "grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 md:p-8 lg:grid-cols-6"
         }
       >
-        {books.map((book) => (
+        {books.map((book, index) => (
           <li
             key={book.id}
             data-book-id={book.id}
@@ -64,9 +64,13 @@ export function BookGrid({
                     transform: `translate(${drag.dx}px, ${drag.dy}px) scale(1.04)`,
                     pointerEvents: "none",
                   }
-                : { viewTransitionName: `book-${book.id}` }
+                : {
+                    viewTransitionName: `book-${book.id}`,
+                    // The first cards arrive one after the other, a little apart (the rest at once).
+                    animationDelay: `${Math.min(index, 8) * 35}ms`,
+                  }
             }
-            className={`rounded-card ${
+            className={`animate-rise rounded-card ${
               drag?.id === book.id
                 ? "relative z-20 opacity-90 shadow-xl"
                 : drag?.overId === book.id

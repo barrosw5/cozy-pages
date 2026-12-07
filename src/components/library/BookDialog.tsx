@@ -33,7 +33,7 @@ export function BookDialog(props: ComponentProps<typeof BookDetail>) {
         // A click on the dark backdrop (the dialog itself) closes it.
         if (event.target === dialog.current) close();
       }}
-      className="m-auto w-full max-h-svh max-w-dialog overflow-y-auto rounded-card bg-transparent p-4 text-foreground backdrop:bg-background/80"
+      className="m-auto w-full max-h-svh max-w-dialog animate-dialog overflow-y-auto rounded-card bg-transparent p-4 text-foreground backdrop:bg-background/80"
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="mx-auto w-40 shrink-0 md:w-64">
