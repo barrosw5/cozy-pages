@@ -17,7 +17,8 @@
       "languageNames": {
         "en": "English",
         "pt": "Português"
-      }
+      },
+      "library": "My library"
     },
     "hero": {
       "title": "Your books, on a shelf of your own",

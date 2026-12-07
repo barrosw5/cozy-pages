@@ -40,7 +40,8 @@ export function HomeLibrary() {
       pendingIds={pendingIds}
       onUpdateBook={update}
       onMoveBook={move}
-      homeHref="/library"
+      // `?home` keeps the home page from sending a signed-in person straight back here.
+      homeHref="/?home"
       notice={demo ? t("demoNote") : undefined}
       toolbarAction={<AddBookLink />}
       actions={

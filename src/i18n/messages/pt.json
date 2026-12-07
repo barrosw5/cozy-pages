@@ -17,7 +17,8 @@
       "languageNames": {
         "en": "English",
         "pt": "Português"
-      }
+      },
+      "library": "A minha biblioteca"
     },
     "hero": {
       "title": "Os teus livros, numa estante só tua",

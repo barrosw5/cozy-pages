@@ -13,7 +13,6 @@ import {
 import { useCarouselIndex, useWheelStep } from "@/hooks/useCarousel";
 import { useOpenBook } from "@/hooks/useOpenBook";
 import { useWebGL } from "@/hooks/useWebGL";
-import { hasIntroPlayed } from "@/lib/intro";
 import type { Book } from "@/lib/books";
 import { BookDetail } from "./BookDetail";
 import { BookList } from "./BookList";
@@ -39,7 +38,6 @@ export function LibraryStage({
   detailFor,
   canReorder = false,
   onMoveBook,
-  intro = true,
 }: {
   /** All the books, so the scene keeps them all and animates the ones put aside. */
   books: Book[];
@@ -55,8 +53,6 @@ export function LibraryStage({
   canReorder?: boolean;
   /** Called with a book and the index it was dropped on. */
   onMoveBook?: (id: string, toIndex: number) => void;
-  /** Whether the full-screen loading screen shows the first time (not when the library is shown inside another page). */
-  intro?: boolean;
   detailFor: (book: Book) => Omit<ComponentProps<typeof BookDetail>, "onClose">;
 }) {
   const t = useTranslations("Library");
@@ -135,17 +131,14 @@ export function LibraryStage({
       className="flex flex-1 flex-col gap-6 p-4 md:min-h-0 md:p-6"
     >
       <div
-        className={`flex min-w-0 flex-col md:min-h-0 md:flex-1 ${hoverId ? "cursor-pointer" : ""}`}
+        className={`relative flex min-w-0 flex-col md:min-h-0 md:flex-1 ${hoverId ? "cursor-pointer" : ""}`}
       >
         {webgl === false ? (
           list(t("noWebGL"))
         ) : (
           <>
             <SceneBoundary fallback={list(t("sceneFailed"))}>
-              {/* While the 3D code loads: the loading screen, but only the first time (a reload goes straight to the shelf). */}
-              <Suspense
-                fallback={intro && !hasIntroPlayed() ? <CozyLoading /> : null}
-              >
+              <Suspense fallback={<CozyLoading />}>
                 {webgl && (
                   <LibraryScene
                     books={books}
@@ -160,7 +153,6 @@ export function LibraryStage({
                     onHover={setHoverId}
                     canReorder={canReorder && onMoveBook !== undefined}
                     onMove={(id, index) => onMoveBook?.(id, index)}
-                    intro={intro}
                   />
                 )}
               </Suspense>

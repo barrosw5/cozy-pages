@@ -42,7 +42,7 @@ export function Library({
   defaultOpenId?: string | null;
   /** A short note under the search (for example, that these are demo books). */
   notice?: string;
-  /** Where the name in the top bar goes (the page it belongs to). Without it, the name is not a link. */
+  /** Where the name in the top bar goes (the product page). Without it, the name is not a link. */
   homeHref?: string;
   /** The main action, beside the filters (add a book). */
   toolbarAction?: ReactNode;
@@ -258,7 +258,6 @@ export function Library({
             detailFor={detailProps}
             canReorder={canReorder}
             onMoveBook={moveBook}
-            intro={!embedded}
           />
         </div>
       )}
