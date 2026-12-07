@@ -127,11 +127,9 @@ export function ReadingCalendar({
                           {day}
                         </span>
                         {read && (
-                          <span
-                            aria-label={t("dayRead")}
-                            className="font-bold text-accent"
-                          >
-                            ✓
+                          <span className="font-bold text-accent">
+                            <span aria-hidden="true">✓</span>
+                            <span className="sr-only">{t("dayRead")}</span>
                           </span>
                         )}
                       </span>

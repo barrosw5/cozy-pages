@@ -32,6 +32,8 @@ export function HomeLibrary() {
     series,
     editSeries,
     removeSeries,
+    add,
+    saveSeries,
   } = useLibraryBooks();
   const name =
     state.status === "signedIn"
@@ -68,7 +70,17 @@ export function HomeLibrary() {
       notice={demo ? t("demoNote") : undefined}
       // Sharing the wishlist makes no sense for the demo books.
       shareAction={demo ? undefined : <ShareWishlistButton />}
-      renderAddBook={(close) => <AddBookDialog onClose={close} />}
+      renderAddBook={(close) => (
+        <AddBookDialog
+          books={books}
+          demo={demo}
+          add={add}
+          update={update}
+          series={series}
+          saveSeries={saveSeries}
+          onClose={close}
+        />
+      )}
       account={
         <AccountMenu name={name}>
           <div className="flex items-center justify-between gap-3 px-3 py-1">

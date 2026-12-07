@@ -1,0 +1,88 @@
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
+import { sampleBooks } from "../fixtures/books";
+import { AddBookDialog } from "./AddBookDialog";
+
+const meta = preview.meta({
+  title: "Book/AddBookDialog",
+  component: AddBookDialog,
+  parameters: { layout: "fullscreen" },
+  args: {
+    books: sampleBooks,
+    demo: false,
+    add: fn(() => "new-id"),
+    update: fn(),
+    series: [],
+    saveSeries: fn(() => null),
+    onClose: fn(),
+  },
+});
+
+/** The dialog is a modal over the page; its content is in the dialog, not in the canvas. */
+const dialog = (canvasElement: HTMLElement) =>
+  within(canvasElement.querySelector("dialog[open]") as HTMLElement);
+
+/** "Register book": find the book first, then the fields she keeps. */
+export const Default = meta.story({
+  play: async ({ canvasElement }) => {
+    const d = dialog(canvasElement);
+    await expect(
+      d.getByRole("searchbox", { name: /Título ou autor|Title or author/ }),
+    ).toBeVisible();
+    await expect(
+      d.getByRole("textbox", { name: /Título|Title/ }),
+    ).toBeVisible();
+    await expect(
+      d.getByRole("button", { name: /Estado|Status/ }),
+    ).toBeVisible();
+    await expect(d.getByRole("button", { name: /Tipo|Type/ })).toBeVisible();
+  },
+});
+
+/** Saving a book adds it and closes the dialog. */
+export const SavesABook = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvasElement, args }) => {
+    const d = dialog(canvasElement);
+    await userEvent.type(
+      d.getByRole("textbox", { name: /^(Título|Title)$/ }),
+      "Ulysses",
+    );
+    await userEvent.click(d.getByRole("button", { name: /^(Adicionar|Add)/ }));
+    await waitFor(() =>
+      expect(args.add).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Ulysses", status: "owned" }),
+      ),
+    );
+    await expect(args.onClose).toHaveBeenCalled();
+  },
+});
+
+/** A book she already has is flagged before she saves it. */
+export const WarnsAboutADuplicate = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvasElement }) => {
+    const d = dialog(canvasElement);
+    await userEvent.type(
+      d.getByRole("textbox", { name: /^(Título|Title)$/ }),
+      sampleBooks[0]!.title,
+    );
+    await userEvent.type(
+      d.getByRole("textbox", { name: /Autores|Authors/ }),
+      sampleBooks[0]!.authors[0]!,
+    );
+    await expect(await d.findByRole("alert")).toBeVisible();
+  },
+});
+
+/** Cancel closes without adding. */
+export const Cancels = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(
+      dialog(canvasElement).getByRole("button", { name: /Cancelar|Cancel/ }),
+    );
+    await expect(args.onClose).toHaveBeenCalled();
+    await expect(args.add).not.toHaveBeenCalled();
+  },
+});

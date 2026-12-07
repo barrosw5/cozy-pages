@@ -284,11 +284,6 @@
       "urlInvalid": "Indica um endereço web que começa por http:// ou https://.",
       "addressToggle": "Usar o endereço de uma imagem"
     },
-    "sections": {
-      "book": "O livro",
-      "shelf": "Na tua estante",
-      "reading": "A tua leitura"
-    },
     "preview": {
       "label": "Como o livro vai ficar",
       "caption": "Como vai ficar na estante",

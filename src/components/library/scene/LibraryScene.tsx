@@ -470,8 +470,9 @@ export default function LibraryScene({
   return (
     <div
       ref={container}
-      // The shelves handle the finger themselves (they scroll), so the page never moves under it.
-      className="absolute inset-0 touch-none overflow-hidden"
+      // When the shelves scroll, they handle the finger themselves; when they all fit (the home page's
+      // window, a small library), the page keeps its own vertical scroll under the finger.
+      className={`absolute inset-0 overflow-hidden ${frame.scrollRange > 0 ? "touch-none" : "touch-pan-y"}`}
     >
       {ready && colors && photos && (
         <Canvas

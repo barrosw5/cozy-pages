@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Book } from "./books";
 import {
   filterBooks,
-  genresOf,
-  hasFilters,
   NO_FILTERS,
   normalizeText,
   shelfBooks,
@@ -104,18 +102,6 @@ describe("filterBooks", () => {
   });
 });
 
-describe("genresOf and hasFilters", () => {
-  it("lists each genre once, sorted", () => {
-    expect(genresOf(books)).toEqual(["Clássico", "História", "Romance"]);
-  });
-
-  it("knows when a filter is on", () => {
-    expect(hasFilters(NO_FILTERS)).toBe(false);
-    expect(hasFilters({ ...NO_FILTERS, query: " " })).toBe(false);
-    expect(hasFilters({ ...NO_FILTERS, genre: "Romance" })).toBe(true);
-  });
-});
-
 describe("filterBooks with genre names", () => {
   it("searches a genre by the words the page gives it, not only by its saved key", () => {
     const named: Book[] = [
@@ -194,8 +180,7 @@ describe("filtering by series", () => {
     expect(ids(filterBooks(library, NO_FILTERS))).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("counts as a filter that is on, and combines with the others", () => {
-    expect(hasFilters({ ...NO_FILTERS, seriesId: "sh" })).toBe(true);
+  it("combines with the other filters", () => {
     expect(
       ids(filterBooks(library, { ...NO_FILTERS, seriesId: "sh", query: "2" })),
     ).toEqual(["2"]);

@@ -14,9 +14,10 @@ const meta = preview.meta({
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent(/2026/);
-    await expect(
-      canvas.getAllByLabelText(/Acabaste|You finished/),
-    ).toHaveLength(1);
+    // Regression: only the first letter of the month is a capital ("Maio de 2026", not "Maio De 2026").
+    // `innerText` is what is drawn (it follows the CSS capitalisation), unlike `textContent`.
+    await expect(canvas.getByRole("status").innerText).not.toMatch(/ (De|Of) /);
+    await expect(canvas.getAllByText(/Acabaste|You finished/)).toHaveLength(1);
   },
 });
 
@@ -31,15 +32,13 @@ export const MovesBetweenMonths = meta.story({
       canvas.getByRole("button", { name: /Mês anterior|Previous month/ }),
     );
     // Two months before May is March: two books were finished in it (the 10th and the 30th).
-    await expect(
-      canvas.getAllByLabelText(/Acabaste|You finished/),
-    ).toHaveLength(2);
+    await expect(canvas.getAllByText(/Acabaste|You finished/)).toHaveLength(2);
     await userEvent.click(
       canvas.getByRole("button", { name: /Mês seguinte|Next month/ }),
     );
-    await expect(
-      canvas.queryAllByLabelText(/Acabaste|You finished/),
-    ).toHaveLength(0);
+    await expect(canvas.queryAllByText(/Acabaste|You finished/)).toHaveLength(
+      0,
+    );
   },
 });
 
@@ -61,8 +60,8 @@ export const CrossesTheYear = meta.story({
 export const Empty = meta.story({
   args: { readings: [] },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.queryAllByLabelText(/Acabaste|You finished/),
-    ).toHaveLength(0);
+    await expect(canvas.queryAllByText(/Acabaste|You finished/)).toHaveLength(
+      0,
+    );
   },
 });

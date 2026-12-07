@@ -98,26 +98,3 @@ export function filterBooks(
     return words.every((word) => haystack.includes(word));
   });
 }
-
-/**
- * Lists the genres that exist in some books.
- *
- * @param books - The books.
- * @returns Every genre once, sorted alphabetically (ignoring accents).
- */
-export function genresOf(books: readonly Book[]): string[] {
-  const genres = new Set(books.flatMap((book) => book.genres ?? []));
-  return [...genres].sort((a, b) =>
-    normalizeText(a).localeCompare(normalizeText(b)),
-  );
-}
-
-/** Whether any filter is on. */
-export function hasFilters(filters: BookFilters): boolean {
-  return (
-    filters.query.trim() !== "" ||
-    filters.statuses.length > 0 ||
-    filters.genre !== null ||
-    filters.seriesId !== null
-  );
-}

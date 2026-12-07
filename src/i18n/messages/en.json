@@ -284,11 +284,6 @@
       "urlInvalid": "Enter a web address that starts with http:// or https://.",
       "addressToggle": "Use an image address instead"
     },
-    "sections": {
-      "book": "The book",
-      "shelf": "On your shelf",
-      "reading": "Your reading"
-    },
     "preview": {
       "label": "How the book will look",
       "caption": "How it will stand on the shelf",

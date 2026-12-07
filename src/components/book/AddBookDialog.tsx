@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useBookForm } from "@/hooks/useBookForm";
-import { useLibraryBooks } from "@/hooks/useLibraryBooks";
+import type { LibraryBooks } from "@/hooks/useLibraryBooks";
 import { Link } from "@/i18n/navigation";
 import {
   EMPTY_BOOK_FORM,
@@ -23,11 +23,22 @@ import { BookFinder } from "./BookFinder";
  * one replaces what is in the form) or by ISBN or camera (which fills in the form without replacing
  * what she typed), or fill the form by hand. It warns when she already has the book, and when she
  * saves it closes, with the new book on the shelf. It is only built while it is open, so the form
- * always starts empty.
+ * always starts empty. The library's data and actions come in from the page (which already follows
+ * the library), so a second subscription is never started.
  */
-export function AddBookDialog({ onClose }: { onClose: () => void }) {
+export function AddBookDialog({
+  books,
+  demo,
+  add,
+  update,
+  series,
+  saveSeries,
+  onClose,
+}: Pick<
+  LibraryBooks,
+  "books" | "demo" | "add" | "update" | "series" | "saveSeries"
+> & { onClose: () => void }) {
   const t = useTranslations("Book");
-  const { books, demo, add, update, series, saveSeries } = useLibraryBooks();
   // The cover that the lookup put in the form, so choosing another one may replace it
   // (but a cover she typed herself is never replaced).
   const [suggestedCover, setSuggestedCover] = useState("");

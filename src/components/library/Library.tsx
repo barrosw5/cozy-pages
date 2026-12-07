@@ -112,6 +112,7 @@ export function Library({
   const noMatches =
     filters.shelfBooks.length > 0 && filters.shelfVisible.length === 0;
 
+  const cardShowing = sheet === "shelf" && openBook !== undefined;
   const detailProps = (book: Book) => ({
     book,
     pending: pendingIds?.has(book.id),
@@ -281,15 +282,12 @@ export function Library({
           {account && <div className={overlay}>{account}</div>}
         </div>
         <div className="flex items-end justify-between gap-2">
-          {!openBook || sheet !== "shelf" ? (
-            <div className={overlay}>
-              <SheetTabs id={id} value={sheet} onChange={choose} />
-            </div>
-          ) : (
-            <span />
-          )}
-          {renderAddBook && (!openBook || sheet !== "shelf") && (
-            <div className={overlay}>
+          {/* On a phone, an open book's card needs the bottom of the screen: the sheets and the add button step aside. */}
+          <div className={`${overlay} ${cardShowing ? "max-md:hidden" : ""}`}>
+            <SheetTabs id={id} value={sheet} onChange={choose} />
+          </div>
+          {renderAddBook && (
+            <div className={`${overlay} ${cardShowing ? "max-md:hidden" : ""}`}>
               <AddBookButton onClick={() => setAdding(true)} />
             </div>
           )}
