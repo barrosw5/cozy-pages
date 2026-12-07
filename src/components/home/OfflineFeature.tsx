@@ -1,12 +1,12 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { coverTone } from "@/components/library/BookCover";
-import { demoBooks } from "@/lib/demoBooks";
+import { demoBooksForLocale } from "@/lib/demoBooks";
 import { FeatureSection } from "./FeatureSection";
 
 const ROWS = [
-  { book: demoBooks.find((b) => b.id === "6")!, pending: true },
-  { book: demoBooks.find((b) => b.id === "7")!, pending: false },
-  { book: demoBooks.find((b) => b.id === "5")!, pending: false },
+  { id: "6", pending: true },
+  { id: "7", pending: false },
+  { id: "5", pending: false },
 ];
 
 /**
@@ -16,6 +16,7 @@ const ROWS = [
 export function OfflineFeature() {
   const t = useTranslations("Home.offline");
   const library = useTranslations("Library");
+  const books = demoBooksForLocale(useLocale());
 
   return (
     <FeatureSection
@@ -39,7 +40,8 @@ export function OfflineFeature() {
           {t("offline")}
         </p>
         <ul aria-label={t("list")} className="flex flex-col gap-3">
-          {ROWS.map(({ book, pending }) => {
+          {ROWS.map(({ id, pending }) => {
+            const book = books.find((candidate) => candidate.id === id)!;
             const tone = coverTone(book);
             return (
               <li

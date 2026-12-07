@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/shared/Wordmark";
-import { LanguageSwitch } from "./LanguageSwitch";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 
 /** The bottom of the home page: the logo, one line about it and the language. */
 export function SiteFooter() {
@@ -14,7 +14,7 @@ export function SiteFooter() {
           {t("footer.tagline")}
         </p>
       </div>
-      <LanguageSwitch />
+      <LanguageToggle />
     </footer>
   );
 }

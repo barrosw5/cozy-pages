@@ -29,14 +29,16 @@ const spineColors: Record<string, string> = {
   "14": "#a8b89a",
 };
 
-/** Sample books for stories and tests, with a cover image each (book 12 has none, on purpose). */
+/** Sample books for stories and tests. The covers are local files (the real demo covers need the network), and book 12 has none, on purpose. */
 export const sampleBooks: Book[] = [
   ...demoBooks.slice(0, 11),
   longTitleBook,
   ...demoBooks.slice(11),
 ].map((book) => {
   const spineColor = spineColors[book.id];
-  return spineColor
-    ? { ...book, coverUrl: `/sample-covers/${book.id}.svg`, spineColor }
-    : book;
+  return {
+    ...book,
+    coverUrl: spineColor ? `/sample-covers/${book.id}.svg` : undefined,
+    spineColor: spineColor ?? book.spineColor,
+  };
 });

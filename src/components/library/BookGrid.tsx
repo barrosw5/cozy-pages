@@ -15,6 +15,7 @@ export function BookGrid({
   onOpen,
   drag = null,
   onDragStart,
+  compact = false,
 }: {
   books: Book[];
   /** The books with a change the server has not accepted yet. */
@@ -24,6 +25,8 @@ export function BookGrid({
   drag?: GridDrag | null;
   /** Called when the pointer is pressed on a card, to start a drag. Leave out when cards cannot be dragged. */
   onDragStart?: (id: string, event: PointerEvent) => void;
+  /** Fewer, smaller columns and no padding, to fit in a box on another page. */
+  compact?: boolean;
 }) {
   const t = useTranslations("Library");
 
@@ -39,7 +42,11 @@ export function BookGrid({
     <>
       <ul
         aria-label={t("gridLabel")}
-        className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 md:p-8 lg:grid-cols-6"
+        className={
+          compact
+            ? "grid grid-cols-2 gap-4 sm:grid-cols-3"
+            : "grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 md:p-8 lg:grid-cols-6"
+        }
       >
         {books.map((book) => (
           <li

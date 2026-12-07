@@ -1,20 +1,19 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BookCover } from "@/components/library/BookCover";
-import type { Book } from "@/lib/books";
-import { demoBooks } from "@/lib/demoBooks";
+import { demoBooksForLocale } from "@/lib/demoBooks";
 import { FeatureSection } from "./FeatureSection";
 import { SpineRow } from "./SpineRow";
 
-/** Three books with their cover colour, so the cover and the spine can be seen to match. */
-const SAMPLES: Book[] = [
-  { ...demoBooks.find((b) => b.id === "4")!, spineColor: "#b8862f" },
-  { ...demoBooks.find((b) => b.id === "1")!, spineColor: "#2d5a3d" },
-  { ...demoBooks.find((b) => b.id === "3")!, spineColor: "#2f4a6b" },
-];
+/** Three books of very different lengths, so the spines can be seen to differ. */
+const IDS = ["4", "1", "3"];
 
-/** "Every book becomes an object": three covers and the spines they turn into. */
+/** "Every book becomes an object": three real covers and the spines they turn into. */
 export function ObjectsFeature() {
   const t = useTranslations("Home.objects");
+  const locale = useLocale();
+  const books = demoBooksForLocale(locale).filter((book) =>
+    IDS.includes(book.id),
+  );
 
   return (
     <FeatureSection
@@ -25,7 +24,7 @@ export function ObjectsFeature() {
     >
       <figure aria-label={t("figure")} className="flex flex-col gap-6">
         <ul className="grid grid-cols-3 gap-4">
-          {SAMPLES.map((book) => (
+          {books.map((book) => (
             <li
               key={book.id}
               className="mx-auto flex w-full max-w-28 flex-col gap-2"
@@ -37,7 +36,7 @@ export function ObjectsFeature() {
             </li>
           ))}
         </ul>
-        <SpineRow books={SAMPLES} />
+        <SpineRow books={books} />
       </figure>
     </FeatureSection>
   );

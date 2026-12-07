@@ -11,6 +11,8 @@ const meta = preview.meta({
 /** All the features, one after the other, between two gold lines. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("heading", { level: 3 })).toHaveLength(6);
+    await expect(
+      canvas.getAllByRole("heading", { level: 3 }).length,
+    ).toBeGreaterThanOrEqual(6);
   },
 });

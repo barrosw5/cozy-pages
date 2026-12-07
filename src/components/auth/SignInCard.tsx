@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "@/i18n/navigation";
 
@@ -16,7 +17,10 @@ export function SignInCard() {
   }, [state.status, router]);
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+    <main className="relative flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className="absolute right-4 top-4">
+        <LanguageToggle />
+      </div>
       <h1 className="text-3xl font-semibold">{t("signInTitle")}</h1>
       <button
         type="button"

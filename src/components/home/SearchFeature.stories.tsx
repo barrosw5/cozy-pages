@@ -8,19 +8,20 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
 });
 
-/** Nine sample books, before any search. */
+/** The app's own filters over the sample books, with the first results as cards. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(9);
+    await expect(canvas.getByRole("searchbox")).toBeVisible();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
   },
 });
 
-/** Accents and capitals do not matter: "eca" finds Eça de Queirós. */
+/** Accents and capitals do not matter: "ECA" finds both books by Eça de Queirós. */
 export const IgnoresAccents = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole("searchbox"), "ECA");
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(1);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
     await expect(canvas.getByText("A Cidade e as Serras")).toBeVisible();
   },
 });
@@ -37,14 +38,17 @@ export const NoMatch = meta.story({
   },
 });
 
-/** The status filters narrow the list. */
+/** The status filter narrows the results: four sample books are on the wishlist. */
 export const FiltersByStatus = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("checkbox", { name: /Lido|Read/ }));
-    const count = canvas.getAllByRole("listitem").length;
-    await expect(count).toBeGreaterThan(0);
-    await expect(count).toBeLessThan(9);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Estado|Status/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
+    );
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(4);
   },
 });
 

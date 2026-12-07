@@ -7,9 +7,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useLocale } from "next-intl";
 import { getFirebase } from "@/lib/firebase";
 import type { Book, BookInput, BookPatch } from "@/lib/books";
-import { demoBooks } from "@/lib/demoBooks";
+import { demoBooksForLocale } from "@/lib/demoBooks";
 import {
   editDemoBook,
   getDemoChanges,
@@ -59,6 +60,7 @@ function refused(): void {}
  */
 export function useLibraryBooks(): LibraryBooks {
   const { state } = useAuth();
+  const locale = useLocale();
   const uid = state.status === "signedIn" ? state.user.uid : null;
   const [mine, setMine] = useState<Book[] | null>(null);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(NONE);
@@ -90,11 +92,11 @@ export function useLibraryBooks(): LibraryBooks {
   const books = useMemo(
     () =>
       demo
-        ? demoBooks
+        ? demoBooksForLocale(locale)
             .filter((book) => !demoGone.has(book.id))
             .map((book) => ({ ...book, ...demoEdits[book.id] }))
         : (mine ?? []),
-    [demo, demoEdits, demoGone, mine],
+    [demo, demoEdits, demoGone, mine, locale],
   );
 
   const update = useCallback(

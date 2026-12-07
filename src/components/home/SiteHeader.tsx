@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Wordmark } from "@/components/shared/Wordmark";
 import { Link } from "@/i18n/navigation";
-import { LanguageSwitch } from "./LanguageSwitch";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 
 /** The top of the home page: the logo, the way to the features, the language, "Sign in" and "Try it". */
 export function SiteHeader() {
@@ -33,17 +33,18 @@ export function SiteHeader() {
         >
           {t("nav.features")}
         </a>
-        <LanguageSwitch />
+
         <LinkButton
           href="/login"
           look="quiet"
-          className="hidden px-3 text-sm md:inline-flex"
+          className="px-3 text-sm max-md:hidden"
         >
           {t("nav.signIn")}
         </LinkButton>
         <LinkButton href="/try" className="px-4 text-sm">
           {t("nav.tryIt")}
         </LinkButton>
+        <LanguageToggle />
       </nav>
     </header>
   );

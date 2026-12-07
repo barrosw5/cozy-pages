@@ -1,19 +1,14 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type KeyboardEvent } from "react";
 import { BookCover } from "@/components/library/BookCover";
 import { useGridDrag } from "@/hooks/useGridDrag";
-import { demoBooks } from "@/lib/demoBooks";
+import { demoBooksForLocale } from "@/lib/demoBooks";
 import { moveItem } from "@/lib/sortBooks";
 import { FeatureSection } from "./FeatureSection";
 
-const SAMPLE_BOOKS = [
-  demoBooks.find((b) => b.id === "1")!,
-  demoBooks.find((b) => b.id === "6")!,
-  demoBooks.find((b) => b.id === "5")!,
-  demoBooks.find((b) => b.id === "4")!,
-];
+const IDS = ["1", "15", "16", "14"];
 
 /**
  * "Put them in your order": four real, draggable covers. Drag one onto another
@@ -21,9 +16,20 @@ const SAMPLE_BOOKS = [
  */
 export function ReorderFeature() {
   const t = useTranslations("Home.reorder");
-  const [books, setBooks] = useState(SAMPLE_BOOKS);
+  const locale = useLocale();
+  // The order is kept as a list of ids, so the books follow the page language.
+  const [order, setOrder] = useState(IDS);
+  const books = order.map((id) =>
+    demoBooksForLocale(locale).find((book) => book.id === id)!,
+  );
   const move = (id: string, index: number) =>
-    setBooks((list) => moveItem(list, id, index));
+    setOrder((list) =>
+      moveItem(
+        list.map((value) => ({ id: value })),
+        id,
+        index,
+      ).map((item) => item.id),
+    );
   const drag = useGridDrag({
     enabled: true,
     ids: books.map((book) => book.id),
