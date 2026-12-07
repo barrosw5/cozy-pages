@@ -36,7 +36,7 @@ export function MonthBars({
           <span className="font-medium">{count > 0 ? count : ""}</span>
           <span
             aria-hidden="true"
-            className="w-full max-w-6 rounded-t-card bg-accent"
+            className="w-full max-w-6 origin-bottom animate-grow-y rounded-t-card bg-accent"
             style={{
               height: `${(count / max) * 100}%`,
               minHeight: count > 0 ? "0.25rem" : 0,

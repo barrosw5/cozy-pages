@@ -55,7 +55,17 @@ Escala do Tailwind (`p-4`, `gap-6`...). Alvos de toque com pelo menos `min-h-11`
 
 ### Movimento
 
-Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a lombada subir e para o livro abrir. Com `prefers-reduced-motion`, a duração passa a 1 ms.
+Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a lombada subir e para o livro abrir. Com `prefers-reduced-motion`, a duração passa a 1 ms e todas as animações e transições da interface ficam desligadas (nunca em ciclo).
+
+**Animações da interface** (guiadas pela página Motion da Apple: com propósito, breves e precisas, sem animar o que se faz muitas vezes, e que se deixam cancelar). Dois tempos: `--duration-quick` (160 ms, para responder a um gesto) e `--duration-enter` (260 ms, para algo que chega), com a mesma `ease-open`.
+
+- **Carregar:** um botão ou ligação com `min-h-11` encolhe para 0,97 enquanto se carrega e volta logo ao largar (`scale`, não mexe no layout).
+- **Menus (dropdown):** descem 4 px e crescem de 0,97 a 1 em 160 ms, a partir do canto do botão.
+- **Diálogo do livro:** cresce de 0,97 a 1 com fade e o fundo desvanece-se (`dialog::backdrop`).
+- **Avisos** (versão nova, sem ligação, erro de gravação): sobem 8 px com fade ao aparecer.
+- **Páginas:** cada `main` assenta uma vez ao abrir (fade e 8 px). **Cartões da grelha:** os primeiros 8 chegam com 35 ms de intervalo e os outros de uma vez.
+- **Estatísticas:** as barras crescem desde a base ou desde a esquerda em 600 ms, que é o que mostra a grandeza. **Estados** (chips): um pequeno "assentar" de 0,94 a 1 ao escolher.
+- As entradas usam `backwards` (não forçam o estado final), por isso arrastar ou passar o rato continuam a mexer no elemento depois de ele chegar. Nas stories e nos testes a animação está desligada (o navegador de teste corre com "reduzir movimento"), para os testes de contraste nunca apanharem um elemento a meio do fade.
 
 ## Estante 3D
 
@@ -102,7 +112,9 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 
 - **O que se regista de uma leitura:** no formulário, em "A tua leitura": quando começou e quando acabou (datas), a página em que vai e a opinião; a avaliação e as notas já existiam. As datas são texto `YYYY-MM-DD` (validado nas regras e no zod) e escrevem-se com `Intl` em UTC, por isso nunca andam um dia para trás ou para a frente com o fuso horário. Acabar antes de começar é erro. Passar um livro para "A ler" no cartão preenche o início com hoje, e para "Lido" preenche o fim com hoje, mas só se estiverem vazios: o que ela escreveu nunca é substituído. No cartão do livro aparecem o progresso ("Página 120 de 300", com barra), as datas e a opinião.
 - **Reler:** "Ler outra vez" (na página do livro, só num livro lido) guarda a leitura atual (datas, avaliação e opinião) em `previousReadings` (a mais antiga primeiro, até 50) e começa uma nova hoje, com o estado "A ler". As notas ficam, porque são sobre o livro. As regras do Firestore só verificam que `previousReadings` é uma lista de até 50; cada leitura é validada pelo zod (as regras não vão dentro de listas).
-- **Séries:** `series` (nome) e `volume` (número inteiro de 1 a 999). O número aparece em baixo na lombada, direito (na estante 3D, dentro do anel da marca da editora nas brochuras e entre o título e as faixas douradas nas capas duras; na lombada em HTML e na pré-visualização do formulário também).
+- **Séries** (`src/lib/series.ts`): uma série é uma coisa própria (`users/{uid}/series/{id}`: nome e, se ela souber, o total de volumes), e o livro aponta para ela (`seriesId`) com o número do volume (`volume`, de 1 a 999). O id da série vem do nome (sem acentos nem maiúsculas), por isso o mesmo nome é sempre a mesma série: dois separadores, uma importação e o que ela escreve nunca fazem "Haikyuu!!" duas vezes. No formulário do livro, "Série" é uma lista das que ela tem, com "Criar uma série nova…" (nome e total) ali mesmo; ao escolher uma série diz quantos volumes tem e quais faltam, e oferece o número do primeiro que falta (sem substituir um número que ela já escreveu). Na biblioteca há um filtro "Série"; com uma escolhida aparece "Haikyuu!! — tens 12 de 45 volumes. Faltam: 13–45." e "Editar série" (mudar o nome ou o total, ou apagá-la: os livros ficam com o volume e saem da série). Os volumes na lista de desejos não contam como tidos. Sem total, só se mostram as falhas entre o primeiro e o último volume que tem.
+- **Livros com a série só em texto** (de antes das séries, ou de uma importação ou restauro): o campo `series` (texto) é ligado a uma série pela própria app, uma vez e em qualquer página (`planSeriesMigration`); o texto passa a `seriesId` e o campo antigo é removido. A cópia de segurança e o CSV levam a série pelo nome (o JSON também os totais), e ao restaurar as séries criam-se primeiro, com o total.
+- **O número do volume** aparece em baixo na lombada, direito (na estante 3D, dentro do anel da marca da editora nas brochuras e entre o título e as faixas douradas nas capas duras; na lombada em HTML e na pré-visualização do formulário também).
 - **Cópia de segurança e CSV:** o JSON leva tudo (incluindo as leituras anteriores e a data em que cada livro foi juntado); o CSV leva série, número, datas, página e opinião, mas não as leituras anteriores. A importação reconhece datas `2026-02-10`, `10/02/2026`, `10-02-2026` e `10.02.2026` (dia primeiro, como em Portugal) e avisa das que não são datas.
 - **Estatísticas** (`/library/stats`, `src/lib/stats.ts`, uma barra de topo com o ícone de barras). As regras de contagem, escritas para a conta bater com a de quem conta à mão:
   - Uma leitura conta quando tem data de fim. A leitura atual de um livro só conta com o estado "Lido"; as leituras anteriores contam sempre.
@@ -112,6 +124,16 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
   - Os livros lidos sem data de fim não têm ano: não entram, mas a página diz quantos são, para ela poder acertar a conta.
   - Os livros de demonstração não contam.
   - O desenho segue o `dataviz`: uma só série, por isso um só tom (o do tema, `accent`), números escritos em cada barra (nada de legenda nem de adivinhar), barras finas com o fim arredondado, listas semânticas para os leitores de ecrã.
+
+## Interface: botões, avisos, datas e partilha
+
+- **Três aspetos de botão** (`src/components/ui/buttonStyles.ts`): cheio (a ação mais provável da vista), com contorno (as outras) e discreto (voltar, cancelar, limpar). Um botão discreto nunca é só texto sublinhado: tem uma área própria que aparece ao passar o rato e um estado de premido. O texto sublinhado fica só para ligações dentro de frases.
+- **Voltar** (`BackLink`): uma seta `<` e uma palavra simples, numa área de botão (`toolbars.md › Use the standard Back and Close buttons`).
+- **Avisos breves** (`Toast`, `src/lib/toast.ts`): ao guardar, uma mensagem curta com um visto no fundo do ecrã ("Guardado", "Livro adicionado"; sem ligação diz que ficou no aparelho e vai quando houver ligação). Sai sozinha em 2,6 s, não precisa de toque e é lida em voz baixa pelos leitores de ecrã (`feedback.md › confirm that a significant action or task has completed`). Uma falha é o contrário: fica até ser lida, diz o que fazer e tem botão (`WriteErrorNotice`).
+- **Datas** (`DateField`): três escolhas sempre pela ordem dia, mês, ano, seja qual for o formato do telemóvel; um dia que o mês não tem não se oferece e, ao mudar de mês, o dia passa ao último do mês. Uma data a meio fica visível e é recusada ao guardar.
+- **Partilhar a lista de desejos:** um botão com um avião de papel ao lado dos filtros (só com o filtro "Lista de desejos") abre um modal (`Modal`) com o link, "Copiar" e "Deixar de partilhar". Já não há página própria.
+- **Voltar ao que estava:** a vista (estante, carrossel, grelha), a ordenação e os filtros de estado e género guardam-se no aparelho e voltam depois de recarregar ou mudar de idioma (as palavras da pesquisa não).
+- **Duplicados:** dois livros com o mesmo título e autor não são o mesmo se forem volumes diferentes de uma série ou tiverem ISBN diferente (outra edição). Só o mesmo ISBN, ou o mesmo título e autor sem nada que os distinga, avisa.
 
 ## Instalar e usar sem internet (PWA)
 
@@ -128,6 +150,8 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.
 - **Livros de verdade:** cerca de quatro em cada cinco são brochuras (capa fina e mole, lombada de papel impresso com o título inteiro, o autor e a marca da editora, vincos e desgaste) e os outros são de capa dura (tábuas que ultrapassam as páginas, tecido fotografado, letras douradas). O formato sai do livro (`bindingOf`); quando houver edição, será o utilizador a escolher a capa/edição.
 - **Pormenores:** lombada ligeiramente arqueada, páginas com bordas de papel, livros mais finos e afastados, pequenas diferenças de altura e inclinação, e uma sombra de contacto na tábua.
+- **A capa tem a proporção da imagem:** o livro fica tão largo como a imagem pede (entre 0,55 e 0,85 da altura), sem esticar nem cortar. Uma imagem mais larga ou mais estreita do que esses limites é cortada ao centro, nunca esticada. Sem imagem, a capa lisa mantém a proporção de sempre.
+- **Abrir um livro no telemóvel:** o livro fica à mesma altura e no mesmo sítio e **vem na direção de quem vê**, um pouco maior (25%) e à frente da prateleira, com a capa virada para nós; o cartão fica por baixo. Em ecrãs largos continua a ir para a esquerda, deixando a direita para o cartão.
 - **Uma só cena para a estante e o carrossel (Cover Flow):** os livros deslizam de uma disposição para a outra. A grelha continua em 2D (muitos livros, ecrãs fracos) com o efeito magnético ao passar o rato.
 - **Pesquisar e filtrar:** os livros que não correspondem levantam-se e desaparecem, e os restantes deslizam para os lugares novos; na grelha usam-se as View Transitions do navegador.
 
@@ -141,7 +165,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Cores:** só tokens. A página acompanha o relógio como a app (creme de dia, madeira escura à noite). A lombada com texto claro ou escuro escolhe o que tem maior contraste (`readableTextOn`).
 - **Cursor:** tudo o que se carrega mostra a mãozinha (regra global em `globals.css`) e o que está desativado mostra o cursor de "não permitido".
 - **"Experimentar":** `/try` abre a biblioteca verdadeira com livros de exemplo, sem conta; o que se muda não fica guardado.
-- **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
+- **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`, **antes** de a página ser enviada: um cookie `cozypages-in` diz ao servidor que há sessão neste aparelho e o `proxy.ts` redireciona; a biblioteca continua a verificar a sessão a sério. Com `?home`, o logótipo da biblioteca, fica-se na página); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
 
 ## Formulário do livro (adicionar e editar)
 

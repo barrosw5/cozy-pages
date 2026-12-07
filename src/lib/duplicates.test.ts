@@ -49,3 +49,64 @@ describe("findDuplicate", () => {
     expect(findDuplicate(mine, {})).toBeUndefined();
   });
 });
+
+describe("findDuplicate with series and editions", () => {
+  const haikyuu = [
+    book("h1", {
+      title: "Haikyuu!!",
+      authors: ["古舘春一"],
+      series: "Haikyuu!!",
+      volume: 1,
+      isbn: "9784088704821",
+    }),
+  ];
+
+  it("does not call another volume of the same series a duplicate", () => {
+    expect(
+      findDuplicate(haikyuu, {
+        title: "Haikyuu!!",
+        authors: ["古舘春一"],
+        volume: 2,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("does call the same volume a duplicate", () => {
+    expect(
+      findDuplicate(haikyuu, {
+        title: "Haikyuu!!",
+        authors: ["古舘春一"],
+        volume: 1,
+      })?.id,
+    ).toBe("h1");
+  });
+
+  it("does not call a book with another ISBN (another edition or volume) a duplicate", () => {
+    expect(
+      findDuplicate(haikyuu, {
+        title: "Haikyuu!!",
+        authors: ["古舘春一"],
+        isbn: "9780141439518",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("still finds the same title and author when the volume or the ISBN is not known on one side", () => {
+    expect(
+      findDuplicate(haikyuu, { title: "haikyuu!!", authors: ["古舘春一"] })?.id,
+    ).toBe("h1");
+    expect(
+      findDuplicate(haikyuu, {
+        title: "Haikyuu!!",
+        authors: ["古舘春一"],
+        volume: 1,
+      })?.id,
+    ).toBe("h1");
+  });
+
+  it("the same ISBN is the same book, whatever the volume says", () => {
+    expect(
+      findDuplicate(haikyuu, { isbn: "9784088704821", volume: 9 })?.id,
+    ).toBe("h1");
+  });
+});

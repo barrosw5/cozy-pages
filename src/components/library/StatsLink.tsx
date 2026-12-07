@@ -11,7 +11,7 @@ export function StatsLink() {
   return (
     <Link
       href="/library/stats"
-      className="flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-card px-3 font-sans text-sm text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent lg:w-40"
+      className="flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-card px-3 font-sans text-sm text-muted hover:bg-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent lg:w-40"
     >
       <svg
         aria-hidden="true"

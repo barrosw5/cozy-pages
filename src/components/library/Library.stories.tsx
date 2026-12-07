@@ -671,3 +671,161 @@ export const SwipesTheCarousel = meta.story({
     );
   },
 });
+
+/** The share button (a paper plane) appears only while the wishlist is on screen. */
+export const ShareButtonWithTheWishlist = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    shareAction: (
+      <button type="button" aria-label="Share the wishlist">
+        Share
+      </button>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: "Share the wishlist" }),
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Estado|Status/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("option", { name: /Lista de desejos|Wishlist/ }),
+    );
+    await expect(
+      await canvas.findByRole("button", { name: "Share the wishlist" }),
+    ).toBeVisible();
+  },
+});
+
+/** Stands for a reload: the library is thrown away and built again, with the same place to keep its view. */
+function ReloadingLibrary({ books }: { books: Book[] }) {
+  const [round, setRound] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setRound((n) => n + 1)}>
+        Reload
+      </button>
+      <Library key={round} books={books} persistKey="story-reload" />
+    </>
+  );
+}
+
+/** Regression: the view she chose is still there after a reload (or a change of language); it used to go back to the shelf. */
+export const RemembersTheViewAfterAReload = meta.story({
+  tags: ["!dev"],
+  render: (args) => <ReloadingLibrary books={args.books} />,
+  play: async ({ canvas }) => {
+    localStorage.removeItem("story-reload-view");
+    await userEvent.click(
+      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
+    );
+    await expect(
+      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
+    ).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Reload" }));
+    await expect(
+      canvas.getByRole("radio", { name: /carrossel|carousel/i }),
+    ).toBeChecked();
+    localStorage.removeItem("story-reload-view");
+  },
+});
+
+/** A cover as a picture of a given shape (an SVG with a grid and a frame, so stretching or cutting shows). */
+const picture = (width: number, height: number, color: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${color}"/><rect x="6" y="6" width="${width - 12}" height="${height - 12}" fill="none" stroke="white" stroke-width="6"/><circle cx="${width / 2}" cy="${height / 2}" r="${width / 4}" fill="white"/></svg>`,
+  )}`;
+
+/** Covers keep their proportion on the shelf: a tall manga, a square one (cut to the widest cover), and a very thin one (cut to the narrowest). The circles stay round. */
+export const CoversKeepTheirProportion = meta.story({
+  args: {
+    initialView: "carousel",
+    books: [
+      {
+        ...shelf[0]!,
+        id: "m",
+        title: "Tall",
+        coverUrl: picture(300, 440, "#2f6b70"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[1]!,
+        id: "s",
+        title: "Square",
+        coverUrl: picture(400, 400, "#a5452d"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[2]!,
+        id: "t",
+        title: "Thin",
+        coverUrl: picture(200, 600, "#d6a23e"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[3]!,
+        id: "n",
+        title: "Normal",
+        coverUrl: picture(300, 450, "#2d5a3d"),
+        coverImage: undefined,
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(bookButtons(canvas)).toHaveLength(4);
+  },
+});
+
+/** Series: filtering by one shows what she has of it and which volumes are missing. */
+export const FiltersBySeries = meta.story({
+  tags: ["!dev"],
+  args: {
+    initialView: "grid",
+    series: [
+      {
+        id: "sh",
+        name: "Haikyuu!!",
+        totalVolumes: 6,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ],
+    books: [
+      {
+        ...shelf[0]!,
+        id: "h1",
+        title: "Haikyuu!! 1",
+        seriesId: "sh",
+        volume: 1,
+      },
+      {
+        ...shelf[1]!,
+        id: "h2",
+        title: "Haikyuu!! 2",
+        seriesId: "sh",
+        volume: 2,
+      },
+      {
+        ...shelf[2]!,
+        id: "h4",
+        title: "Haikyuu!! 4",
+        seriesId: "sh",
+        volume: 4,
+      },
+      { ...shelf[3]!, id: "x", title: "Something else" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^(Série|Series)/ }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "Haikyuu!!" }));
+    await waitFor(() =>
+      expect(canvas.getAllByRole("listitem")).toHaveLength(3),
+    );
+    await expect(canvas.getByText(/3, 5–6/)).toBeVisible();
+    await expect(canvas.queryByText("Something else")).toBeNull();
+  },
+});

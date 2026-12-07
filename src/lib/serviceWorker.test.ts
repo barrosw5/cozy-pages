@@ -11,8 +11,43 @@ describe("precachePages", () => {
     expect(pages).toContain("/pt/library");
     expect(pages).toContain("/en/books/new");
     expect(pages).toContain("/en");
-    expect(pages).toHaveLength(16);
-    expect(new Set(pages).size).toBe(16);
+    expect(pages).toHaveLength(14);
+    expect(new Set(pages).size).toBe(14);
+  });
+});
+
+describe("which kept page an unreachable address falls back to", () => {
+  /** Runs the real function from the worker's text. */
+  const source = serviceWorkerSource({
+    version: "v",
+    pages: [],
+    locales: ["pt", "en"],
+  });
+  const candidates = new Function(
+    `const LOCALES = ["pt", "en"]; ${source.slice(source.indexOf("function fallbackCandidates"), source.indexOf("async function networkFirst"))}; return fallbackCandidates;`,
+  )() as (pathname: string, lastLocale: string) => string[];
+
+  it("opens the library for the home-screen icon (/library has no language), in her last language first", () => {
+    expect(candidates("/library", "en")).toEqual([
+      "/en/library",
+      "/pt/library",
+      "/en/library",
+      "/pt/library",
+    ]);
+    expect(candidates("/library", "")[0]).toBe("/pt/library");
+    expect(candidates("/", "pt")[0]).toBe("/pt");
+  });
+
+  it("falls back to the library of the same language for a page that was never opened", () => {
+    expect(candidates("/en/library/stats", "pt")).toEqual(["/en/library"]);
+  });
+
+  it("serves the page kept for any book to a book that was never opened, but not to 'new'", () => {
+    expect(candidates("/pt/books/abc123", "")).toEqual([
+      "/pt/books/offline",
+      "/pt/library",
+    ]);
+    expect(candidates("/pt/books/new", "")).toEqual(["/pt/library"]);
   });
 });
 
@@ -20,6 +55,7 @@ describe("serviceWorkerSource", () => {
   const source = serviceWorkerSource({
     version: "abc123",
     pages: precachePages(["pt"]),
+    locales: ["pt"],
   });
 
   it("is valid JavaScript", () => {
@@ -28,8 +64,10 @@ describe("serviceWorkerSource", () => {
 
   it("carries the version, so every deploy is a different file", () => {
     expect(source).toContain('const VERSION = "abc123"');
-    expect(serviceWorkerSource({ version: "def", pages: [] })).not.toBe(
-      serviceWorkerSource({ version: "abc123", pages: [] }),
+    expect(
+      serviceWorkerSource({ version: "def", pages: [], locales: [] }),
+    ).not.toBe(
+      serviceWorkerSource({ version: "abc123", pages: [], locales: [] }),
     );
   });
 

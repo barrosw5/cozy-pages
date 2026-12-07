@@ -164,7 +164,6 @@
     "wishlistApart": "A tua lista de desejos fica à parte da biblioteca. Escolhe «Lista de desejos» no filtro de estado para a ver.",
     "movedToWishlist": "{title} passou para a lista de desejos, que fica à parte. Escolhe «Lista de desejos» no filtro de estado para a ver.",
     "backupLink": "Importar e cópia de segurança",
-    "shareWishlist": "Partilhar a lista de desejos",
     "seriesVolume": "{series}, n.º {volume}",
     "progress": "Página {page} de {pages}",
     "progressPage": "Na página {page}",
@@ -172,7 +171,26 @@
     "startedOn": "Comecei a {date}",
     "finishedOn": "Acabei a {date}",
     "review": "Opinião",
-    "statsLink": "Estatísticas"
+    "statsLink": "Estatísticas",
+    "seriesFilter": "Série",
+    "allSeries": "Todas as séries",
+    "series": {
+      "progress": "— tens {have} de {total} volumes.",
+      "progressNoTotal": "— tens {have} volumes.",
+      "missing": "Faltam: {list}.",
+      "complete": "A série está completa.",
+      "edit": "Editar série",
+      "editTitle": "Editar série",
+      "name": "Nome da série",
+      "total": "Quantos volumes tem no total (se souberes)",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "problemEdit": "Escreve o nome da série e, se indicares o total, um número inteiro.",
+      "remove": "Apagar série",
+      "removeAsk": "Apagar a série «{name}»? Os livros ficam na biblioteca, com o número do volume, mas deixam de pertencer à série.",
+      "removeNo": "Manter",
+      "removeYes": "Apagar série"
+    }
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -224,12 +242,12 @@
       "notes": "As notas são demasiado longas (até 5000 caracteres).",
       "coverUrl": "Indica um endereço web que começa por http:// ou https://.",
       "coverImage": "Não foi possível usar a imagem.",
-      "series": "O nome da série é demasiado longo.",
       "volume": "Indica um número inteiro de 1 a 999, ou deixa vazio.",
       "startedAt": "Indica uma data válida.",
       "finishedAt": "Indica uma data válida, que não seja antes de começares.",
       "currentPage": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
-      "review": "A opinião é demasiado longa (até 5000 caracteres)."
+      "review": "A opinião é demasiado longa (até 5000 caracteres).",
+      "seriesId": "Escolhe uma série da lista."
     },
     "lookup": {
       "title": "Adicionar por ISBN",
@@ -327,6 +345,26 @@
       "noDates": "sem datas",
       "reread": "Ler outra vez",
       "rereadNote": "Guarda esta leitura (datas, avaliação e opinião) aqui em cima e começa uma nova hoje. As tuas notas ficam."
+    },
+    "date": {
+      "day": "Dia",
+      "month": "Mês",
+      "year": "Ano"
+    },
+    "series": {
+      "label": "Série",
+      "none": "Nenhuma",
+      "create": "Criar uma série nova…",
+      "name": "Nome da série",
+      "total": "Quantos volumes tem no total (se souberes)",
+      "totalHint": "Podes deixar vazio e preencher mais tarde.",
+      "createButton": "Criar série",
+      "cancel": "Cancelar",
+      "problem": "Escreve o nome da série.",
+      "progress": "Tens {have} de {total} volumes.",
+      "progressNoTotal": "Tens {have} volumes.",
+      "missing": "Faltam: {list}.",
+      "complete": "A série está completa."
     }
   },
   "Errors": {
@@ -455,7 +493,6 @@
   },
   "Share": {
     "title": "Partilhar a lista de desejos",
-    "back": "Voltar à biblioteca",
     "loading": "A ver se já a partilhas…",
     "demo": "Ainda só tens os livros de demonstração. Junta os teus à lista de desejos para a poderes partilhar.",
     "intro": "Cria um link e envia-o a quem quiseres. Quem o abrir vê a tua lista de desejos (título, autores e capa) sem precisar de conta, e vê as mudanças assim que as fazes. Nunca mostramos as tuas notas, avaliações nem sinopses, nem os livros que já tens. Podes deixar de partilhar quando quiseres.",
@@ -468,7 +505,8 @@
     "copyFailed": "Não foi possível copiar. Seleciona o link e copia-o à mão.",
     "stop": "Deixar de partilhar",
     "stopNote": "Ao deixares de partilhar, o link deixa de funcionar de imediato. Se voltares a partilhar, o link é outro.",
-    "failed": "Não foi possível concluir. Verifica a ligação e tenta de novo."
+    "failed": "Não foi possível concluir. Verifica a ligação e tenta de novo.",
+    "button": "Partilhar a lista de desejos"
   },
   "Shared": {
     "title": "Uma lista de desejos",
@@ -510,5 +548,14 @@
     "update": "Atualizar",
     "later": "Mais tarde",
     "offline": "Estás sem internet. Podes continuar: o que mudares fica guardado neste aparelho e é enviado quando a ligação voltar."
+  },
+  "Toast": {
+    "saved": "Guardado",
+    "savedOffline": "Guardado neste aparelho. Vai quando houver ligação.",
+    "added": "Livro adicionado",
+    "addedOffline": "Livro adicionado neste aparelho. Vai quando houver ligação."
+  },
+  "Ui": {
+    "close": "Fechar"
   }
 }

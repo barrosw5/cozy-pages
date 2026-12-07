@@ -11,7 +11,7 @@ export function BackupLink() {
   return (
     <Link
       href="/library/backup"
-      className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-card px-3 lg:w-64 font-sans text-sm text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+      className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-card px-3 lg:w-64 font-sans text-sm text-muted hover:bg-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
     >
       <svg
         aria-hidden="true"

@@ -8,10 +8,17 @@ export type BookFilters = {
   statuses: readonly BookStatus[];
   /** Only books with this genre. `null` means every genre. */
   genre: string | null;
+  /** Only books of this series (its id). `null` means every book. */
+  seriesId: string | null;
 };
 
 /** No filters: every book shows, except the wishlist (it only shows when its status is chosen). */
-export const NO_FILTERS: BookFilters = { query: "", statuses: [], genre: null };
+export const NO_FILTERS: BookFilters = {
+  query: "",
+  statuses: [],
+  genre: null,
+  seriesId: null,
+};
 
 /**
  * Makes text easy to compare: lowercase, without accents.
@@ -76,6 +83,9 @@ export function filterBooks(
     ) {
       return false;
     }
+    if (filters.seriesId !== null && book.seriesId !== filters.seriesId) {
+      return false;
+    }
     if (words.length === 0) return true;
     const haystack = normalizeText(
       [
@@ -107,6 +117,7 @@ export function hasFilters(filters: BookFilters): boolean {
   return (
     filters.query.trim() !== "" ||
     filters.statuses.length > 0 ||
-    filters.genre !== null
+    filters.genre !== null ||
+    filters.seriesId !== null
   );
 }

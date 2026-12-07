@@ -20,6 +20,7 @@ import {
   type ImportTable,
 } from "@/lib/csvImport";
 import { downloadFile } from "@/lib/download";
+import type { SeriesInput } from "@/lib/series";
 import { placeAtEnd } from "@/lib/sortBooks";
 import { useCoverSearch, type CoverSearchDeps } from "./useCoverSearch";
 import { useLibraryBooks } from "./useLibraryBooks";
@@ -36,7 +37,13 @@ type Source =
       table: ImportTable;
       columns: ImportColumns;
     }
-  | { kind: "backup"; fileName: string; books: BookInput[]; skipped: number[] };
+  | {
+      kind: "backup";
+      fileName: string;
+      books: BookInput[];
+      series: SeriesInput[];
+      skipped: number[];
+    };
 
 /** What the backup page needs to show. */
 export type BackupView = {
@@ -69,7 +76,8 @@ export type BackupView = {
  * @returns The view, the actions, and the state of the cover search.
  */
 export function useBackup(coverDeps: CoverSearchDeps = {}) {
-  const { books, demo, loading, addMany, update } = useLibraryBooks();
+  const { books, demo, loading, addMany, update, series, saveSeries } =
+    useLibraryBooks();
   const covers = useCoverSearch(update, coverDeps);
   const [source, setSource] = useState<Source | null>(null);
   const [includeDuplicates, setIncludeDuplicates] = useState(false);
@@ -123,14 +131,14 @@ export function useBackup(coverDeps: CoverSearchDeps = {}) {
       const now = Date.now();
       downloadFile(
         backupFileName("json", now),
-        exportBackup(own, now),
+        exportBackup(own, now, series),
         "application/json",
       );
     },
     exportCsv: () => {
       downloadFile(
         backupFileName("csv", Date.now()),
-        exportCsv(own),
+        exportCsv(own, series),
         "text/csv",
       );
     },
@@ -156,6 +164,7 @@ export function useBackup(coverDeps: CoverSearchDeps = {}) {
           kind: "backup",
           fileName: file.name,
           books: read.books,
+          series: read.series,
           skipped: read.skipped,
         });
         return;
@@ -191,6 +200,10 @@ export function useBackup(coverDeps: CoverSearchDeps = {}) {
         own,
         Date.now(),
       );
+      // The series of a backup come first (with their totals); the books name theirs, and are linked to them.
+      if (source.kind === "backup") {
+        for (const input of source.series) saveSeries(input);
+      }
       const ids = addMany(placed);
       if (!ids) {
         setFailure("saveFailed");

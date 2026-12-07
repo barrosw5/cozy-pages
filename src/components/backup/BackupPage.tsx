@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useBackup } from "@/hooks/useBackup";
-import { Link } from "@/i18n/navigation";
 import { MAX_IMPORT_ROWS } from "@/lib/csvImport";
 import { CoverSearchStatus } from "./CoverSearchStatus";
 import { ExportPanel } from "./ExportPanel";
 import { ImportPicker } from "./ImportPicker";
 import { ImportPreview } from "./ImportPreview";
+import { BackLink } from "@/components/ui/BackLink";
 
 /**
  * The page to export her library and to import a sheet or restore a backup.
@@ -30,12 +30,7 @@ export function BackupPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
       <div className="flex items-center justify-between">
-        <Link
-          href="/library"
-          className="w-fit rounded-card font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {t("back")}
-        </Link>
+        <BackLink href="/library">{t("back")}</BackLink>
         <LanguageToggle />
       </div>
       <h1 className="font-serif text-4xl font-bold leading-tight text-balance">

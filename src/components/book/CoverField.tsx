@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { imageFileToDataUrl } from "@/lib/imageResize";
@@ -74,7 +75,7 @@ export function CoverField({
         {failed ? t("failed") : image ? t("ownWins") : t("hint")}
       </p>
       <details open={url !== "" || urlInvalid} className="group">
-        <summary className="min-h-11 w-fit list-none py-2 font-sans text-sm text-muted underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent">
+        <summary className={`${buttonStyles.quiet} w-fit list-none -ml-3`}>
           {t("addressToggle")}
         </summary>
         <div className="flex flex-col gap-1 pt-1">

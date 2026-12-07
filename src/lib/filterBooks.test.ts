@@ -97,6 +97,7 @@ describe("filterBooks", () => {
           query: "ensaio",
           statuses: ["read"],
           genre: "Romance",
+          seriesId: null,
         }),
       ),
     ).toEqual(["3"]);
@@ -132,13 +133,18 @@ describe("filterBooks with genre names", () => {
     const query = (q: string) =>
       filterBooks(
         named,
-        { query: q, statuses: [], genre: null },
+        { query: q, statuses: [], genre: null, seriesId: null },
         (g) => names[g] ?? g,
       ).length;
     expect(query("classico")).toBe(1);
     expect(query("poetry")).toBe(0);
     expect(
-      filterBooks(named, { query: "classic", statuses: [], genre: null }),
+      filterBooks(named, {
+        query: "classic",
+        statuses: [],
+        genre: null,
+        seriesId: null,
+      }),
     ).toHaveLength(1);
   });
 });
@@ -170,5 +176,28 @@ describe("the wishlist", () => {
         }),
       ),
     ).toEqual(["3", "4"]);
+  });
+});
+
+describe("filtering by series", () => {
+  const library = [
+    book("1", "Haikyuu!! 1", { seriesId: "sh", volume: 1 }),
+    book("2", "Haikyuu!! 2", { seriesId: "sh", volume: 2 }),
+    book("3", "Naruto 1", { seriesId: "sn", volume: 1 }),
+    book("4", "Standalone"),
+  ];
+
+  it("keeps only the books of the series", () => {
+    expect(
+      ids(filterBooks(library, { ...NO_FILTERS, seriesId: "sh" })),
+    ).toEqual(["1", "2"]);
+    expect(ids(filterBooks(library, NO_FILTERS))).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("counts as a filter that is on, and combines with the others", () => {
+    expect(hasFilters({ ...NO_FILTERS, seriesId: "sh" })).toBe(true);
+    expect(
+      ids(filterBooks(library, { ...NO_FILTERS, seriesId: "sh", query: "2" })),
+    ).toEqual(["2"]);
   });
 });

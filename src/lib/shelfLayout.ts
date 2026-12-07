@@ -41,6 +41,25 @@ export function bookDepth(height: number): number {
   return height * 0.68;
 }
 
+/** How wide a cover may be compared with its height: wider or narrower pictures are cropped to fit, never stretched. */
+export const COVER_ASPECT = { min: 0.55, max: 0.85 } as const;
+
+/**
+ * The width divided by the height that a book's cover gets, from the picture
+ * on it: the picture's own proportion, kept between sensible limits (a very
+ * wide or very narrow picture would make an odd book).
+ *
+ * @param width - The picture's width in pixels.
+ * @param height - The picture's height in pixels.
+ * @returns A ratio between `COVER_ASPECT.min` and `COVER_ASPECT.max`.
+ */
+export function coverAspectOf(width: number, height: number): number {
+  return Math.min(
+    COVER_ASPECT.max,
+    Math.max(COVER_ASPECT.min, width / Math.max(1, height)),
+  );
+}
+
 /** The thickness of a cover board. */
 export const BOARD = 0.022;
 
@@ -288,6 +307,27 @@ export function placeBooks(
 }
 
 /**
+ * Gives the books that have a cover picture the proportion of that picture, so
+ * the cover is neither stretched nor cut. The back of the book stays where it
+ * was (against the wall), so the front moves.
+ *
+ * @param placed - Books placed by `placeBooks`.
+ * @param aspects - The cover proportion (width divided by height, see `coverAspectOf`) of each book that has a picture, by id.
+ * @returns The same books, each with its own depth and place.
+ */
+export function withCoverAspects(
+  placed: readonly PlacedBook[],
+  aspects: ReadonlyMap<string, number>,
+): PlacedBook[] {
+  return placed.map((spot) => {
+    const aspect = aspects.get(spot.book.id);
+    if (aspect === undefined) return spot;
+    const depth = spot.height * aspect;
+    return { ...spot, depth, z: spot.z + (depth - spot.depth) / 2 };
+  });
+}
+
+/**
  * Where an open book comes to: in front of the shelves, close to the camera,
  * which stays where it is. On wide screens it sits on the left, leaving the
  * right for its card; on phones it sits in the upper part, leaving the bottom.
@@ -320,6 +360,29 @@ export function openPose(
     y: wide ? 0 : visibleHeight * 0.2,
     z,
     scale: Math.min(1, (0.58 * visibleHeight) / bookHeight),
+  };
+}
+
+/**
+ * Where an open book comes to on a phone: it stays where it was (the same
+ * height, the same place among the others) and comes towards her, in front of the
+ * shelf, a little bigger. The card is below the scene, so the book does not need to
+ * make room for it (on a wide screen it moves to the left instead: see `openPose`).
+ *
+ * @param base - The book's pose in the view it is in (on the shelf, or in the middle of the carousel).
+ * @returns The place and size to go to: the same x and y, nearer the camera, 25% bigger.
+ */
+export function phoneOpenPose(base: {
+  x: number;
+  y: number;
+  z: number;
+  scale: number;
+}): { x: number; y: number; z: number; scale: number } {
+  return {
+    x: base.x,
+    y: base.y,
+    z: Math.max(base.z, SHELF.depth / 2) + 0.5,
+    scale: base.scale * 1.25,
   };
 }
 

@@ -14,7 +14,11 @@ export function GET(): Response {
     process.env.npm_package_version ??
     "dev";
   return new Response(
-    serviceWorkerSource({ version, pages: precachePages(routing.locales) }),
+    serviceWorkerSource({
+      version,
+      pages: precachePages(routing.locales),
+      locales: routing.locales,
+    }),
     {
       headers: {
         "content-type": "text/javascript; charset=utf-8",

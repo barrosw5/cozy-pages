@@ -23,7 +23,7 @@ export function BarList({
           <span className="truncate">{item.label}</span>
           <span aria-hidden="true" className="h-3 rounded-spine bg-border/50">
             <span
-              className="block h-3 rounded-r-card rounded-l-spine bg-accent"
+              className="block h-3 origin-left animate-grow-x rounded-r-card rounded-l-spine bg-accent"
               style={{ width: `${(item.value / max) * 100}%` }}
             />
           </span>

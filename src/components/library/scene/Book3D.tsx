@@ -23,6 +23,7 @@ import {
   BOARD,
   coverFlowPose,
   openPose,
+  phoneOpenPose,
   type PlacedBook,
   type Pose,
 } from "@/lib/shelfLayout";
@@ -258,7 +259,16 @@ export function Book3D({
     if (!visible) {
       target = fallen;
     } else if (open) {
-      target = { ...openAt, rotX: 0, rotY: -Math.PI / 2, rotZ: 0 };
+      // Wide screen: to the left, leaving the right for the card. Phone: it stays at its height and
+      // comes towards her, a little bigger (the card is below the scene).
+      const where = stage.wide
+        ? openAt
+        : phoneOpenPose(
+            view === "carousel"
+              ? coverFlowPose(index - carouselPosition.current)
+              : shelfPose(home),
+          );
+      target = { ...where, rotX: 0, rotY: -Math.PI / 2, rotZ: 0 };
     } else if (view === "carousel") {
       target = coverFlowPose(index - carouselPosition.current);
     } else {

@@ -153,3 +153,51 @@ describe("backupFileName", () => {
     );
   });
 });
+
+describe("series in a backup", () => {
+  const series = [
+    {
+      id: "sh",
+      name: "Haikyuu!!",
+      totalVolumes: 45,
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  ];
+  const linked = [
+    book("1", { seriesId: "sh", volume: 2 }),
+    book("2", { series: "Old text", volume: 1 }),
+  ];
+
+  it("writes the series by name (the id belongs to this library), with their totals", () => {
+    const parsed = JSON.parse(exportBackup(linked, 0, series));
+    expect(parsed.series).toEqual([{ name: "Haikyuu!!", totalVolumes: 45 }]);
+    expect(parsed.books.map((b: { series?: string }) => b.series)).toEqual([
+      "Haikyuu!!",
+      "Old text",
+    ]);
+    expect(parsed.books[0]).not.toHaveProperty("seriesId");
+  });
+
+  it("restores the series and the books' series names", () => {
+    const read = readBackup(exportBackup(linked, 0, series));
+    if (!read.ok) throw new Error("not read");
+    expect(read.series).toEqual([{ name: "Haikyuu!!", totalVolumes: 45 }]);
+    expect(read.books.map((b) => b.series)).toEqual(["Haikyuu!!", "Old text"]);
+  });
+
+  it("reads a backup that has no series (older ones)", () => {
+    const text = JSON.stringify({
+      format: BACKUP_FORMAT,
+      version: 1,
+      books: [{ title: "A" }],
+    });
+    const read = readBackup(text);
+    expect(read.ok && read.series).toEqual([]);
+  });
+
+  it("puts the series name in the CSV", () => {
+    const rows = parseCsv(exportCsv(linked, series));
+    expect(rows[1]?.[rows[0]!.indexOf("series")]).toBe("Haikyuu!!");
+  });
+});

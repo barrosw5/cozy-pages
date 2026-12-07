@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
+import { ShareWishlistButton } from "@/components/share/ShareWishlistButton";
 import { AddBookLink } from "./AddBookLink";
 import { BackupLink } from "./BackupLink";
 import { StatsLink } from "./StatsLink";
@@ -16,8 +17,18 @@ import { Library } from "./Library";
  */
 export function HomeLibrary() {
   const t = useTranslations("Library");
-  const { books, demo, loading, failed, pendingIds, update, move } =
-    useLibraryBooks();
+  const {
+    books,
+    demo,
+    loading,
+    failed,
+    pendingIds,
+    update,
+    move,
+    series,
+    editSeries,
+    removeSeries,
+  } = useLibraryBooks();
 
   if (loading) {
     return (
@@ -41,11 +52,16 @@ export function HomeLibrary() {
       pendingIds={pendingIds}
       onUpdateBook={update}
       onMoveBook={move}
+      series={series}
+      onEditSeries={editSeries}
+      onRemoveSeries={removeSeries}
       // `?home` keeps the home page from sending a signed-in person straight back here.
       homeHref="/?home"
+      // She comes back to the same view and filters after a reload or a change of language.
+      persistKey="cozypages-library"
       notice={demo ? t("demoNote") : undefined}
       // Sharing the wishlist makes no sense for the demo books.
-      shareHref={demo ? undefined : "/library/share"}
+      shareAction={demo ? undefined : <ShareWishlistButton />}
       toolbarAction={<AddBookLink />}
       actions={
         <>

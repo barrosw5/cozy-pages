@@ -107,7 +107,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 11. Reading
 
 - [x] Dates, rating, review, current page and notes
-- [x] Re-reads and series (a series number shows at the foot of the spine)
+- [x] Re-reads and series (a series is its own thing, with its total, a filter and the volumes you are missing; the volume number shows at the foot of the spine)
 - [x] Statistics (books per year and per genre, pages read) and a yearly summary
 
 **Done when:** the numbers match a manual count of a small sample.
@@ -149,7 +149,6 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## Later, only if she asks
 
-- Publish to the Play Store
 - Reading goals and reminders
 - Recommendations and reading lists
 - Share a finished book or a review

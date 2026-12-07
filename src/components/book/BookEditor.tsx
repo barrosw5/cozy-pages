@@ -3,10 +3,11 @@
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { BackLink } from "@/components/ui/BackLink";
 import { bookToFormValues } from "@/lib/bookForm";
 import type { Book, BookPatch } from "@/lib/books";
 import { BookForm } from "./BookForm";
+import type { SeriesTools } from "./SeriesPicker";
 import { DeleteBook } from "./DeleteBook";
 import { ReadingHistory } from "./ReadingHistory";
 
@@ -18,34 +19,27 @@ import { ReadingHistory } from "./ReadingHistory";
 export function BookEditor({
   state,
   book,
-  saved,
   onSave,
   onDelete,
   onReread,
   onCancel,
+  seriesTools,
 }: {
   state: "loading" | "failed" | "ready";
   /** The book, or `null` when it is not in the library. */
   book: Book | null;
-  /** Whether the last change was saved. */
-  saved: boolean;
   onSave: (patch: BookPatch) => void;
   onDelete: () => void;
   /** Called when she starts reading the book again. */
   onReread: () => void;
   onCancel: () => void;
+  /** Her series, to choose from. */
+  seriesTools?: SeriesTools;
 }) {
   const t = useTranslations("Book");
   const library = useTranslations("Library");
 
-  const back = (
-    <Link
-      href="/library"
-      className="w-fit rounded-card font-sans text-sm text-muted underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
-    >
-      {t("back")}
-    </Link>
-  );
+  const back = <BackLink href="/library">{t("back")}</BackLink>;
   const message = (text: string, role: "status" | "alert") => (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-6">
       <div className="flex items-center justify-between">
@@ -79,12 +73,9 @@ export function BookEditor({
         submitLabel={t("save")}
         onSave={onSave}
         onCancel={onCancel}
+        seriesTools={seriesTools}
+        bookId={book.id}
       />
-      {saved && (
-        <p role="status" className="font-sans text-sm text-muted">
-          {t("saved")}
-        </p>
-      )}
       <ReadingHistory book={book} onReread={onReread} />
       <DeleteBook title={book.title} onDelete={onDelete} />
     </main>

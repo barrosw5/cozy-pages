@@ -164,7 +164,6 @@
     "wishlistApart": "Your wishlist is kept apart from the library. Choose “Wishlist” in the status filter to see it.",
     "movedToWishlist": "{title} moved to the wishlist, which is kept apart. Choose “Wishlist” in the status filter to see it.",
     "backupLink": "Import and backup",
-    "shareWishlist": "Share the wishlist",
     "seriesVolume": "{series}, number {volume}",
     "progress": "Page {page} of {pages}",
     "progressPage": "On page {page}",
@@ -172,7 +171,26 @@
     "startedOn": "Started {date}",
     "finishedOn": "Finished {date}",
     "review": "Review",
-    "statsLink": "Statistics"
+    "statsLink": "Statistics",
+    "seriesFilter": "Series",
+    "allSeries": "All series",
+    "series": {
+      "progress": "— you have {have} of {total} volumes.",
+      "progressNoTotal": "— you have {have} volumes.",
+      "missing": "Missing: {list}.",
+      "complete": "The series is complete.",
+      "edit": "Edit series",
+      "editTitle": "Edit series",
+      "name": "Series name",
+      "total": "How many volumes it has in total (if you know)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "problemEdit": "Enter the series name and, if you give the total, a whole number.",
+      "remove": "Delete series",
+      "removeAsk": "Delete the series “{name}”? The books stay in the library, with their volume number, but no longer belong to the series.",
+      "removeNo": "Keep it",
+      "removeYes": "Delete series"
+    }
   },
   "Book": {
     "back": "Back to the library",
@@ -224,12 +242,12 @@
       "notes": "The notes are too long (up to 5000 characters).",
       "coverUrl": "Enter a web address that starts with http:// or https://.",
       "coverImage": "The picture could not be used.",
-      "series": "The series name is too long.",
       "volume": "Enter a whole number from 1 to 999, or leave it empty.",
       "startedAt": "Enter a valid date.",
       "finishedAt": "Enter a valid date, not before you started.",
       "currentPage": "Enter a whole number from 1 to 100000, or leave it empty.",
-      "review": "The review is too long (up to 5000 characters)."
+      "review": "The review is too long (up to 5000 characters).",
+      "seriesId": "Choose a series from the list."
     },
     "lookup": {
       "title": "Add by ISBN",
@@ -327,6 +345,26 @@
       "noDates": "no dates",
       "reread": "Read it again",
       "rereadNote": "Keeps this reading (dates, rating and review) up here and starts a new one today. Your notes stay."
+    },
+    "date": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
+    "series": {
+      "label": "Series",
+      "none": "None",
+      "create": "Create a new series…",
+      "name": "Series name",
+      "total": "How many volumes it has in total (if you know)",
+      "totalHint": "You can leave it empty and fill it in later.",
+      "createButton": "Create series",
+      "cancel": "Cancel",
+      "problem": "Enter the series name.",
+      "progress": "You have {have} of {total} volumes.",
+      "progressNoTotal": "You have {have} volumes.",
+      "missing": "Missing: {list}.",
+      "complete": "The series is complete."
     }
   },
   "Errors": {
@@ -455,7 +493,6 @@
   },
   "Share": {
     "title": "Share your wishlist",
-    "back": "Back to the library",
     "loading": "Checking whether you share it already…",
     "demo": "You only have the demo books so far. Add your own books to the wishlist to be able to share it.",
     "intro": "Make a link and send it to whoever you like. Whoever opens it sees your wishlist (title, authors and cover) without needing an account, and sees changes as you make them. We never show your notes, ratings or synopses, nor the books you already own. You can stop sharing whenever you like.",
@@ -468,7 +505,8 @@
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "stop": "Stop sharing",
     "stopNote": "When you stop sharing, the link stops working at once. If you share again, the link is a new one.",
-    "failed": "Could not finish. Check your connection and try again."
+    "failed": "Could not finish. Check your connection and try again.",
+    "button": "Share the wishlist"
   },
   "Shared": {
     "title": "A wishlist",
@@ -510,5 +548,14 @@
     "update": "Update",
     "later": "Later",
     "offline": "You are offline. You can carry on: what you change is kept on this device and sent when the connection is back."
+  },
+  "Toast": {
+    "saved": "Saved",
+    "savedOffline": "Saved on this device. It will be sent when you are back online.",
+    "added": "Book added",
+    "addedOffline": "Book added on this device. It will be sent when you are back online."
+  },
+  "Ui": {
+    "close": "Close"
   }
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bookInputSchema, type Book, type BookInput } from "./books";
+import { seriesInputSchema, type Series, type SeriesInput } from "./series";
 import { toCsv } from "./csv";
 import { cleanGenres } from "./genres";
 import { positionOf, sortBooks } from "./sortBooks";
@@ -32,8 +33,18 @@ export const CSV_COLUMNS = [
   "review",
 ] as const;
 
+/** The name of a book's series: the series it is linked to, or the plain text an older book has. */
+function seriesNames(
+  books: readonly Book[],
+  series: readonly Series[],
+): (book: Book) => string | undefined {
+  void books;
+  const names = new Map(series.map((s) => [s.id, s.name]));
+  return (book) => (book.seriesId && names.get(book.seriesId)) || book.series;
+}
+
 /** What a book keeps in a backup: everything she can edit, where it stands in her order and when it was added. */
-function toBackupBook(book: Book): BookInput {
+function toBackupBook(book: Book, seriesName: string | undefined): BookInput {
   const genres = cleanGenres(book.genres ?? []);
   return {
     title: book.title,
@@ -50,7 +61,8 @@ function toBackupBook(book: Book): BookInput {
     coverUrl: book.coverUrl,
     coverImage: book.coverImage,
     spineColor: book.spineColor,
-    series: book.series,
+    // The series travels by name (its id belongs to this library): restoring links it again.
+    series: seriesName,
     volume: book.volume,
     startedAt: book.startedAt,
     finishedAt: book.finishedAt,
@@ -68,15 +80,24 @@ function toBackupBook(book: Book): BookInput {
  *
  * @param books - Her books (never the demo ones).
  * @param now - The current time in ms since 1970, written in the file.
+ * @param series - Her series (the file keeps their names and totals).
  * @returns The JSON text of the file.
  */
-export function exportBackup(books: readonly Book[], now: number): string {
+export function exportBackup(
+  books: readonly Book[],
+  now: number,
+  series: readonly Series[] = [],
+): string {
+  const nameOf = seriesNames(books, series);
   return JSON.stringify(
     {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
       exportedAt: new Date(now).toISOString(),
-      books: sortBooks(books, "custom").map(toBackupBook),
+      series: series.map(({ name, totalVolumes }) => ({ name, totalVolumes })),
+      books: sortBooks(books, "custom").map((book) =>
+        toBackupBook(book, nameOf(book)),
+      ),
     },
     null,
     2,
@@ -89,9 +110,14 @@ export function exportBackup(books: readonly Book[], now: number): string {
  * her device only travel in the JSON backup.
  *
  * @param books - Her books (never the demo ones).
+ * @param series - Her series (the sheet has their names).
  * @returns The CSV text, starting with a byte order mark so Excel reads the accents.
  */
-export function exportCsv(books: readonly Book[]): string {
+export function exportCsv(
+  books: readonly Book[],
+  series: readonly Series[] = [],
+): string {
+  const nameOf = seriesNames(books, series);
   const rows = sortBooks(books, "custom").map((book) => {
     const cell: Record<(typeof CSV_COLUMNS)[number], string> = {
       title: book.title,
@@ -106,7 +132,7 @@ export function exportCsv(books: readonly Book[]): string {
       synopsis: book.synopsis ?? "",
       notes: book.notes ?? "",
       coverUrl: book.coverUrl ?? "",
-      series: book.series ?? "",
+      series: nameOf(book) ?? "",
       volume: book.volume?.toString() ?? "",
       started: book.startedAt ?? "",
       finished: book.finishedAt ?? "",
@@ -135,6 +161,8 @@ export type BackupRead =
       ok: true;
       /** The books that are valid, in the file's order. */
       books: BookInput[];
+      /** The series of the file (names and totals): they are made before the books, so the totals are kept. */
+      series: SeriesInput[];
       /** The places (1 is the first book) of the books that were not valid and are left out. */
       skipped: number[];
     }
@@ -144,6 +172,7 @@ const envelopeSchema = z.object({
   format: z.literal(BACKUP_FORMAT),
   version: z.number().int().min(1),
   books: z.array(z.unknown()),
+  series: z.array(z.unknown()).optional(),
 });
 
 /**
@@ -180,5 +209,9 @@ export function readBackup(text: string): BackupRead {
     if (parsed.success) books.push(parsed.data);
     else skipped.push(index + 1);
   });
-  return { ok: true, books, skipped };
+  const series = (envelope.data.series ?? []).flatMap((raw) => {
+    const parsed = seriesInputSchema.safeParse(raw);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return { ok: true, books, series, skipped };
 }

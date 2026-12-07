@@ -22,7 +22,8 @@ export type BookFormValues = {
   rating: string;
   notes: string;
   coverUrl: string;
-  series: string;
+  /** The id of the series she chose (empty: none). */
+  seriesId: string;
   /** The number in the series, as typed. */
   volume: string;
   /** `YYYY-MM-DD`, as a date field gives it. */
@@ -49,7 +50,7 @@ export const BOOK_FORM_FIELDS = [
   "notes",
   "coverUrl",
   "coverImage",
-  "series",
+  "seriesId",
   "volume",
   "startedAt",
   "finishedAt",
@@ -73,7 +74,7 @@ export const EMPTY_BOOK_FORM: BookFormValues = {
   notes: "",
   coverUrl: "",
   coverImage: "",
-  series: "",
+  seriesId: "",
   volume: "",
   startedAt: "",
   finishedAt: "",
@@ -106,7 +107,7 @@ export function bookToFormValues(book: Book): BookFormValues {
     notes: book.notes ?? "",
     coverUrl: book.coverUrl ?? "",
     coverImage: book.coverImage ?? "",
-    series: book.series ?? "",
+    seriesId: book.seriesId ?? "",
     volume: book.volume?.toString() ?? "",
     startedAt: book.startedAt ?? "",
     finishedAt: book.finishedAt ?? "",
@@ -170,7 +171,9 @@ export function parseBookForm(
     notes: textOrUndefined(values.notes),
     coverUrl: textOrUndefined(values.coverUrl),
     coverImage: textOrUndefined(values.coverImage),
-    series: textOrUndefined(values.series),
+    seriesId: textOrUndefined(values.seriesId),
+    // The series name as plain text is an old way of writing it: saving moves the book to the real series.
+    series: undefined,
     volume: numberOrUndefined(values.volume),
     startedAt: textOrUndefined(values.startedAt),
     finishedAt: textOrUndefined(values.finishedAt),

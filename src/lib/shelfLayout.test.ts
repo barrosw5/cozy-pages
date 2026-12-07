@@ -3,13 +3,17 @@ import type { Book } from "./books";
 import {
   bookThickness,
   cameraDistance,
+  COVER_ASPECT,
+  coverAspectOf,
   coverFlowPose,
   openPose,
+  phoneOpenPose,
   placeBooks,
   floorY,
   LEAN_ROOM,
   planShelves,
   wallSize,
+  withCoverAspects,
 } from "./shelfLayout";
 
 function book(id: string, pageCount?: number): Book {
@@ -230,5 +234,65 @@ describe("coverFlowPose", () => {
       expect(Math.abs(a.rotY - b.rotY)).toBeLessThan(0.05);
       expect(Math.abs(a.scale - b.scale)).toBeLessThan(0.02);
     }
+  });
+});
+
+describe("covers keep their proportion", () => {
+  it("takes the picture's own proportion, kept between the limits", () => {
+    expect(coverAspectOf(700, 1000)).toBeCloseTo(0.7);
+    expect(coverAspectOf(1000, 1000)).toBe(COVER_ASPECT.max);
+    expect(coverAspectOf(100, 1000)).toBe(COVER_ASPECT.min);
+    expect(coverAspectOf(10, 0)).toBe(COVER_ASPECT.max);
+  });
+
+  const plan = planShelves(30, [
+    {
+      id: "a",
+      title: "A",
+      authors: [],
+      status: "owned" as const,
+      createdAt: 1,
+      updatedAt: 1,
+    },
+    {
+      id: "b",
+      title: "B",
+      authors: [],
+      status: "owned" as const,
+      createdAt: 2,
+      updatedAt: 2,
+    },
+  ]);
+  const placed = placeBooks(plan);
+
+  it("gives a book with a picture the depth its picture asks for, with its back still against the wall", () => {
+    const [a, b] = placed as [(typeof placed)[0], (typeof placed)[0]];
+    const [wide, other] = withCoverAspects(placed, new Map([["a", 0.8]])) as [
+      (typeof placed)[0],
+      (typeof placed)[0],
+    ];
+    expect(wide.depth).toBeCloseTo(a.height * 0.8);
+    // The back (z minus half the depth) did not move.
+    expect(wide.z - wide.depth / 2).toBeCloseTo(a.z - a.depth / 2);
+    // A book with no picture is left as it was.
+    expect(other).toEqual(b);
+  });
+});
+
+describe("phoneOpenPose", () => {
+  it("keeps the height and the place, comes forward and grows a little", () => {
+    const base = { x: 2.5, y: 3.1, z: 0.07, scale: 1 };
+    const open = phoneOpenPose(base);
+    expect(open.x).toBe(base.x);
+    expect(open.y).toBe(base.y);
+    expect(open.scale).toBeCloseTo(1.25);
+    // In front of the plank, so it never goes through the other books.
+    expect(open.z).toBeGreaterThan(0.75);
+  });
+
+  it("does not move a book that is already further forward backwards", () => {
+    expect(phoneOpenPose({ x: 0, y: 0, z: 3, scale: 0.8 }).z).toBeGreaterThan(
+      3,
+    );
   });
 });

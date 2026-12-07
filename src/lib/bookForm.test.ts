@@ -224,7 +224,7 @@ describe("reading fields in the form", () => {
   it("round-trips series, volume, dates, page and review", () => {
     const values = {
       ...filled,
-      series: "Dune",
+      seriesId: "sdune",
       volume: "2",
       startedAt: "2026-01-05",
       finishedAt: "2026-02-10",
@@ -234,7 +234,7 @@ describe("reading fields in the form", () => {
     const parsed = parseBookForm(values);
     if (!parsed.ok) throw new Error("not valid");
     expect(parsed.value).toMatchObject({
-      series: "Dune",
+      seriesId: "sdune",
       volume: 2,
       startedAt: "2026-01-05",
       finishedAt: "2026-02-10",
@@ -247,7 +247,7 @@ describe("reading fields in the form", () => {
         title: "Dune",
         authors: [],
         status: "reading",
-        series: "Dune",
+        seriesId: "sdune",
         volume: 2,
         startedAt: "2026-01-05",
         currentPage: 120,
@@ -255,7 +255,7 @@ describe("reading fields in the form", () => {
         updatedAt: 1,
       }),
     ).toMatchObject({
-      series: "Dune",
+      seriesId: "sdune",
       volume: "2",
       startedAt: "2026-01-05",
       currentPage: "120",

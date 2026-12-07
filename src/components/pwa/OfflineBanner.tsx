@@ -14,7 +14,7 @@ export function OfflineBanner({ offline }: { offline: boolean }) {
   return (
     <p
       role="status"
-      className="fixed bottom-4 left-4 z-40 max-w-sm rounded-card border border-border bg-surface px-4 py-2 font-sans text-sm text-foreground shadow-xl"
+      className="fixed bottom-4 left-4 z-40 animate-rise max-w-sm rounded-card border border-border bg-surface px-4 py-2 font-sans text-sm text-foreground shadow-xl"
     >
       {t("offline")}
     </p>

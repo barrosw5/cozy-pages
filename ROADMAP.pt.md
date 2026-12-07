@@ -108,7 +108,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 ## 11. Leitura
 
 - [x] Datas, avaliação, opinião, página atual e notas
-- [x] Releituras e séries (o número da série aparece em baixo na lombada)
+- [x] Releituras e séries (a série é uma coisa própria, com o total, um filtro e os volumes que faltam; o número do volume aparece em baixo na lombada)
 - [x] Estatísticas (livros por ano e por género, páginas lidas) e resumo do ano
 
 **Feito quando:** os números batem com uma contagem à mão de uma amostra.
@@ -150,7 +150,6 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## Mais tarde, só se ela pedir
 
-- Publicar na Play Store
 - Objetivos e lembretes de leitura
 - Recomendações e listas de leitura
 - Partilhar um livro terminado ou uma opinião

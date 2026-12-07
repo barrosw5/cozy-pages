@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 
 /**
  * A "Delete book" button that asks first. A deleted book cannot be brought
@@ -16,15 +17,13 @@ export function DeleteBook({
 }) {
   const t = useTranslations("Book");
   const [asking, setAsking] = useState(false);
-  const button =
-    "min-h-11 rounded-card px-4 font-sans text-sm focus-visible:ring-2 focus-visible:ring-accent";
 
   if (!asking) {
     return (
       <button
         type="button"
         onClick={() => setAsking(true)}
-        className={`${button} border border-danger text-danger hover:bg-surface`}
+        className={buttonStyles.danger}
       >
         {t("delete")}
       </button>
@@ -43,14 +42,14 @@ export function DeleteBook({
           type="button"
           autoFocus
           onClick={() => setAsking(false)}
-          className={`${button} border border-border hover:bg-surface`}
+          className={buttonStyles.outline}
         >
           {t("deleteNo")}
         </button>
         <button
           type="button"
           onClick={onDelete}
-          className={`${button} bg-danger text-accent-foreground`}
+          className={`${buttonStyles.danger} bg-danger text-background`}
         >
           {t("deleteYes")}
         </button>

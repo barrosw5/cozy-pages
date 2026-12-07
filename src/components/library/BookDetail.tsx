@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useLocale, useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { StatusChips } from "@/components/shared/StatusChips";
@@ -19,6 +20,7 @@ export function BookDetail({
   onStatus,
   pending = false,
   detailsHref,
+  seriesName,
 }: {
   book: Book;
   /** Called by the Close button. Without it there is no Close button. */
@@ -27,6 +29,8 @@ export function BookDetail({
   onStatus?: (status: BookStatus) => void;
   /** Whether a change to this book has not reached the server yet. */
   pending?: boolean;
+  /** The name of the series the book belongs to, if it belongs to one. */
+  seriesName?: string;
   /** Where "See details" goes. Defaults to the book's own page; `null` hides the link. */
   detailsHref?: string | null;
 }) {
@@ -56,7 +60,7 @@ export function BookDetail({
           <button
             type="button"
             onClick={onClose}
-            className={`${button} shrink-0 text-muted hover:text-foreground`}
+            className={`${buttonStyles.quiet} shrink-0`}
           >
             {t("closeBook")}
           </button>
@@ -65,11 +69,11 @@ export function BookDetail({
       <p className="font-serif italic text-muted">
         {book.authors.length > 0 ? book.authors.join(", ") : t("noAuthor")}
       </p>
-      {book.series && (
+      {seriesName && (
         <p className="font-sans text-sm text-muted">
           {book.volume !== undefined
-            ? t("seriesVolume", { series: book.series, volume: book.volume })
-            : book.series}
+            ? t("seriesVolume", { series: seriesName, volume: book.volume })
+            : seriesName}
         </p>
       )}
       {facts.length > 0 && (

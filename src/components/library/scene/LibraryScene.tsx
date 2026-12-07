@@ -27,7 +27,9 @@ import { moveItem } from "@/lib/sortBooks";
 import {
   cameraDistance,
   FOV,
+  coverAspectOf,
   placeBooks,
+  withCoverAspects,
   planShelves,
   wallSize,
 } from "@/lib/shelfLayout";
@@ -186,6 +188,27 @@ type SceneProps = {
 };
 
 /** Everything inside the canvas: the room, the books, the light and the camera. */
+/** The width and height of a loaded cover picture, or `null` when it has none (yet). */
+function pictureSize(
+  texture: Texture,
+): { width: number; height: number } | null {
+  const image = texture.image as
+    { width?: number; height?: number } | undefined;
+  return image?.width && image.height
+    ? { width: image.width, height: image.height }
+    : null;
+}
+
+/** The proportion each book with a cover picture gets (see `coverAspectOf`). */
+function coverAspects(covers: Record<string, Texture>): Map<string, number> {
+  const aspects = new Map<string, number>();
+  for (const [id, texture] of Object.entries(covers)) {
+    const size = pictureSize(texture);
+    if (size) aspects.set(id, coverAspectOf(size.width, size.height));
+  }
+  return aspects;
+}
+
 function SceneContents({
   books,
   visibleIds,
@@ -211,6 +234,20 @@ function SceneContents({
   const gl = useThree((state) => state.gl);
   const carouselPosition = useRef(activeIndex);
   const invalidate = useThree((state) => state.invalidate);
+  // A picture wider or narrower than the limits is cut to fit the cover (centred), never stretched.
+  useEffect(() => {
+    for (const texture of Object.values(covers)) {
+      const size = pictureSize(texture);
+      if (!size) continue;
+      const natural = size.width / size.height;
+      const fit = coverAspectOf(size.width, size.height);
+      const across = natural > fit ? fit / natural : 1;
+      const down = natural < fit ? natural / fit : 1;
+      texture.repeat.set(across, down);
+      texture.offset.set((1 - across) / 2, (1 - down) / 2);
+    }
+    invalidate();
+  }, [covers, invalidate]);
   // The first frames do the heavy work (compiling shaders, sending textures to the graphics card).
   // Draw a few of them, and only then say the scene is really there.
   const frames = useRef(0);
@@ -272,6 +309,7 @@ function SceneContents({
     onDrop: onMove,
   });
   // While a book is dragged, the others are laid out as if it were already in its new place.
+  const aspects = coverAspects(covers);
   const ordered = drag.drag
     ? moveItem(books, drag.drag.id, drag.drag.index)
     : books;
@@ -282,11 +320,17 @@ function SceneContents({
   const shownPlan = planShelves(width, shown);
   // The shelves keep the height of the whole library; the books pack into the top ones.
   const homes = new Map(
-    placeBooks(shownPlan, fullPlan).map((placed) => [placed.book.id, placed]),
+    withCoverAspects(placeBooks(shownPlan, fullPlan), aspects).map((placed) => [
+      placed.book.id,
+      placed,
+    ]),
   );
   // Where a book that is put aside goes back to: its place among all the books.
   const fullHomes = new Map(
-    placeBooks(fullPlan).map((placed) => [placed.book.id, placed]),
+    withCoverAspects(placeBooks(fullPlan), aspects).map((placed) => [
+      placed.book.id,
+      placed,
+    ]),
   );
   const shownIndex = new Map(shown.map((book, i) => [book.id, i]));
   const stage = { distance, aspect, wide: width >= 768 };
