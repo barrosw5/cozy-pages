@@ -244,6 +244,11 @@ export function BookFields({
                 urlInvalid={form.errors.coverUrl === true}
                 onUrl={(url) => form.change("coverUrl", url)}
                 onImage={(image) => form.change("coverImage", image)}
+                find={{
+                  isbn: form.values.isbn,
+                  title: form.values.title,
+                  author: form.values.authors.split(",")[0]?.trim() ?? "",
+                }}
               />
             </div>
           </details>

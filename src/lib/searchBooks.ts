@@ -1,63 +1,30 @@
 import { mergeLookups, type LookupResult } from "./bookLookup";
-import { normalizeText } from "./filterBooks";
+import { matchQuality, type MatchQuality } from "./coverMatch";
 import { searchGoogleBooks } from "./googleBooks";
 import { searchOpenLibrary } from "./openLibrary";
 
-/** Words and signs in lowercase without accents, one space between words. */
-const words = (text: string) =>
-  normalizeText(text)
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+export { matchQuality, type MatchQuality } from "./coverMatch";
 
-/**
- * Whether a book a provider found is the one she means. The title must be the
- * same (a subtitle after it is fine: "Dom Casmurro: romance"), and when an author is
- * known, the last word of her name must be one of the author's words. A wrong
- * cover is worse than none, so when in doubt the answer is no.
- *
- * @param wanted - The title and first author she has.
- * @param found - A book a provider found.
- * @returns Whether to trust it.
- */
-export function isConfidentMatch(
-  wanted: { title: string; author?: string },
-  found: Pick<LookupResult, "title" | "authors">,
-): boolean {
-  const wantedTitle = words(wanted.title);
-  const foundTitle = words(found.title);
-  if (wantedTitle === "") return false;
-  const rest = normalizeText(found.title).startsWith(
-    normalizeText(wanted.title),
-  )
-    ? normalizeText(found.title).slice(normalizeText(wanted.title).length)
-    : null;
-  const sameTitle =
-    foundTitle === wantedTitle || (rest !== null && /^s*[:-–—(]/.test(rest));
-  if (!sameTitle) return false;
-  const surname = words(wanted.author ?? "")
-    .split(" ")
-    .pop();
-  if (!surname) return true;
-  return found.authors.some((author) =>
-    words(author).split(" ").includes(surname),
-  );
-}
+/** What a search by title and author finds: the book, and how sure it is the one she has. */
+export type SearchFound = { result: LookupResult; match: MatchQuality };
 
 /**
  * Looks for the book she has by its title and author, for the covers of books
- * that came from a spreadsheet. Only a confident match counts (see
- * `isConfidentMatch`); one provider failing is fine as long as the other answers.
+ * that came from a spreadsheet. A provider's list is read for a **sure** match first
+ * (see `matchQuality`) and, if there is none, for a **close** one (a very similar
+ * title, the same author), which the caller shows to her to confirm instead of
+ * trusting. One provider failing is fine as long as the other answers.
  *
  * @param wanted - The title and first author.
  * @param options.googleKey - The Google Books key, if there is one.
  * @param options.fetchImpl - `fetch`, replaceable in tests.
- * @returns The book, or `"not_found"` when no provider has a confident match, or
+ * @returns The book and how sure it is, or `"not_found"` when no provider has even a close match, or
  *   `"unavailable"` when a provider failed and no other found it (so nothing is known).
  */
 export async function searchBooks(
   wanted: { title: string; author?: string },
   options: { googleKey?: string; fetchImpl?: typeof fetch } = {},
-): Promise<LookupResult | "not_found" | "unavailable"> {
+): Promise<SearchFound | "not_found" | "unavailable"> {
   const { googleKey, fetchImpl = fetch } = options;
   const settled = await Promise.allSettled([
     googleKey
@@ -65,15 +32,24 @@ export async function searchBooks(
       : Promise.resolve([]),
     searchOpenLibrary(wanted.title, wanted.author, fetchImpl),
   ]);
-  const found = settled.flatMap((s) => {
+  const matches = settled.flatMap((s) => {
     if (s.status !== "fulfilled") return [];
-    const match = s.value.find((candidate) =>
-      isConfidentMatch(wanted, candidate),
-    );
-    return match ? [match] : [];
+    const ranked = s.value.flatMap((candidate) => {
+      const match = matchQuality(wanted, candidate);
+      return match ? [{ candidate, match }] : [];
+    });
+    // The best of each provider: a sure match before a close one, then the order it came in.
+    const best =
+      ranked.find((r) => r.match === "sure") ??
+      ranked.find((r) => r.match === "close");
+    return best ? [best] : [];
   });
-  const merged = mergeLookups(found);
-  if (merged) return merged;
+  const sure = matches.filter((m) => m.match === "sure");
+  const chosen = sure.length > 0 ? sure : matches;
+  const merged = mergeLookups(chosen.map((m) => m.candidate));
+  if (merged) {
+    return { result: merged, match: sure.length > 0 ? "sure" : "close" };
+  }
   return settled.some((s) => s.status === "rejected")
     ? "unavailable"
     : "not_found";

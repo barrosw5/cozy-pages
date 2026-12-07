@@ -282,7 +282,8 @@
       "failed": "This file could not be used as a picture. Choose a photo or an image.",
       "urlLabel": "Address of the image",
       "urlInvalid": "Enter a web address that starts with http:// or https://.",
-      "addressToggle": "Use an image address instead"
+      "addressToggle": "Use an image address instead",
+      "find": "Find the cover"
     },
     "preview": {
       "label": "How the book will look",
@@ -351,6 +352,19 @@
       "progressNoTotal": "You have {have} volumes.",
       "missing": "Missing: {list}.",
       "complete": "The collection is complete."
+    },
+    "coverFinder": {
+      "title": "Find the cover",
+      "hint": "We look by the book's ISBN and, if there is none, by title and author. Choose the right cover: only it is saved, the rest of the form does not change.",
+      "loading": "Looking for covers…",
+      "results": "Covers found",
+      "option": "Cover {n}",
+      "errors": {
+        "none": "No cover found for this book. You can choose a picture from your device or paste the address of one.",
+        "unavailable": "The cover services could not be reached. Try again in a moment.",
+        "unauthorized": "Your session ended. Sign in again.",
+        "offline": "You are offline. Looking for covers needs internet."
+      }
     }
   },
   "Errors": {
@@ -472,7 +486,7 @@
     "cancel": "Cancel",
     "added": "{count, plural, one {Added # book to the library.} other {Added # books to the library.}}",
     "covers": {
-      "running": "Looking for covers… {done} of {total}",
+      "running": "Looking for covers… {done} of {total} books ({found} covers found)",
       "finished": "Cover search finished: {found} of {total} found.",
       "stop": "Stop the search",
       "stopped": {
@@ -481,7 +495,28 @@
         "unauthorized": "Your session expired: the cover search stopped ({found} found).",
         "unavailable": "The cover services are not answering: the search stopped ({found} found)."
       },
-      "note": "We search by title and author, and only accept a sure match. Synopses are not imported: only you write them."
+      "note": "We look by ISBN (when there is one) and by title and author. Nothing is saved without your confirmation. Synopses are not imported: only you write them."
+    },
+    "proposals": {
+      "title": "{count, plural, one {Found the cover of # book} other {Found the covers of # books}}",
+      "hint": "Check that they are the right ones and untick the ones that are not. The ticked ones are sure; the others only look like the book and start unticked.",
+      "close": "Looks like this book (a similar title): check before using it.",
+      "apply": "{count, plural, =0 {Use covers} one {Use # cover} other {Use # covers}}",
+      "discard": "Discard",
+      "applied": "{count, plural, one {Saved # cover.} other {Saved # covers.}}",
+      "others": "Other covers",
+      "othersFor": "See other covers of {title}",
+      "unmatchedTitle": "{count, plural, one {# book has no cover} other {# books have no cover}}",
+      "unmatchedHint": "I did not find a cover that was surely right. You can see the covers that exist and choose one by hand.",
+      "choose": "Choose a cover",
+      "chooseFor": "Choose a cover for {title}"
+    },
+    "missing": {
+      "title": "Missing covers",
+      "intro": "Looks for the covers of the books that have none yet, by ISBN when the book has one and by title and author when it does not. It shows what it found and only saves what you confirm.",
+      "count": "{count, plural, one {# book has no cover.} other {# books have no cover.}}",
+      "none": "All your books have a cover.",
+      "button": "Find the missing covers"
     }
   },
   "Share": {

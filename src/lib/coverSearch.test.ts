@@ -118,3 +118,33 @@ describe("runCoverSearch", () => {
     expect(asked).toBe(1);
   });
 });
+
+describe("runCoverSearch tells how sure a cover is", () => {
+  it("hands the match to apply, so a close one can be left for her to confirm", async () => {
+    const seen: (string | undefined)[] = [];
+    await runCoverSearch(
+      [{ id: "a", title: "A" }],
+      {
+        search: async () => ({
+          status: "found",
+          match: "close",
+          result: {
+            isbn: "",
+            title: "A",
+            authors: [],
+            covers: [{ source: "openlibrary", url: "https://c/a.jpg" }],
+          },
+        }),
+        apply: (_id, patch, match) => {
+          if (patch.coverUrl) seen.push(match);
+        },
+        colorFor: async () => null,
+        sleep: async () => {},
+        shouldStop: () => false,
+        onProgress: () => {},
+      },
+      0,
+    );
+    expect(seen).toEqual(["close"]);
+  });
+});

@@ -3,7 +3,12 @@ import { lookupResultSchema, type LookupResult } from "./bookLookup";
 
 /** What the lookup call gives back to the screen. */
 export type LookupAnswer =
-  | { status: "found"; result: LookupResult }
+  | {
+      status: "found";
+      result: LookupResult;
+      /** For a search by title and author: how sure it is the book she has (a search by ISBN is always sure). */
+      match?: "sure" | "close";
+    }
   | {
       status:
         | "not_found"
@@ -13,7 +18,10 @@ export type LookupAnswer =
         | "offline";
     };
 
-const foundSchema = z.object({ result: lookupResultSchema });
+const foundSchema = z.object({
+  result: lookupResultSchema,
+  match: z.enum(["sure", "close"]).optional(),
+});
 
 /**
  * Asks our server (`GET /api/books/lookup`) about an ISBN.
@@ -77,7 +85,11 @@ export async function requestSearch(
   if (!response.ok) return { status: "unavailable" };
   const parsed = foundSchema.safeParse(await response.json().catch(() => null));
   return parsed.success
-    ? { status: "found", result: parsed.data.result }
+    ? {
+        status: "found",
+        result: parsed.data.result,
+        match: parsed.data.match ?? "sure",
+      }
     : { status: "unavailable" };
 }
 

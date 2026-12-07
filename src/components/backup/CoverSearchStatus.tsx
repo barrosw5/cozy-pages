@@ -1,6 +1,6 @@
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useTranslations } from "next-intl";
-import type { CoverSearchState } from "@/hooks/useCoverSearch";
+import type { CoverSearchState } from "@/hooks/useCoverProposals";
 
 /** Tells how the search for covers of the imported books is going, and lets her stop it. */
 export function CoverSearchStatus({
@@ -15,7 +15,11 @@ export function CoverSearchStatus({
 
   const message =
     state.status === "running"
-      ? t("covers.running", { done: state.done, total: state.total })
+      ? t("covers.running", {
+          done: state.done,
+          total: state.total,
+          found: state.found,
+        })
       : state.status === "finished"
         ? t("covers.finished", { found: state.found, total: state.total })
         : t(`covers.stopped.${state.reason}`, { found: state.found });
@@ -30,7 +34,7 @@ export function CoverSearchStatus({
           aria-label={message}
           value={state.done}
           max={state.total}
-          className="h-2 w-full accent-accent"
+          className="h-3 w-full accent-accent"
         />
       )}
       {state.status === "running" && (

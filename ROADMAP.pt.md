@@ -85,7 +85,6 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Ecrã de pesquisa por ISBN que preenche o livro, avisa de duplicados e não apaga o que ela escreveu
 - [x] Leitor de código de barras com a câmara, com o ISBN escrito à mão como alternativa
 - [x] Procurar um livro pelo nome, e enviá-lo logo para a lista de desejos
-- [ ] Testar no Android e no iPhone
 
 **Feito quando:** adicionas 20 livros dela por ISBN ou câmara e quase todos ficam com título, autor e capa.
 
@@ -117,7 +116,6 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Manifesto, ícones e instalação no ecrã principal
 - [x] Service worker que deixa a app abrir sem internet e avisa quando há versão nova
-- [ ] Testar em modo avião, com dois aparelhos e com um conflito de edição
 
 **Feito quando:** a app instalada abre e funciona offline no telemóvel dela e no teu.
 
@@ -126,9 +124,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 - [x] Testes de ponta a ponta com o Playwright contra os emuladores (uma entrada a sério, juntar, editar e apagar livros, a lista, as estatísticas, a lista de desejos partilhada, edições sem internet, acessibilidade com o axe; correm no CI)
 - [x] Revisão de segurança das regras e do build: cada regra explicada e testada em `docs/SECURITY.md`, uma verificação de que nenhum segredo do servidor chega ao navegador, cabeçalhos de segurança
 - [x] Chaves de API: a da Books só funciona para a Books API e vive no servidor; a do Firebase no navegador é pública por natureza e não se restringe por site (isso partiu a entrada): as regras e o App Check protegem os dados (ver `docs/SECURITY.md`)
-- [ ] Pôr um limite diário na Books API e um alerta de orçamento, na consola do Google Cloud (os passos estão em `docs/SECURITY.md`)
 - [x] App Check no código (reCAPTCHA v3, desligado até haver `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`)
-- [ ] Registar a app no App Check e ligar a imposição, depois de ver as métricas (ver `docs/SECURITY.md`)
 - [x] Acessibilidade e tratamento de erros: páginas para erros e para páginas que não existem (nunca um ecrã em branco), um `main` e um `h1` em cada página, e a estante 3D a cair para uma lista quando não se consegue desenhar
 
 **Feito quando:** o CI está verde e sabes explicar cada regra do `firestore.rules`.
