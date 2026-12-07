@@ -510,5 +510,11 @@
     "update": "Atualizar",
     "later": "Mais tarde",
     "offline": "Estás sem internet. Podes continuar: o que mudares fica guardado neste aparelho e é enviado quando a ligação voltar."
+  },
+  "Toast": {
+    "saved": "Guardado",
+    "savedOffline": "Guardado neste aparelho. Vai quando houver ligação.",
+    "added": "Livro adicionado",
+    "addedOffline": "Livro adicionado neste aparelho. Vai quando houver ligação."
   }
 }

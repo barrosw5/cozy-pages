@@ -510,5 +510,11 @@
     "update": "Update",
     "later": "Later",
     "offline": "You are offline. You can carry on: what you change is kept on this device and sent when the connection is back."
+  },
+  "Toast": {
+    "saved": "Saved",
+    "savedOffline": "Saved on this device. It will be sent when you are back online.",
+    "added": "Book added",
+    "addedOffline": "Book added on this device. It will be sent when you are back online."
   }
 }

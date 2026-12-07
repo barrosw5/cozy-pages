@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { PwaManager } from "@/components/pwa/PwaManager";
+import { Toast } from "@/components/shared/Toast";
 import { WriteErrorNotice } from "@/components/shared/WriteErrorNotice";
 import { AuthProvider } from "@/hooks/useAuth";
 import { routing } from "@/i18n/routing";
@@ -72,6 +73,7 @@ export default async function RootLayout({
             <AuthProvider>
               {children}
               <WriteErrorNotice />
+              <Toast />
               <PwaManager />
             </AuthProvider>
           </SkyProvider>
