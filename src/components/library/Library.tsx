@@ -154,7 +154,7 @@ export function Library({
           <div className="flex items-center gap-1 sm:gap-2">{actions}</div>
         </header>
       )}
-      <div className="flex flex-col gap-3 px-4 pt-4 md:flex-row md:items-center md:justify-between md:px-6">
+      <div className="flex flex-wrap items-center gap-3 px-4 pt-4 md:px-6">
         <LibraryFilters
           filters={search.filters}
           genres={search.genres}
@@ -168,8 +168,9 @@ export function Library({
           onGenre={(genre) => transition.run(() => search.setGenre(genre))}
           onClear={() => transition.run(search.clear)}
         />
-        <div className="flex items-center gap-2">
-          {toolbarAction}
+        {/* Right beside the filters; the view switch stays at the far end. */}
+        {toolbarAction}
+        <div className="ml-auto">
           <p id={labelId} className="sr-only">
             {t("view.label")}
           </p>

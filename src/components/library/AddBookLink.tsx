@@ -11,7 +11,7 @@ export function AddBookLink() {
   return (
     <Link
       href="/books/new"
-      className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-card bg-accent px-3 font-sans text-sm font-medium text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent"
+      className="flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-card bg-accent px-3 sm:w-48 font-sans text-sm font-medium text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent"
     >
       <svg
         aria-hidden="true"

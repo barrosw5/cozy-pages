@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 /**
  * The button that signs the person out, with its icon. On a narrow screen only
- * the icon shows (the name stays for screen readers), so the top bar fits.
+ * the icon shows (the name stays for screen readers), so the top bar fits. From `sm` up it has a fixed width, so a label of another length (Sair, Sign out) never moves its neighbours.
  */
 export function SignOutButton() {
   const t = useTranslations("Auth");
@@ -15,7 +15,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={() => void signOut()}
-      className="flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-card px-3 font-sans text-sm text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+      className="flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-card px-3 sm:w-28 font-sans text-sm text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
     >
       <svg
         aria-hidden="true"
