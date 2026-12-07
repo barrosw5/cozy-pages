@@ -167,7 +167,16 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **"Experimentar":** `/try` abre a biblioteca verdadeira com livros de exemplo, sem conta; o que se muda não fica guardado.
 - **Rotas:** `/` é a página pública (quem já tem sessão vai para `/library`, **antes** de a página ser enviada: um cookie `cozypages-in` diz ao servidor que há sessão neste aparelho e o `proxy.ts` redireciona; a biblioteca continua a verificar a sessão a sério. Com `?home`, o logótipo da biblioteca, fica-se na página); a biblioteca e as páginas dos livros ficam fora dos motores de busca (`noindex`).
 
+## Estados e coleções
+
+- **Estados** (as chaves guardadas não mudam): `wishlist` é "Lista de desejos", `owned` é "TBR" (tenho e ainda não li), `reading` é "A ler" e `read` é "Lido". "Todos os que tenho" são os livros que não estão na lista de desejos.
+- **Coleção** é o nome que a pessoa vê para o que o código chama de série (`series`, `seriesId` e `volume` não mudam, por isso nada se migra). O número do volume mantém-se.
+- **Estrelas escolhidas:** amarelo-ouro do token `star` (escuro de dia, claro de noite, com contraste verificado nos dois).
+- **Géneros:** a lista inclui Distopia; "Suspense" é o nome em português de `thriller`.
+
 ## Formulário do livro (adicionar e editar)
+
+- **Menos campos:** o formulário mostra título, autores, coleção e número, género, avaliação, estado e notas (e, num livro lido, as datas de início e de fim). A sinopse, as páginas, a editora, o ano, a página atual e a opinião saem do ecrã mas continuam guardados e na cópia de segurança, e o formulário nunca os apaga ao guardar. O ISBN também fica escondido depois de guardar: serve para procurar e identificar o livro.
 
 - **Ao adicionar:** o formulário começa sempre vazio (a app guarda as páginas já visitadas, por isso o formulário é deitado fora quando se sai da página) e, ao guardar, volta-se à estante, não à página do livro.
 

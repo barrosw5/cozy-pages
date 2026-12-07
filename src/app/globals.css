@@ -49,6 +49,8 @@
     #17120d
   );
   --danger: color-mix(in oklab, #b42318 calc(var(--ink) * 100%), #f97066);
+  /* Chosen rating stars: gold, dark enough to read on cream paper by day and bright on wood by night. */
+  --star: color-mix(in oklab, #8a5d00 calc(var(--ink) * 100%), #f2c14e);
 
   /* The room: plaster wall, wooden shelves and gold foil. Real materials, so the light changes them, not the tokens. */
   --wall: #e6dcc8;
@@ -79,6 +81,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
+  --color-star: var(--star);
   --color-wall: var(--wall);
   --color-wood: var(--wood);
   --color-foil: var(--foil);

@@ -172,7 +172,7 @@ export const ChangesStatus = meta.story({
   render: (args) => <EditableLibrary books={args.books} defaultOpenId="1" />,
   play: async ({ canvas }) => {
     const owned = await waitFor(
-      () => canvas.getByRole("radio", { name: /Tenho|Owned/ }),
+      () => canvas.getByRole("radio", { name: /TBR/ }),
       { timeout: 30000 },
     );
     await userEvent.click(owned);
@@ -819,7 +819,7 @@ export const FiltersBySeries = meta.story({
   },
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /^(Série|Series)/ }),
+      canvas.getByRole("button", { name: /^(Coleção|Collection)/ }),
     );
     await userEvent.click(canvas.getByRole("option", { name: "Haikyuu!!" }));
     await waitFor(() =>

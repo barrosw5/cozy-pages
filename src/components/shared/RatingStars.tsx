@@ -12,7 +12,7 @@ export function RatingStars({ rating }: { rating: number | undefined }) {
     <p
       role="img"
       aria-label={t("ratingValue", { rating })}
-      className="flex gap-0.5 text-lg leading-none text-accent"
+      className="flex gap-0.5 text-lg leading-none text-star"
     >
       {[1, 2, 3, 4, 5].map((star) => (
         <span key={star} aria-hidden="true">

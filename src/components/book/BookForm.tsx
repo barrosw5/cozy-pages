@@ -159,14 +159,6 @@ export function BookFields({
           <Group title={t("sections.book")}>
             {text("title", t("fields.title"))}
             {text("authors", t("fields.authors"), { hint: t("hints.list") })}
-            <div className="grid grid-cols-2 gap-4">
-              {text("year", t("fields.year"), { inputMode: "numeric" })}
-              {text("pages", t("fields.pages"), { inputMode: "numeric" })}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {text("publisher", t("fields.publisher"))}
-              {text("isbn", t("fields.isbn"), { inputMode: "numeric" })}
-            </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <SeriesPicker
@@ -218,30 +210,24 @@ export function BookFields({
                 </p>
               )}
             </div>
-            {area("synopsis", t("fields.synopsis"))}
+            {/* The dates only make sense for a book she has read. */}
+            {form.values.status === "read" && (
+              <div className="grid gap-4 lg:grid-cols-2">
+                <DateField
+                  label={t("fields.startedAt")}
+                  value={form.values.startedAt}
+                  error={error("startedAt")}
+                  onChange={(value) => form.change("startedAt", value)}
+                />
+                <DateField
+                  label={t("fields.finishedAt")}
+                  value={form.values.finishedAt}
+                  error={error("finishedAt")}
+                  onChange={(value) => form.change("finishedAt", value)}
+                />
+              </div>
+            )}
             {area("notes", t("fields.notes"))}
-          </Group>
-          <Group title={t("sections.reading")}>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <DateField
-                label={t("fields.startedAt")}
-                value={form.values.startedAt}
-                error={error("startedAt")}
-                onChange={(value) => form.change("startedAt", value)}
-              />
-              <DateField
-                label={t("fields.finishedAt")}
-                value={form.values.finishedAt}
-                error={error("finishedAt")}
-                onChange={(value) => form.change("finishedAt", value)}
-              />
-            </div>
-            <div className="sm:max-w-48">
-              {text("currentPage", t("fields.currentPage"), {
-                inputMode: "numeric",
-              })}
-            </div>
-            {area("review", t("fields.review"))}
           </Group>
         </div>
       </div>

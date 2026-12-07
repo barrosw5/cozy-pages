@@ -31,9 +31,7 @@ export function RatingInput({
           <label
             key={star}
             className={`flex size-11 items-center justify-center rounded-card text-3xl leading-none transition-colors duration-(--duration-open) has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none ${
-              star <= rating
-                ? "text-accent"
-                : "text-muted hover:text-foreground"
+              star <= rating ? "text-star" : "text-muted hover:text-foreground"
             }`}
           >
             <input

@@ -69,7 +69,7 @@
     "card": {
       "eyebrow": "As tuas notas",
       "title": "Avaliações, sinopses e notas",
-      "text": "Dá a cada livro estrelas, uma sinopse e notas tuas, e muda o estado com um toque: lista de desejos, tenho, a ler ou lido. Cada livro tem a sua página, onde se edita tudo.",
+      "text": "Dá a cada livro estrelas, uma sinopse e notas tuas, e muda o estado com um toque: lista de desejos, TBR, a ler ou lido. Cada livro tem a sua página, onde se edita tudo.",
       "sampleNote": "Voltar a ler todos os invernos."
     },
     "offline": {
@@ -118,7 +118,7 @@
     "notes": "Notas",
     "status": {
       "wishlist": "Lista de desejos",
-      "owned": "Tenho",
+      "owned": "TBR",
       "reading": "A ler",
       "read": "Lido"
     },
@@ -172,24 +172,24 @@
     "finishedOn": "Acabei a {date}",
     "review": "Opinião",
     "statsLink": "Estatísticas",
-    "seriesFilter": "Série",
-    "allSeries": "Todas as séries",
+    "seriesFilter": "Coleção",
+    "allSeries": "Todas as coleções",
     "series": {
       "progress": "— tens {have} de {total} volumes.",
       "progressNoTotal": "— tens {have} volumes.",
       "missing": "Faltam: {list}.",
-      "complete": "A série está completa.",
-      "edit": "Editar série",
-      "editTitle": "Editar série",
-      "name": "Nome da série",
+      "complete": "A coleção está completa.",
+      "edit": "Editar coleção",
+      "editTitle": "Editar coleção",
+      "name": "Nome da coleção",
       "total": "Quantos volumes tem no total (se souberes)",
       "save": "Guardar",
       "cancel": "Cancelar",
-      "problemEdit": "Escreve o nome da série e, se indicares o total, um número inteiro.",
-      "remove": "Apagar série",
-      "removeAsk": "Apagar a série «{name}»? Os livros ficam na biblioteca, com o número do volume, mas deixam de pertencer à série.",
+      "problemEdit": "Escreve o nome da coleção e, se indicares o total, um número inteiro.",
+      "remove": "Apagar coleção",
+      "removeAsk": "Apagar a coleção «{name}»? Os livros ficam na biblioteca, com o número do volume, mas deixam de pertencer à coleção.",
       "removeNo": "Manter",
-      "removeYes": "Apagar série"
+      "removeYes": "Apagar coleção"
     }
   },
   "Book": {
@@ -218,8 +218,8 @@
       "synopsis": "Sinopse",
       "rating": "A minha avaliação",
       "notes": "As minhas notas",
-      "series": "Série",
-      "volume": "Número na série",
+      "series": "Coleção",
+      "volume": "Número na coleção",
       "startedAt": "Comecei a ler",
       "finishedAt": "Acabei de ler",
       "currentPage": "Página em que vou",
@@ -247,7 +247,7 @@
       "finishedAt": "Indica uma data válida, que não seja antes de começares.",
       "currentPage": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
       "review": "A opinião é demasiado longa (até 5000 caracteres).",
-      "seriesId": "Escolhe uma série da lista."
+      "seriesId": "Escolhe uma coleção da lista."
     },
     "lookup": {
       "title": "Adicionar por ISBN",
@@ -352,19 +352,19 @@
       "year": "Ano"
     },
     "series": {
-      "label": "Série",
+      "label": "Coleção",
       "none": "Nenhuma",
-      "create": "Criar uma série nova…",
-      "name": "Nome da série",
+      "create": "Criar uma coleção nova…",
+      "name": "Nome da coleção",
       "total": "Quantos volumes tem no total (se souberes)",
       "totalHint": "Podes deixar vazio e preencher mais tarde.",
-      "createButton": "Criar série",
+      "createButton": "Criar coleção",
       "cancel": "Cancelar",
-      "problem": "Escreve o nome da série.",
+      "problem": "Escreve o nome da coleção.",
       "progress": "Tens {have} de {total} volumes.",
       "progressNoTotal": "Tens {have} volumes.",
       "missing": "Faltam: {list}.",
-      "complete": "A série está completa."
+      "complete": "A coleção está completa."
     }
   },
   "Errors": {
@@ -381,8 +381,9 @@
     "classic": "Clássico",
     "fantasy": "Fantasia",
     "scifi": "Ficção científica",
+    "dystopia": "Distopia",
     "mystery": "Policial e mistério",
-    "thriller": "Thriller",
+    "thriller": "Suspense",
     "horror": "Terror",
     "adventure": "Aventura",
     "historicalFiction": "Romance histórico",
@@ -455,8 +456,8 @@
       "synopsis": "Sinopse",
       "notes": "Notas",
       "coverUrl": "Endereço da capa",
-      "series": "Série",
-      "volume": "Número na série",
+      "series": "Coleção",
+      "volume": "Número na coleção",
       "started": "Início da leitura",
       "finished": "Fim da leitura",
       "currentPage": "Página atual",

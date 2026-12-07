@@ -51,7 +51,7 @@ const meta = preview.meta({
 });
 
 const select = (canvas: { getByLabelText: (t: RegExp) => HTMLElement }) =>
-  canvas.getByLabelText(/^(Série|Series)$/) as HTMLSelectElement;
+  canvas.getByLabelText(/^(Coleção|Collection)$/) as HTMLSelectElement;
 
 /** No series chosen: the series she has, and "create a new one". */
 export const Empty = meta.story({
@@ -99,7 +99,7 @@ export const CreatesASeries = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.selectOptions(select(canvas), "__new__");
     await userEvent.type(
-      canvas.getByLabelText(/Nome da série|Series name/),
+      canvas.getByLabelText(/Nome da coleção|Collection name/),
       "One Piece",
     );
     await userEvent.type(
@@ -107,7 +107,7 @@ export const CreatesASeries = meta.story({
       "110",
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: /Criar série|Create series/ }),
+      canvas.getByRole("button", { name: /Criar coleção|Create collection/ }),
     );
     await expect(args.onCreate).toHaveBeenCalledWith({
       name: "One Piece",
@@ -126,7 +126,7 @@ export const NeedsAName = meta.story({
   play: async ({ canvas }) => {
     await userEvent.selectOptions(select(canvas), "__new__");
     await userEvent.click(
-      canvas.getByRole("button", { name: /Criar série|Create series/ }),
+      canvas.getByRole("button", { name: /Criar coleção|Create collection/ }),
     );
     await expect(canvas.getByRole("alert")).toBeVisible();
   },

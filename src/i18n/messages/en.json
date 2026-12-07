@@ -69,7 +69,7 @@
     "card": {
       "eyebrow": "Your notes",
       "title": "Ratings, synopses and notes",
-      "text": "Give each book stars, a synopsis and notes of your own, and change its status in one tap: wishlist, owned, reading or read. Every book has its own page where you can edit everything.",
+      "text": "Give each book stars, a synopsis and notes of your own, and change its status in one tap: wishlist, to read, reading or read. Every book has its own page where you can edit everything.",
       "sampleNote": "Read it again every winter."
     },
     "offline": {
@@ -118,7 +118,7 @@
     "notes": "Notes",
     "status": {
       "wishlist": "Wishlist",
-      "owned": "Owned",
+      "owned": "TBR",
       "reading": "Reading",
       "read": "Read"
     },
@@ -172,24 +172,24 @@
     "finishedOn": "Finished {date}",
     "review": "Review",
     "statsLink": "Statistics",
-    "seriesFilter": "Series",
-    "allSeries": "All series",
+    "seriesFilter": "Collection",
+    "allSeries": "All collection",
     "series": {
       "progress": "— you have {have} of {total} volumes.",
       "progressNoTotal": "— you have {have} volumes.",
       "missing": "Missing: {list}.",
-      "complete": "The series is complete.",
-      "edit": "Edit series",
-      "editTitle": "Edit series",
-      "name": "Series name",
+      "complete": "The collection is complete.",
+      "edit": "Edit collection",
+      "editTitle": "Edit collection",
+      "name": "Collection name",
       "total": "How many volumes it has in total (if you know)",
       "save": "Save",
       "cancel": "Cancel",
-      "problemEdit": "Enter the series name and, if you give the total, a whole number.",
-      "remove": "Delete series",
-      "removeAsk": "Delete the series “{name}”? The books stay in the library, with their volume number, but no longer belong to the series.",
+      "problemEdit": "Enter the collection name and, if you give the total, a whole number.",
+      "remove": "Delete collection",
+      "removeAsk": "Delete the collection “{name}”? The books stay in the library, with their volume number, but no longer belong to the collection.",
       "removeNo": "Keep it",
-      "removeYes": "Delete series"
+      "removeYes": "Delete collection"
     }
   },
   "Book": {
@@ -218,8 +218,8 @@
       "synopsis": "Synopsis",
       "rating": "My rating",
       "notes": "My notes",
-      "series": "Series",
-      "volume": "Number in the series",
+      "series": "Collection",
+      "volume": "Number in the collection",
       "startedAt": "Started reading",
       "finishedAt": "Finished reading",
       "currentPage": "Page I am on",
@@ -247,7 +247,7 @@
       "finishedAt": "Enter a valid date, not before you started.",
       "currentPage": "Enter a whole number from 1 to 100000, or leave it empty.",
       "review": "The review is too long (up to 5000 characters).",
-      "seriesId": "Choose a series from the list."
+      "seriesId": "Choose a collection from the list."
     },
     "lookup": {
       "title": "Add by ISBN",
@@ -352,19 +352,19 @@
       "year": "Year"
     },
     "series": {
-      "label": "Series",
+      "label": "Collection",
       "none": "None",
-      "create": "Create a new series…",
-      "name": "Series name",
+      "create": "Create a new collection…",
+      "name": "Collection name",
       "total": "How many volumes it has in total (if you know)",
       "totalHint": "You can leave it empty and fill it in later.",
-      "createButton": "Create series",
+      "createButton": "Create collection",
       "cancel": "Cancel",
-      "problem": "Enter the series name.",
+      "problem": "Enter the collection name.",
       "progress": "You have {have} of {total} volumes.",
       "progressNoTotal": "You have {have} volumes.",
       "missing": "Missing: {list}.",
-      "complete": "The series is complete."
+      "complete": "The collection is complete."
     }
   },
   "Errors": {
@@ -381,6 +381,7 @@
     "classic": "Classic",
     "fantasy": "Fantasy",
     "scifi": "Science fiction",
+    "dystopia": "Dystopia",
     "mystery": "Mystery",
     "thriller": "Thriller",
     "horror": "Horror",
@@ -455,8 +456,8 @@
       "synopsis": "Synopsis",
       "notes": "Notes",
       "coverUrl": "Cover address",
-      "series": "Series",
-      "volume": "Number in the series",
+      "series": "Collection",
+      "volume": "Number in the collection",
       "started": "Started reading",
       "finished": "Finished reading",
       "currentPage": "Current page",
