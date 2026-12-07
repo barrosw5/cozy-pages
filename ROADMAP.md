@@ -93,7 +93,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] Export everything to JSON and CSV, and restore from JSON
 - [x] Import her CSV, with a preview of the errors and duplicate detection
 - [x] Covers for imported books, matched by title and author
-**Done when:** her books are in the app, the total matches her sheet, and a restore works.
+      **Done when:** her books are in the app, the total matches her sheet, and a restore works.
 
 ## 10. Shared wishlist
 
