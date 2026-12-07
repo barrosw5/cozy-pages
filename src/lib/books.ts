@@ -157,20 +157,3 @@ function stripUndefined<T extends object>(value: T): T {
     Object.entries(value).filter(([, v]) => v !== undefined),
   ) as T;
 }
-
-/**
- * Reads a page count typed by hand.
- *
- * @param text - What the person typed. Empty (or only spaces) means "no page count".
- * @returns `{ ok: true, value }` with the number (or `undefined` for empty), or
- *   `{ ok: false }` when it is not a whole number from 1 to 100000.
- */
-export function parsePageCount(
-  text: string,
-): { ok: true; value: number | undefined } | { ok: false } {
-  const trimmed = text.trim();
-  if (trimmed === "") return { ok: true, value: undefined };
-  if (!/^\d+$/.test(trimmed)) return { ok: false };
-  const parsed = bookPatchSchema.shape.pageCount.safeParse(Number(trimmed));
-  return parsed.success ? { ok: true, value: parsed.data } : { ok: false };
-}

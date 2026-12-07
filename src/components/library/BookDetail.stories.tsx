@@ -58,10 +58,10 @@ export const Reorderable = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: /Mover para trás|Move earlier/ }),
+      canvas.getByRole("button", { name: /Mover para antes|Move earlier/ }),
     ).toBeDisabled();
     await expect(
-      canvas.getByRole("button", { name: /Mover para a frente|Move later/ }),
+      canvas.getByRole("button", { name: /Mover para depois|Move later/ }),
     ).toBeEnabled();
   },
 });
@@ -91,7 +91,7 @@ export const MovesLater = meta.story({
   args: { reorder: { canMoveEarlier: true, canMoveLater: true, onMove: fn() } },
   play: async ({ canvas, args }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /Mover para a frente|Move later/ }),
+      canvas.getByRole("button", { name: /Mover para depois|Move later/ }),
     );
     await expect(args.reorder?.onMove).toHaveBeenCalledWith(1);
   },

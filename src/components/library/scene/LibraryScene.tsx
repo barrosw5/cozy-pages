@@ -365,6 +365,7 @@ export default function LibraryScene({
   // searching never makes the picture jump.
   const wall = wallSize(planShelves(width, books));
   const aspect = width / Math.max(1, height);
+  const small = width < 768;
 
   return (
     <>
@@ -374,9 +375,7 @@ export default function LibraryScene({
         // on a phone it has the shape of the library and the page scrolls.
         className="relative w-full overflow-hidden rounded-card shadow-xl md:min-h-0 md:flex-1"
         style={
-          width < 768
-            ? { aspectRatio: `${wall.width} / ${wall.height}` }
-            : undefined
+          small ? { aspectRatio: `${wall.width} / ${wall.height}` } : undefined
         }
       >
         {ready && colors && photos && (
@@ -416,15 +415,25 @@ export default function LibraryScene({
             />
           </Canvas>
         )}
-        {detail && (
+        {detail && !small && (
+          // On a wide screen the card floats over the right of the scene.
           <div
             key={openId}
-            className="pointer-events-none absolute inset-x-3 bottom-3 animate-fade-in motion-reduce:animate-none md:inset-x-auto md:right-6 md:top-1/2 md:bottom-auto md:w-5/12 md:-translate-y-1/2"
+            className="pointer-events-none absolute right-6 top-1/2 w-5/12 -translate-y-1/2 animate-fade-in motion-reduce:animate-none"
           >
             <div className="pointer-events-auto">{detail}</div>
           </div>
         )}
       </div>
+      {detail && small && (
+        // On a phone the scene is short, so the card goes below it, where it has room.
+        <div
+          key={openId}
+          className="mt-4 animate-fade-in motion-reduce:animate-none"
+        >
+          {detail}
+        </div>
+      )}
       {!gone && <CozyLoading leaving={leaving} />}
     </>
   );

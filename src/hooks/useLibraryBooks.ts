@@ -1,9 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { getFirebase } from "@/lib/firebase";
 import type { Book, BookInput, BookPatch } from "@/lib/books";
 import { demoBooks } from "@/lib/demoBooks";
+import {
+  editDemoBook,
+  getDemoChanges,
+  removeDemoBook,
+  subscribeDemoChanges,
+} from "@/lib/demoStore";
 import type { BookRepository } from "@/lib/repo/bookRepository";
 import { createFirestoreBookRepository } from "@/lib/repo/firestoreBookRepository";
 import { positionForMove, sortBooks } from "@/lib/sortBooks";
@@ -31,6 +43,13 @@ export type LibraryBooks = {
 const NONE: ReadonlySet<string> = new Set();
 
 /**
+ * The server refused a change (the rules, or a bad connection that gave up). The
+ * screen goes back to what the server has, as the book list is read again; here we
+ * only make sure the refusal is not left unhandled.
+ */
+function refused(): void {}
+
+/**
  * The signed-in person's books, followed in real time (they work offline too).
  * While the library is empty it shows a few demo books, so there is something
  * to look at; editing, moving or deleting them only changes what is on screen,
@@ -44,8 +63,11 @@ export function useLibraryBooks(): LibraryBooks {
   const [mine, setMine] = useState<Book[] | null>(null);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(NONE);
   const [failed, setFailed] = useState(false);
-  const [demoEdits, setDemoEdits] = useState<Record<string, BookPatch>>({});
-  const [demoGone, setDemoGone] = useState<ReadonlySet<string>>(NONE);
+  const { edits: demoEdits, gone: demoGone } = useSyncExternalStore(
+    subscribeDemoChanges,
+    getDemoChanges,
+    getDemoChanges,
+  );
 
   const repository = useMemo<BookRepository | null>(
     () => (uid ? createFirestoreBookRepository(getFirebase().db, uid) : null),
@@ -78,14 +100,11 @@ export function useLibraryBooks(): LibraryBooks {
   const update = useCallback(
     (id: string, patch: BookPatch) => {
       if (demo) {
-        setDemoEdits((edits) => ({
-          ...edits,
-          [id]: { ...edits[id], ...patch },
-        }));
+        editDemoBook(id, patch);
         return;
       }
       try {
-        repository?.update(id, patch);
+        repository?.update(id, patch).synced.catch(refused);
       } catch {
         // An invalid edit (the forms already check) is ignored.
       }
@@ -96,7 +115,9 @@ export function useLibraryBooks(): LibraryBooks {
   const add = useCallback(
     (input: BookInput) => {
       try {
-        return repository?.add(input).id ?? null;
+        const added = repository?.add(input);
+        added?.synced.catch(refused);
+        return added?.id ?? null;
       } catch {
         return null;
       }
@@ -107,10 +128,10 @@ export function useLibraryBooks(): LibraryBooks {
   const remove = useCallback(
     (id: string) => {
       if (demo) {
-        setDemoGone((gone) => new Set(gone).add(id));
+        removeDemoBook(id);
         return;
       }
-      repository?.remove(id);
+      repository?.remove(id).synced.catch(refused);
     },
     [demo, repository],
   );

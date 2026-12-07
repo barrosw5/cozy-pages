@@ -198,7 +198,7 @@ export const MovesABook = meta.story({
       }),
     );
     await userEvent.click(
-      dialog.getByRole("button", { name: /Mover para a frente|Move later/ }),
+      dialog.getByRole("button", { name: /Mover para depois|Move later/ }),
     );
     await userEvent.click(dialog.getByRole("button", { name: /Fechar|Close/ }));
     await waitFor(() => expect(titles()[0]).not.toBe(first));

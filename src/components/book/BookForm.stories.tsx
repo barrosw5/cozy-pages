@@ -90,3 +90,35 @@ export const Cancels = meta.story({
     await expect(args.onSave).not.toHaveBeenCalled();
   },
 });
+
+/** Regression: text that is not a page count is refused, shows an error and saves nothing. */
+export const RefusesBadPages = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvas, args }) => {
+    await userEvent.type(title(canvas), "Ulysses");
+    const pages = canvas.getByRole("textbox", { name: /Páginas|Pages/ });
+    await userEvent.type(pages, "abc");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByRole("alert")).toBeVisible();
+    await expect(pages).toHaveAttribute("aria-invalid", "true");
+    await expect(args.onSave).not.toHaveBeenCalled();
+  },
+});
+
+/** Emptying the page count removes it from the book. */
+export const ClearsPages = meta.story({
+  tags: ["!dev"],
+  // The sample covers are local files, which a real cover address would not be.
+  args: {
+    initial: bookToFormValues({ ...sampleBooks[0]!, coverUrl: undefined }),
+  },
+  play: async ({ canvas, args }) => {
+    await userEvent.clear(
+      canvas.getByRole("textbox", { name: /Páginas|Pages/ }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ pageCount: undefined }),
+    );
+  },
+});
