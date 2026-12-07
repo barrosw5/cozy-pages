@@ -26,7 +26,7 @@ describe("parseBookForm", () => {
       year: "1899",
       pages: "256",
       isbn: "978-0-306-40615-7",
-      genres: "Romance, Clássico",
+      genres: "novel, classic",
       rating: "4",
     });
     expect(result).toMatchObject({
@@ -36,7 +36,7 @@ describe("parseBookForm", () => {
         publishedYear: 1899,
         pageCount: 256,
         isbn: "9780306406157",
-        genres: ["Romance", "Clássico"],
+        genres: ["novel", "classic"],
         rating: 4,
       },
     });
@@ -108,7 +108,7 @@ describe("lookupToFormValues and fillEmpty", () => {
     authors: ["Jane Austen", "Other"],
     publishedYear: 2003,
     pageCount: 435,
-    genres: ["Fiction"],
+    genres: ["Fiction", "Biography & Autobiography"],
     covers: [
       {
         source: "openlibrary",
@@ -123,7 +123,7 @@ describe("lookupToFormValues and fillEmpty", () => {
       authors: "Jane Austen, Other",
       year: "2003",
       pages: "435",
-      genres: "Fiction",
+      genres: "fiction,biography",
       coverUrl: "https://covers.openlibrary.org/b/id/1-L.jpg",
       publisher: "",
     });
@@ -161,5 +161,24 @@ describe("lookupToFormValues and fillEmpty", () => {
   it("does not blank a field when the lookup has nothing for it", () => {
     const typed = { ...EMPTY_BOOK_FORM, publisher: "Typed" };
     expect(fillEmpty(typed, found).publisher).toBe("Typed");
+  });
+});
+
+describe("genres in the form", () => {
+  it("turns the free text of an older book into the genres of the list, and drops what means none", () => {
+    const old = {
+      ...demoBooks[0]!,
+      genres: ["Romance", "Clássico", "Miscellaneous"],
+    };
+    expect(bookToFormValues(old).genres).toBe("novel,classic");
+  });
+
+  it("refuses a genre that is not in the list", () => {
+    expect(
+      parseBookForm({ ...EMPTY_BOOK_FORM, title: "x", genres: "novel,swamp" }),
+    ).toEqual({
+      ok: false,
+      errors: { genres: true },
+    });
   });
 });

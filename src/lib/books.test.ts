@@ -209,20 +209,39 @@ describe("genres", () => {
     expect(
       bookInputSchema.parse({
         title: "Ulysses",
-        genres: ["Novel", "Modernism"],
+        genres: ["novel", "classic"],
       }),
-    ).toMatchObject({ genres: ["Novel", "Modernism"] });
+    ).toMatchObject({ genres: ["novel", "classic"] });
   });
 
-  it("rejects an empty genre and too many genres", () => {
+  it("rejects a genre that is not in the list, and too many genres", () => {
     expect(() =>
-      bookInputSchema.parse({ title: "U", genres: [" "] }),
+      bookInputSchema.parse({ title: "U", genres: ["not a genre"] }),
     ).toThrow();
     expect(() =>
       bookInputSchema.parse({
         title: "U",
-        genres: Array.from({ length: 11 }, (_, i) => `g${i}`),
+        genres: Array.from({ length: 11 }, () => "novel"),
       }),
+    ).toThrow();
+  });
+});
+
+describe("genres saved before the list existed", () => {
+  it("still opens a book whose genres are free text, but refuses to save new free text", () => {
+    const stored = {
+      title: "Old",
+      authors: [],
+      status: "owned",
+      genres: ["Romance", "Clássico"],
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    expect(parseBook("a", stored)).toMatchObject({
+      genres: ["Romance", "Clássico"],
+    });
+    expect(() =>
+      bookInputSchema.parse({ title: "Old", genres: ["Romance"] }),
     ).toThrow();
   });
 });

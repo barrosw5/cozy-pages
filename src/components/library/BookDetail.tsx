@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { StatusChips } from "@/components/shared/StatusChips";
+import { isGenre } from "@/lib/genres";
 import { Link } from "@/i18n/navigation";
 import type { Book, BookStatus } from "@/lib/books";
 
@@ -29,6 +30,7 @@ export function BookDetail({
   detailsHref?: string | null;
 }) {
   const t = useTranslations("Library");
+  const genreNames = useTranslations("Genres");
   const facts = [
     book.publishedYear !== undefined
       ? t("year", { year: book.publishedYear })
@@ -84,7 +86,9 @@ export function BookDetail({
       {book.genres && book.genres.length > 0 && (
         <p className="font-sans text-sm text-muted">
           <span className="sr-only">{t("genres")}: </span>
-          {book.genres.join(" · ")}
+          {book.genres
+            .map((genre) => (isGenre(genre) ? genreNames(genre) : genre))
+            .join(" · ")}
         </p>
       )}
       {book.synopsis !== undefined && (

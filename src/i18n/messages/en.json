@@ -185,7 +185,6 @@
       "pages": "Pages",
       "isbn": "ISBN",
       "publisher": "Publisher",
-      "genres": "Genres",
       "synopsis": "Synopsis",
       "rating": "My rating",
       "notes": "My notes"
@@ -264,7 +263,13 @@
     "rating": {
       "clear": "Clear rating"
     },
-    "errorsSummary": "Some fields need a look: they are marked above."
+    "errorsSummary": "Some fields need a look: they are marked above.",
+    "genrePicker": {
+      "genres": "Genres",
+      "genresHint": "Choose up to 10",
+      "genresNone": "Choose genres",
+      "genresPicked": "{count} chosen"
+    }
   },
   "Errors": {
     "write": {
@@ -272,5 +277,38 @@
       "failed": "A change could not be saved. Check your connection and try again.",
       "dismiss": "Dismiss"
     }
+  },
+  "Genres": {
+    "novel": "Novel",
+    "lovestory": "Romance",
+    "fiction": "Fiction",
+    "classic": "Classic",
+    "fantasy": "Fantasy",
+    "scifi": "Science fiction",
+    "mystery": "Mystery",
+    "thriller": "Thriller",
+    "horror": "Horror",
+    "adventure": "Adventure",
+    "historicalFiction": "Historical fiction",
+    "youngAdult": "Young adult",
+    "children": "Children",
+    "comics": "Comics",
+    "shortStories": "Short stories",
+    "poetry": "Poetry",
+    "drama": "Drama",
+    "humor": "Humour",
+    "essay": "Essay",
+    "biography": "Biography",
+    "memoir": "Memoir",
+    "history": "History",
+    "science": "Science",
+    "philosophy": "Philosophy",
+    "psychology": "Psychology",
+    "selfHelp": "Self-help",
+    "business": "Business",
+    "religion": "Religion",
+    "art": "Art",
+    "travel": "Travel",
+    "cooking": "Cooking"
   }
 }

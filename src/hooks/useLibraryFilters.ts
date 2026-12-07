@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import type { Book, BookStatus } from "@/lib/books";
 import {
@@ -9,6 +10,7 @@ import {
   NO_FILTERS,
   type BookFilters,
 } from "@/lib/filterBooks";
+import { isGenre } from "@/lib/genres";
 import { sortBooks, type SortKey } from "@/lib/sortBooks";
 
 /**
@@ -32,13 +34,19 @@ export function useLibraryFilters(books: Book[]): {
   setGenre: (genre: string | null) => void;
   clear: () => void;
 } {
+  const genreNames = useTranslations("Genres");
+  const genreText = (genre: string) =>
+    isGenre(genre) ? genreNames(genre) : genre;
   const [filters, setFilters] = useState<BookFilters>(NO_FILTERS);
   const [sort, setSort] = useState<SortKey>("custom");
   const sorted = useMemo(() => sortBooks(books, sort), [books, sort]);
+  // A genre is searched by its name in the page's language ("Clássico", "Classic").
+  /* eslint-disable react-hooks/exhaustive-deps -- genreText only changes with the language */
   const results = useMemo(
-    () => filterBooks(sorted, filters),
+    () => filterBooks(sorted, filters, genreText),
     [sorted, filters],
   );
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   return {
     filters,

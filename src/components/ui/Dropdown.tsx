@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useDropdown } from "@/hooks/useDropdown";
 
 /** One choice in a dropdown. */
@@ -40,6 +41,15 @@ export function Dropdown({
     },
     { keepOpen: multiple },
   );
+
+  // A long list scrolls, so the option the arrow keys are on is brought into view.
+  useEffect(() => {
+    if (dropdown.open) {
+      document
+        .getElementById(dropdown.optionId(dropdown.activeIndex))
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [dropdown, dropdown.open, dropdown.activeIndex]);
 
   return (
     <div
@@ -82,9 +92,10 @@ export function Dropdown({
           aria-label={label}
           aria-multiselectable={multiple || undefined}
           aria-activedescendant={dropdown.optionId(dropdown.activeIndex)}
-          tabIndex={-1}
+          // Focusable, as a list that scrolls must be (the keyboard moves through it).
+          tabIndex={0}
           ref={(element) => element?.focus({ preventScroll: true })}
-          className="absolute left-0 top-full z-30 mt-2 flex min-w-48 animate-open flex-col gap-1 rounded-card border border-border bg-surface p-1 shadow-xl outline-none motion-reduce:animate-none"
+          className="absolute left-0 top-full z-30 mt-2 flex max-h-72 min-w-48 animate-open flex-col gap-1 overflow-y-auto rounded-card border border-border bg-surface p-1 shadow-xl outline-none motion-reduce:animate-none"
         >
           {options.map((option, index) => (
             <li

@@ -355,12 +355,14 @@ export const FiltersAndClears = meta.story({
     );
     await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: /Género|Genre/ }));
-    await userEvent.click(canvas.getByRole("option", { name: "Classic" }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: /Clássico|Classic/ }),
+    );
     await waitFor(() =>
       expect(canvas.getAllByRole("listitem")).toHaveLength(
         named(
           sampleBooks.filter(
-            (b) => b.status === "read" && b.genres?.includes("Classic"),
+            (b) => b.status === "read" && b.genres?.includes("classic"),
           ),
         ),
       ),

@@ -34,11 +34,14 @@ export function normalizeText(text: string): string {
  *
  * @param books - The books to look through.
  * @param filters - What to look for.
+ * @param genreText - Turns a genre into the words people search it by (its names in the page's language);
+ *   without it only the saved genre itself is searched.
  * @returns The matching books, in the same order.
  */
 export function filterBooks(
   books: readonly Book[],
   filters: BookFilters,
+  genreText: (genre: string) => string = (genre) => genre,
 ): Book[] {
   const words = normalizeText(filters.query).split(/\s+/).filter(Boolean);
   return books.filter((book) => {
@@ -59,7 +62,7 @@ export function filterBooks(
       [
         book.title,
         ...book.authors,
-        ...(book.genres ?? []),
+        ...(book.genres ?? []).map(genreText),
         book.publisher ?? "",
       ].join(" "),
     );

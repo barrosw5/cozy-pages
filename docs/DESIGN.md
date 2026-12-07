@@ -103,3 +103,10 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Capa:** o botão "Escolher uma imagem" fica logo abaixo da pré-visualização; o endereço de uma imagem fica escondido atrás de "Usar o endereço de uma imagem", e abre sozinho quando já há um endereço.
 - **Guardar sempre à mão:** a barra com "Guardar" e "Cancelar" fica colada ao fundo do ecrã, por isso não é preciso descer o formulário todo. Se houver campos errados, diz que estão assinalados.
 - **Campos:** fundo de superfície (destacam-se da página), texto de 16 px (o teclado do telemóvel não faz zoom), teclado numérico em ano, páginas e ISBN.
+
+## Géneros
+
+- **Lista fechada:** os géneros de um livro vêm de uma lista fixa (`src/lib/genres.ts`, 31 géneros: romance, ficção, clássico, fantasia, poesia, história…), escolhidos num menu em que se podem marcar vários (até 10), nunca escritos à mão, para o mesmo género não aparecer de duas formas. O nome em cada idioma está nas mensagens (`Genres.<chave>`) e o livro guarda só a chave.
+- **Procura por ISBN:** as categorias que a Google Books devolve ("Fiction / Romance / General") são traduzidas para os géneros da lista (`genresFor`, no máximo 3); o que não corresponde a nenhum fica de fora.
+- **Livros antigos:** um livro guardado com texto livre ("Romance", "Clássico") continua a abrir. Ao editá-lo, o texto passa para o género da lista que significa (Romance → Romance, Clássico → Clássico); o que não corresponde a nenhum deixa de aparecer.
+- **Filtros e pesquisa:** o filtro por género e a pesquisa usam o nome no idioma da página.

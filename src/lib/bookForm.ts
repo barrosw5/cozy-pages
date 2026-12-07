@@ -1,5 +1,6 @@
 import { bookPatchSchema, type Book, type BookPatch } from "./books";
 import type { LookupResult } from "./bookLookup";
+import { genreFor, genresFor } from "./genres";
 import { toIsbn13 } from "./isbn";
 
 /** What the book form holds: every field as the text she sees and types. */
@@ -70,7 +71,11 @@ export function bookToFormValues(book: Book): BookFormValues {
     pages: book.pageCount?.toString() ?? "",
     isbn: book.isbn ?? "",
     publisher: book.publisher ?? "",
-    genres: (book.genres ?? []).join(", "),
+    // Old free text is turned into the genre of the list it means; what means none is left out.
+    genres: (book.genres ?? [])
+      .map(genreFor)
+      .filter((genre) => genre !== null)
+      .join(","),
     synopsis: book.synopsis ?? "",
     rating: book.rating?.toString() ?? "",
     notes: book.notes ?? "",
@@ -169,7 +174,7 @@ export function lookupToFormValues(
     publisher: result.publisher ?? "",
     year: result.publishedYear?.toString() ?? "",
     pages: result.pageCount?.toString() ?? "",
-    genres: (result.genres ?? []).join(", "),
+    genres: genresFor(result.genres ?? []).join(","),
     coverUrl: result.covers[0]?.url ?? "",
   };
 }

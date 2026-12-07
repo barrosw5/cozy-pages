@@ -113,3 +113,31 @@ describe("genresOf and hasFilters", () => {
     expect(hasFilters({ ...NO_FILTERS, genre: "Romance" })).toBe(true);
   });
 });
+
+describe("filterBooks with genre names", () => {
+  it("searches a genre by the words the page gives it, not only by its saved key", () => {
+    const named: Book[] = [
+      {
+        id: "x",
+        title: "Untitled",
+        authors: [],
+        status: "owned",
+        genres: ["classic"],
+        createdAt: 0,
+        updatedAt: 0,
+      },
+    ];
+    const names: Record<string, string> = { classic: "Clássico" };
+    const query = (q: string) =>
+      filterBooks(
+        named,
+        { query: q, statuses: [], genre: null },
+        (g) => names[g] ?? g,
+      ).length;
+    expect(query("classico")).toBe(1);
+    expect(query("poetry")).toBe(0);
+    expect(
+      filterBooks(named, { query: "classic", statuses: [], genre: null }),
+    ).toHaveLength(1);
+  });
+});

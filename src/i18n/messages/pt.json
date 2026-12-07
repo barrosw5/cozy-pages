@@ -185,7 +185,6 @@
       "pages": "Páginas",
       "isbn": "ISBN",
       "publisher": "Editora",
-      "genres": "Géneros",
       "synopsis": "Sinopse",
       "rating": "A minha avaliação",
       "notes": "As minhas notas"
@@ -264,7 +263,13 @@
     "rating": {
       "clear": "Tirar a avaliação"
     },
-    "errorsSummary": "Alguns campos precisam de atenção: estão assinalados acima."
+    "errorsSummary": "Alguns campos precisam de atenção: estão assinalados acima.",
+    "genrePicker": {
+      "genres": "Géneros",
+      "genresHint": "Escolhe até 10",
+      "genresNone": "Escolher géneros",
+      "genresPicked": "{count} escolhidos"
+    }
   },
   "Errors": {
     "write": {
@@ -272,5 +277,38 @@
       "failed": "Não foi possível guardar uma alteração. Verifica a ligação e tenta de novo.",
       "dismiss": "Fechar"
     }
+  },
+  "Genres": {
+    "novel": "Romance",
+    "lovestory": "Romance amoroso",
+    "fiction": "Ficção",
+    "classic": "Clássico",
+    "fantasy": "Fantasia",
+    "scifi": "Ficção científica",
+    "mystery": "Policial e mistério",
+    "thriller": "Thriller",
+    "horror": "Terror",
+    "adventure": "Aventura",
+    "historicalFiction": "Romance histórico",
+    "youngAdult": "Juvenil",
+    "children": "Infantil",
+    "comics": "Banda desenhada",
+    "shortStories": "Contos",
+    "poetry": "Poesia",
+    "drama": "Teatro",
+    "humor": "Humor",
+    "essay": "Ensaio",
+    "biography": "Biografia",
+    "memoir": "Memórias",
+    "history": "História",
+    "science": "Ciência",
+    "philosophy": "Filosofia",
+    "psychology": "Psicologia",
+    "selfHelp": "Autoajuda",
+    "business": "Negócios",
+    "religion": "Religião",
+    "art": "Arte",
+    "travel": "Viagens",
+    "cooking": "Culinária"
   }
 }

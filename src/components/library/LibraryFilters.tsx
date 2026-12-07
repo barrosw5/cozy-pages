@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { bookStatusSchema, type BookStatus } from "@/lib/books";
 import type { BookFilters } from "@/lib/filterBooks";
+import { isGenre } from "@/lib/genres";
 import { SORT_KEYS, type SortKey } from "@/lib/sortBooks";
 import { Dropdown } from "../ui/Dropdown";
 
@@ -35,6 +36,10 @@ export function LibraryFilters({
   onClear: () => void;
 }) {
   const t = useTranslations("Library");
+  const genreNames = useTranslations("Genres");
+  // A genre of the list is named in the page's language; older free text is shown as it was saved.
+  const genreLabel = (genre: string) =>
+    isGenre(genre) ? genreNames(genre) : genre;
   const ALL = "";
 
   return (
@@ -68,18 +73,24 @@ export function LibraryFilters({
         {genres.length > 0 && (
           <Dropdown
             label={t("genreFilter")}
-            summary={filters.genre ?? ""}
+            summary={filters.genre ? genreLabel(filters.genre) : ""}
             options={[
               {
                 value: ALL,
                 label: t("allGenres"),
                 selected: filters.genre === null,
               },
-              ...genres.map((genre) => ({
-                value: genre,
-                label: genre,
-                selected: filters.genre === genre,
-              })),
+              ...[...genres]
+                .sort((a, b) =>
+                  genreLabel(a).localeCompare(genreLabel(b), undefined, {
+                    sensitivity: "base",
+                  }),
+                )
+                .map((genre) => ({
+                  value: genre,
+                  label: genreLabel(genre),
+                  selected: filters.genre === genre,
+                })),
             ]}
             onChoose={(value) => onGenre(value === ALL ? null : value)}
           />
