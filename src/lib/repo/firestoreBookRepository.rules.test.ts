@@ -337,6 +337,66 @@ describe("the book repository, against the rules", () => {
     expect(books.map((b) => b.id)).toEqual(["b1"]);
   });
 
+  describe("an edit conflict: the same book edited on two devices while both are offline", () => {
+    /** Two devices of the same person, each with its own copy of the library. */
+    async function twoDevices() {
+      const phone = as("alice");
+      const laptop = as("alice");
+      const onPhone = createFirestoreBookRepository(phone, "alice");
+      const onLaptop = createFirestoreBookRepository(laptop, "alice");
+      await waitForList(onPhone);
+      await waitForList(onLaptop);
+      await disableNetwork(phone);
+      await disableNetwork(laptop);
+      return { phone, laptop, onPhone, onLaptop };
+    }
+
+    it("keeps both edits when they touch different fields (each edit changes only its own fields)", async () => {
+      const { phone, laptop, onPhone, onLaptop } = await twoDevices();
+      const phoneWrite = onPhone.update("b1", { rating: 5 });
+      const laptopWrite = onLaptop.update("b1", { notes: "Lent to Ana" });
+      await Promise.all([enableNetwork(phone), enableNetwork(laptop)]);
+      await Promise.all([phoneWrite.synced, laptopWrite.synced]);
+      const [book] = await waitForList(
+        createFirestoreBookRepository(as("alice"), "alice"),
+        (list) => list.some((b) => b.rating === 5 && b.notes === "Lent to Ana"),
+      );
+      expect(book).toBeDefined();
+    });
+
+    it("keeps the edit that reaches the server last when both change the same field (last write wins)", async () => {
+      const { phone, laptop, onPhone, onLaptop } = await twoDevices();
+      const first = onPhone.update("b1", { rating: 2 });
+      await enableNetwork(phone);
+      await first.synced;
+      // The laptop made its own edit while offline, and sends it later: it wins.
+      const second = onLaptop.update("b1", { rating: 4 });
+      await enableNetwork(laptop);
+      await second.synced;
+      const books = await waitForList(
+        createFirestoreBookRepository(as("alice"), "alice"),
+        (list) => list.some((b) => b.rating === 4),
+      );
+      expect(books.find((b) => b.id === "b1")?.rating).toBe(4);
+    });
+
+    it("never loses a book that was edited on one device and deleted on the other: the delete wins and the edit is refused", async () => {
+      const { phone, laptop, onPhone, onLaptop } = await twoDevices();
+      const removal = onPhone.remove("b1");
+      const edit = onLaptop.update("b1", { rating: 5 });
+      await enableNetwork(phone);
+      await removal.synced;
+      await enableNetwork(laptop);
+      // Updating a document that no longer exists is refused: the book does not come back by surprise.
+      await expect(edit.synced).rejects.toThrow();
+      const books = await waitForList(
+        createFirestoreBookRepository(as("alice"), "alice"),
+        (list) => list.length === 0,
+      );
+      expect(books).toEqual([]);
+    });
+  });
+
   it("refuses to add a book without a title, before touching the database", () => {
     const repo = createFirestoreBookRepository(as("alice"), "alice");
     expect(() => repo.add({ title: " " })).toThrow();

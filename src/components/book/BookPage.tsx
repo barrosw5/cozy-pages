@@ -1,7 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useState } from "react";
+import { useBookId } from "@/hooks/useBookId";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { useRouter } from "@/i18n/navigation";
 import { rereadPatch, todayIso } from "@/lib/reading";
@@ -14,11 +14,11 @@ import { BookEditor } from "./BookEditor";
  * done here.
  */
 export function BookPage() {
-  const params = useParams<{ id: string }>();
+  const bookId = useBookId();
   const router = useRouter();
   const { books, loading, failed, update, remove } = useLibraryBooks();
   const [saved, setSaved] = useState(false);
-  const book = books.find((candidate) => candidate.id === params.id) ?? null;
+  const book = books.find((candidate) => candidate.id === bookId) ?? null;
 
   return (
     <BookEditor

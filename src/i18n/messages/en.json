@@ -504,5 +504,11 @@
     "perYear": "Books per year",
     "howWeCount": "Each finished reading counts in the year of the day you finished it; reading a book again counts again. Books you have not read, are reading or have on the wishlist do not count.",
     "undated": "{count, plural, one {# read book has no finish date, so it is not counted.} other {# read books have no finish date, so they are not counted.}}"
+  },
+  "Pwa": {
+    "updateReady": "There is a new version of Cozypages. Update when it suits you (the page reloads once).",
+    "update": "Update",
+    "later": "Later",
+    "offline": "You are offline. You can carry on: what you change is kept on this device and sent when the connection is back."
   }
 }

@@ -504,5 +504,11 @@
     "perYear": "Livros por ano",
     "howWeCount": "Conta cada leitura acabada no ano da data em que a acabaste; reler um livro conta outra vez. Livros por ler, a ler ou na lista de desejos não contam.",
     "undated": "{count, plural, one {# livro lido não tem data de fim e por isso não está contado.} other {# livros lidos não têm data de fim e por isso não estão contados.}}"
+  },
+  "Pwa": {
+    "updateReady": "Há uma nova versão do Cozypages. Atualiza quando te der jeito (a página volta a abrir uma vez).",
+    "update": "Atualizar",
+    "later": "Mais tarde",
+    "offline": "Estás sem internet. Podes continuar: o que mudares fica guardado neste aparelho e é enviado quando a ligação voltar."
   }
 }
