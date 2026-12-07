@@ -1,5 +1,6 @@
 import type { Book } from "@/lib/books";
 import { coverSource } from "@/lib/cover";
+import { thumbnailUrl } from "@/lib/coverSize";
 import { readableTextOn } from "@/lib/color";
 import { spineLook, type SpineColor } from "@/lib/spine";
 
@@ -65,9 +66,11 @@ export function BookCover({
     return (
       // eslint-disable-next-line @next/next/no-img-element -- the covers come from other sites
       <img
-        src={source}
+        src={small ? thumbnailUrl(source) : source}
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         draggable={false}
         // The picture keeps its own proportion: it is never cut or stretched to a fixed shape.
         className="block h-auto w-full rounded-card shadow-lg"
