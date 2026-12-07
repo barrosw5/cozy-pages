@@ -39,6 +39,30 @@ export const Default = meta.story({
   },
 });
 
+/** Regression: the sheet has a single scrolling area (there were two scrollbars at once, one for the search results and one for the sheet), and its buttons are pinned under it. */
+export const OneScrollAreaAndPinnedButtons = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvasElement }) => {
+    const dialog = canvasElement.querySelector("dialog[open]") as HTMLElement;
+    const scrollers = [...dialog.querySelectorAll<HTMLElement>("*")].filter(
+      (element) => {
+        const overflow = getComputedStyle(element).overflowY;
+        // (A text box scrolls its own text; that is not a second scrollbar for the sheet.)
+        return (
+          element.tagName !== "TEXTAREA" &&
+          (overflow === "auto" || overflow === "scroll")
+        );
+      },
+    );
+    await expect(scrollers).toHaveLength(1);
+    await expect(
+      scrollers[0]!.contains(
+        within(dialog).getByRole("button", { name: /^(Adicionar|Add)/ }),
+      ),
+    ).toBe(false);
+  },
+});
+
 /** Saving a book adds it and closes the dialog. */
 export const SavesABook = meta.story({
   tags: ["!dev"],

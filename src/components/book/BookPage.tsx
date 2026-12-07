@@ -1,11 +1,10 @@
 "use client";
 
 import { useBookId } from "@/hooks/useBookId";
+import { useBookSave } from "@/hooks/useBookSave";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { useRouter } from "@/i18n/navigation";
 import { rereadPatch, todayIso } from "@/lib/reading";
-import { spineColorForCover } from "@/lib/spineColorFor";
-import { savedKind, showToast } from "@/lib/toast";
 import { BookEditor } from "./BookEditor";
 
 /**
@@ -19,32 +18,14 @@ export function BookPage() {
   const { books, loading, failed, update, remove, series, saveSeries } =
     useLibraryBooks();
   const book = books.find((candidate) => candidate.id === bookId) ?? null;
+  const save = useBookSave(update);
 
   return (
     <BookEditor
       state={loading ? "loading" : failed ? "failed" : "ready"}
       book={book}
       onSave={(patch) => {
-        if (!book) return;
-        const coverChanged =
-          patch.coverUrl !== book.coverUrl ||
-          patch.coverImage !== book.coverImage;
-        const hasCover = Boolean(patch.coverUrl || patch.coverImage);
-        // A new cover gives the spine a new colour; no cover gives it back its own.
-        update(
-          book.id,
-          coverChanged && !hasCover
-            ? { ...patch, spineColor: undefined }
-            : patch,
-        );
-        if (coverChanged && hasCover) {
-          const bookId = book.id;
-          void spineColorForCover(patch).then((spineColor) => {
-            if (spineColor) update(bookId, { spineColor });
-          });
-        }
-        // A brief confirmation (it says so if the change is only on the device for now).
-        showToast(savedKind("saved", navigator.onLine));
+        if (book) save(book, patch);
       }}
       onDelete={() => {
         if (!book) return;

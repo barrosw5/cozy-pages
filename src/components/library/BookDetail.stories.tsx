@@ -19,9 +19,20 @@ export const ReadOnly = meta.story({
       canvas.getByRole("img", { name: /Avaliação|Rated/ }),
     ).toBeVisible();
     await expect(canvas.queryByRole("radiogroup")).toBeNull();
+    // Without an edit handler (the demo) there is no Edit button.
     await expect(
-      canvas.getByRole("link", { name: /Editar|Edit/ }),
-    ).toHaveAttribute("href", expect.stringContaining("/books/1"));
+      canvas.queryByRole("button", { name: /Editar|Edit/ }),
+    ).toBeNull();
+  },
+});
+
+/** With a handler, Edit asks the page to open the edit sheet. */
+export const Edits = meta.story({
+  tags: ["!dev"],
+  args: { onEdit: fn() },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Editar|Edit/ }));
+    await expect(args.onEdit).toHaveBeenCalledTimes(1);
   },
 });
 

@@ -1,4 +1,4 @@
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { SheetTabs } from "./SheetTabs";
 
@@ -32,6 +32,30 @@ export const Shelf = meta.story({
     await expect(
       canvas.getByRole("tab", { name: /Estante|Shelves/ }),
     ).toHaveAttribute("aria-selected", "true");
+  },
+});
+
+/** Only the chosen tab stands up; the others sit lower until the pointer is on them. */
+export const OnlyTheChosenStandsUp = meta.story({
+  play: async ({ canvas }) => {
+    const shelf = canvas.getByRole("tab", { name: /Estante|Shelves/ });
+    const list = canvas.getByRole("tab", { name: /Lista|List/ });
+    await expect(getComputedStyle(shelf).translate).toBe("none");
+    await expect(getComputedStyle(list).translate).not.toBe("none");
+  },
+});
+
+/** A lowered tab rises when the keyboard is on it (and when the pointer is, which a test cannot press). */
+export const RaisesOnFocus = meta.story({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("tab", { name: /Lista|List/ });
+    // The last thing she touched was the keyboard, so the focus ring (and the rise) shows.
+    await userEvent.keyboard("{Shift}");
+    list.focus();
+    await waitFor(() =>
+      expect(getComputedStyle(list).translate).toMatch(/^(none|0px( 0px)?)$/),
+    );
   },
 });
 

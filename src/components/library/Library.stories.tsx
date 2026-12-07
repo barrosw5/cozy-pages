@@ -148,16 +148,17 @@ function EditableLibrary({
   );
 }
 
-/** The open book's card is a short summary: title, author, rating, status, dates and notes, with a link to edit. */
+/** The open book's card is a short summary: title, author, rating, status, dates and notes. */
 export const CardOnTheShelf = meta.story({
   args: { defaultOpenId: "1" },
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByRole("article")).toBeVisible(), {
       timeout: 30000,
     });
+    // The demo and the stories have no edit sheet, so the card has no Edit button.
     await expect(
-      canvas.getByRole("link", { name: /Editar|Edit/ }),
-    ).toHaveAttribute("href", expect.stringContaining("/books/1"));
+      canvas.queryByRole("button", { name: /Editar|Edit/ }),
+    ).toBeNull();
   },
 });
 
@@ -204,6 +205,33 @@ export const SignedInCorners = meta.story({
     await expect(
       canvas.getByRole("tablist", { name: /Páginas|pages/i }),
     ).toBeVisible();
+  },
+});
+
+/** "Edit" on the card opens the edit sheet (over the shelf), not another page. */
+export const EditsInASheet = meta.story({
+  tags: ["!dev"],
+  args: {
+    defaultOpenId: "1",
+    renderEditBook: (book, close) => (
+      <dialog open aria-label={`Edit ${book.title}`}>
+        <button type="button" onClick={close}>
+          Close the form
+        </button>
+      </dialog>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const edit = await waitFor(
+      () => canvas.getByRole("button", { name: /Editar|Edit/ }),
+      { timeout: 30000 },
+    );
+    await userEvent.click(edit);
+    await expect(canvas.getByRole("dialog")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close the form" }),
+    );
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
   },
 });
 

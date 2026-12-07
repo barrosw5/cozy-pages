@@ -2,13 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { AddBookDialog } from "@/components/book/AddBookDialog";
+import { EditBookDialog } from "@/components/book/EditBookDialog";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { ShareWishlistButton } from "@/components/share/ShareWishlistButton";
 import { menuItem } from "@/components/ui/menuStyles";
 import { useAuth } from "@/hooks/useAuth";
+import { useBookSave } from "@/hooks/useBookSave";
 import { useLibraryBooks } from "@/hooks/useLibraryBooks";
 import { Link } from "@/i18n/navigation";
+import { rereadPatch, todayIso } from "@/lib/reading";
 import { AccountMenu } from "./AccountMenu";
 import { BackupLink } from "./BackupLink";
 import { Library } from "./Library";
@@ -34,7 +37,9 @@ export function HomeLibrary() {
     removeSeries,
     add,
     saveSeries,
+    remove,
   } = useLibraryBooks();
+  const saveBook = useBookSave(update);
   const name =
     state.status === "signedIn"
       ? (state.user.displayName ?? state.user.email)
@@ -78,6 +83,20 @@ export function HomeLibrary() {
           update={update}
           series={series}
           saveSeries={saveSeries}
+          onClose={close}
+        />
+      )}
+      renderEditBook={(book, close) => (
+        <EditBookDialog
+          book={book}
+          seriesTools={{
+            series,
+            books: demo ? [] : books,
+            onCreate: saveSeries,
+          }}
+          onSave={(patch) => saveBook(book, patch)}
+          onDelete={() => remove(book.id)}
+          onReread={() => update(book.id, rereadPatch(book, todayIso()))}
           onClose={close}
         />
       )}

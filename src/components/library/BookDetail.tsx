@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { StatusChips } from "@/components/shared/StatusChips";
 import { isGenre } from "@/lib/genres";
-import { Link } from "@/i18n/navigation";
 import type { Book, BookStatus } from "@/lib/books";
 import { formatDay } from "@/lib/reading";
 
@@ -19,7 +18,7 @@ export function BookDetail({
   onClose,
   onStatus,
   pending = false,
-  detailsHref,
+  onEdit,
   seriesName,
 }: {
   book: Book;
@@ -31,8 +30,8 @@ export function BookDetail({
   pending?: boolean;
   /** The name of the series the book belongs to, if it belongs to one. */
   seriesName?: string;
-  /** Where "See details" goes. Defaults to the book's own page; `null` hides the link. */
-  detailsHref?: string | null;
+  /** Called by the Edit button. Without it there is no Edit button. */
+  onEdit?: () => void;
 }) {
   const t = useTranslations("Library");
   const locale = useLocale();
@@ -110,14 +109,16 @@ export function BookDetail({
           {book.notes}
         </p>
       )}
-      {detailsHref !== null && (
+      {onEdit && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <Link
-            href={detailsHref ?? `/books/${encodeURIComponent(book.id)}`}
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-haspopup="dialog"
             className={`${button} flex items-center bg-accent font-medium text-accent-foreground`}
           >
             {t("editBook")}
-          </Link>
+          </button>
         </div>
       )}
     </article>

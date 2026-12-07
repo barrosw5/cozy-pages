@@ -85,10 +85,12 @@ export function SheetTabs({
             aria-controls={sheetPanelId(id, sheet)}
             tabIndex={chosen ? 0 : -1}
             onClick={() => onChange(sheet)}
-            className={`flex min-h-11 items-center gap-2 rounded-t-card border border-b-0 px-3 font-sans text-sm shadow-lg transition-colors focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
+            // Only the chosen tab stands up; the others sit lower, with their top edge showing, and rise when the
+            // pointer or the keyboard is on them.
+            className={`flex min-h-12 items-center gap-2 rounded-t-card border border-b-0 px-3 font-sans text-sm shadow-lg transition-[translate,color,background-color,scale] duration-(--duration-quick) ease-open focus-visible:translate-y-0 focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
               chosen
                 ? "border-accent bg-accent font-medium text-accent-foreground"
-                : "border-border bg-surface text-muted hover:text-foreground"
+                : "translate-y-2 border-border bg-surface text-muted hover:translate-y-0 hover:text-foreground"
             }`}
           >
             <SheetIcon sheet={sheet} />

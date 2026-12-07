@@ -42,7 +42,7 @@ export function Library({
   onUpdateBook,
   onMoveBook,
   pendingIds,
-  detailsHref,
+  renderEditBook,
   embedded = false,
   persistKey,
   series = [],
@@ -71,8 +71,8 @@ export function Library({
   onMoveBook?: (id: string, toIndex: number) => void;
   /** The books with a change the server has not accepted yet. */
   pendingIds?: ReadonlySet<string>;
-  /** Where "Edit" goes in a book's card. Defaults to the book's own page; `null` hides it (the demo has no pages). */
-  detailsHref?: string | null;
+  /** Draws the form that edits a book, in a sheet, when "Edit" is pressed on its card; it is given the book and what closes it. Without it the card has no Edit button (the demo). */
+  renderEditBook?: (book: Book, close: () => void) => ReactNode;
   /** Her collections: to filter the list by and to name the books' collection. */
   series?: Series[];
   /** Renames a collection or changes its total; returns the id it has now (a new name is a new id). Without it the collection cannot be edited here. */
@@ -94,6 +94,7 @@ export function Library({
   const shelf = useOpenBook(defaultOpenId);
   const [listOpenId, setListOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [editingSeries, setEditingSeries] = useState(false);
   // The 3D shelf is slow to build, so once it has been shown it stays (hidden) and coming back is instant.
   const [stageBuilt, setStageBuilt] = useState(sheet === "shelf");
@@ -104,6 +105,7 @@ export function Library({
     (book) => book.id === shelf.openId,
   );
   const listBook = filters.listBooks.find((book) => book.id === listOpenId);
+  const editingBook = books.find((book) => book.id === editingId);
   const chosenSeries = series.find((s) => s.id === filters.seriesId);
   const seriesNames = new Map(series.map((s) => [s.id, s.name]));
   const canReorder = onMoveBook !== undefined && filters.canReorder;
@@ -116,7 +118,7 @@ export function Library({
   const detailProps = (book: Book) => ({
     book,
     pending: pendingIds?.has(book.id),
-    detailsHref,
+    onEdit: renderEditBook && (() => setEditingId(book.id)),
     seriesName: seriesNames.get(book.seriesId ?? ""),
     onStatus:
       onUpdateBook &&
@@ -244,8 +246,8 @@ export function Library({
       )}
 
       {/* The controls over the picture. They do not block the shelf between them. */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-3 md:p-4">
-        <div className="flex items-start justify-between gap-2">
+      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between">
+        <div className="flex items-start justify-between gap-2 p-3 md:p-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {sheet === "shelf" && (
               <div className={overlay}>
@@ -281,13 +283,18 @@ export function Library({
           </div>
           {account && <div className={overlay}>{account}</div>}
         </div>
+        {/* The tabs sit on the very bottom edge of the window; the add button keeps a margin of its own. */}
         <div className="flex items-end justify-between gap-2">
           {/* On a phone, an open book's card needs the bottom of the screen: the sheets and the add button step aside. */}
-          <div className={`${overlay} ${cardShowing ? "max-md:hidden" : ""}`}>
+          <div
+            className={`${overlay} pl-3 md:pl-4 ${cardShowing ? "max-md:hidden" : ""}`}
+          >
             <SheetTabs id={id} value={sheet} onChange={choose} />
           </div>
           {renderAddBook && (
-            <div className={`${overlay} ${cardShowing ? "max-md:hidden" : ""}`}>
+            <div
+              className={`${overlay} p-3 md:p-4 ${cardShowing ? "max-md:hidden" : ""}`}
+            >
               <AddBookButton onClick={() => setAdding(true)} />
             </div>
           )}
@@ -317,6 +324,14 @@ export function Library({
       {listBook && (
         <BookDialog
           {...detailProps(listBook)}
+          // One sheet at a time: the book's sheet gives way to the edit sheet.
+          onEdit={
+            renderEditBook &&
+            (() => {
+              setListOpenId(null);
+              setEditingId(listBook.id);
+            })
+          }
           onClose={() => setListOpenId(null)}
         />
       )}
@@ -336,6 +351,7 @@ export function Library({
         />
       )}
       {adding && renderAddBook?.(() => setAdding(false))}
+      {editingBook && renderEditBook?.(editingBook, () => setEditingId(null))}
     </div>
   );
 }

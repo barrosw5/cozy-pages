@@ -40,7 +40,10 @@ export function GenrePicker({
 
   return (
     <div className="flex flex-col gap-1" data-field="genres">
+      <p className="font-sans text-sm text-foreground">{t("genres")}</p>
       <Dropdown
+        variant="field"
+        placeholder={t("genresNone")}
         label={t("genres")}
         summary={
           chosen.length === 0

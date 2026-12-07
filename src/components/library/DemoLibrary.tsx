@@ -37,7 +37,6 @@ export function DemoLibrary({ embedded = false }: { embedded?: boolean }) {
       books={books}
       onUpdateBook={update}
       onMoveBook={move}
-      detailsHref={null}
       embedded={embedded}
       notice={embedded ? undefined : t("demo.notice")}
       account={

@@ -24,7 +24,6 @@ export function CardFeature() {
     >
       <BookDetail
         book={{ ...sample, status, notes: t("sampleNote") }}
-        detailsHref={null}
         onStatus={setStatus}
       />
     </FeatureSection>

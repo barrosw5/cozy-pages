@@ -162,7 +162,7 @@ export const ChoosingReplacesEverything = meta.story({
       canvas.getByRole("textbox", { name: /notas|notes/i }),
     ).toHaveValue("");
     await expect(
-      canvas.getByRole("combobox", { name: /^(Coleção|Collection)$/ }),
-    ).toHaveValue("");
+      canvas.getByRole("button", { name: /^(Coleção|Collection):/ }),
+    ).toHaveTextContent(/Nenhuma|None/);
   },
 });

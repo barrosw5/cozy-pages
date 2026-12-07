@@ -106,6 +106,8 @@
   /* Corners: spines are nearly square, cards a little softer. */
   --radius-spine: 0.125rem;
   --radius-card: 0.375rem;
+  /* A sheet that rises from the bottom: round at the top, square where it meets the screen edge. */
+  --radius-sheet: 1.25rem;
   --container-dialog: 56rem;
 
   /* Motion: one easing and one duration for opening and lifting books. */
@@ -120,6 +122,7 @@
   --animate-rise: rise var(--duration-enter) var(--ease-open) backwards;
   --animate-menu: menu-in var(--duration-quick) var(--ease-open) backwards;
   --animate-dialog: dialog-in var(--duration-enter) var(--ease-open) backwards;
+  --animate-sheet: sheet-in var(--duration-enter) var(--ease-open) backwards;
   --animate-select: select var(--duration-enter) var(--ease-open);
 
   @keyframes rise {
@@ -132,6 +135,11 @@
     from {
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.97);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
     }
   }
   @keyframes dialog-in {
@@ -238,6 +246,27 @@
     from {
       opacity: 0;
     }
+  }
+}
+
+/*
+ * A sheet closing goes back down the way it came (the page waits for the animation to end before
+ * it removes the dialog). Outside any layer, so it beats the opening animation's utility class.
+ */
+dialog[data-closing] {
+  animation: sheet-out var(--duration-enter) var(--ease-open) forwards;
+}
+dialog[data-closing]::backdrop {
+  animation: fade-backdrop-out var(--duration-enter) var(--ease-open) forwards;
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-backdrop-out {
+  to {
+    opacity: 0;
   }
 }
 
