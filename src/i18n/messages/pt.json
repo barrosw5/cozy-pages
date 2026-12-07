@@ -1,14 +1,14 @@
 {
   "Metadata": {
-    "title": "JustRead",
+    "title": "Cozypages",
     "description": "A tua biblioteca pessoal de livros."
   },
   "Home": {
-    "title": "JustRead",
+    "title": "Cozypages",
     "tagline": "A tua biblioteca pessoal de livros, mesmo sem internet."
   },
   "Auth": {
-    "signInTitle": "Entrar na JustRead",
+    "signInTitle": "Entrar no Cozypages",
     "signInWithGoogle": "Entrar com Google",
     "signInFailed": "Não foi possível entrar. Tenta outra vez.",
     "loading": "A carregar…",
@@ -16,10 +16,45 @@
     "yourUid": "O teu uid: {uid}",
     "signOut": "Sair"
   },
-  "Theme": {
-    "label": "Tema",
-    "system": "Sistema",
-    "light": "Claro",
-    "dark": "Escuro"
+  "Library": {
+    "shelfLabel": "Os teus livros numa prateleira",
+    "gridLabel": "Os teus livros em cartões",
+    "carouselLabel": "Os teus livros numa fila",
+    "empty": "Ainda não tens livros. Junta o primeiro para começar a tua prateleira.",
+    "openBook": "Abrir {title}",
+    "closeBook": "Fechar",
+    "noAuthor": "Autor desconhecido",
+    "details": "Detalhes de {title}",
+    "pages": "{count, plural, one {# página} other {# páginas}}",
+    "year": "Publicado em {year}",
+    "notes": "Notas",
+    "status": {
+      "wishlist": "Lista de desejos",
+      "owned": "Tenho",
+      "reading": "A ler",
+      "read": "Lido"
+    },
+    "view": {
+      "label": "Vista",
+      "shelf": "Estante",
+      "grid": "Grelha",
+      "carousel": "Carrossel"
+    },
+    "loading": "A abrir a tua biblioteca…",
+    "noWebGL": "Este navegador não consegue desenhar a estante em 3D. Aqui estão os teus livros em lista.",
+    "sceneFailed": "Não foi possível desenhar a estante. Aqui estão os teus livros em lista.",
+    "name": "Cozypages",
+    "pagesLabel": "Páginas",
+    "pagesInvalid": "Escreve um número inteiro de 1 a 100000, ou deixa em branco.",
+    "search": "Pesquisar livros",
+    "searchPlaceholder": "Título, autor ou género",
+    "statusFilter": "Estado",
+    "genreFilter": "Género",
+    "allGenres": "Todos os géneros",
+    "clearFilters": "Limpar filtros",
+    "noResults": "Nenhum livro encontrado. Experimenta outras palavras ou limpa os filtros.",
+    "genres": "Géneros",
+    "nChosen": "{count} escolhidos",
+    "demoNote": "Estes são livros de demonstração. Os teus aparecem aqui quando juntares alguns."
   }
 }

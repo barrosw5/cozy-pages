@@ -34,7 +34,7 @@ const validBook = {
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-justread",
+    projectId: "demo-cozy-pages",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
@@ -117,7 +117,26 @@ describe("what a book may contain", () => {
         publishedYear: 1899,
         pageCount: 256,
         notes: "Lent to Ana",
+        coverUrl: "https://example.com/cover.jpg",
+        spineColor: "#2d5a3d",
+        genres: ["Novel", "Classic"],
       }),
+    );
+  });
+
+  it("rejects a cover that is not a web address, or a spine colour that is not a hex colour", async () => {
+    await assertFails(
+      create({ ...validBook, coverUrl: "javascript:alert(1)" }),
+    );
+    await assertFails(create({ ...validBook, coverUrl: 42 }));
+    await assertFails(create({ ...validBook, spineColor: "green" }));
+    await assertFails(create({ ...validBook, spineColor: "#2D5A3D" }));
+  });
+
+  it("rejects genres that are not a short list", async () => {
+    await assertFails(create({ ...validBook, genres: "Novel" }));
+    await assertFails(
+      create({ ...validBook, genres: Array.from({ length: 11 }, () => "x") }),
     );
   });
 

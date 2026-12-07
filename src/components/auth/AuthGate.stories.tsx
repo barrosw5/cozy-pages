@@ -27,8 +27,8 @@ export const SignedIn = meta.story({
 });
 
 /** Checking the session, in the dark theme. */
-export const Dark = meta.story({
-  globals: { theme: "dark" },
+export const Night = meta.story({
+  globals: { time: "night" },
   decorators: [withAuth({ status: "loading" })],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toBeVisible();

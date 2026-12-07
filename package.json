@@ -1,5 +1,5 @@
 {
-  "name": "just-read",
+  "name": "cozy-pages",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -12,18 +12,21 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "test": "vitest run --project unit --project storybook",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-justread \"vitest run --project rules\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-cozy-pages \"vitest run --project rules\"",
     "typecheck": "next typegen && tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "emulators": "firebase emulators:start --only auth,firestore"
   },
   "dependencies": {
+    "@fontsource-variable/lora": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
     "firebase": "^13.4.0",
     "next": "16.5.0",
     "next-intl": "^4.16.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -36,6 +39,7 @@
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10",

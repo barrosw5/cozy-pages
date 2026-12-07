@@ -1,4 +1,4 @@
-# JustRead
+# Cozypages
 
 ![Estado](https://img.shields.io/badge/Estado-Em%20desenvolvimento-orange)
 ![Web](https://img.shields.io/badge/Web-PWA-5A0FC8?logo=pwa&logoColor=white)
@@ -16,7 +16,7 @@ Uma biblioteca pessoal de livros que funciona no telemóvel e no computador, mes
 
 ## Porquê
 
-Uma folha de cálculo serve até estares numa livraria sem te lembrares se já tens aquele livro. A JustRead leva a biblioteca toda contigo, abre sem internet e preenche o título, o autor e a capa a partir do ISBN.
+Uma folha de cálculo serve até estares numa livraria sem te lembrares se já tens aquele livro. O Cozypages leva a biblioteca toda contigo, abre sem internet e preenche o título, o autor e a capa a partir do ISBN.
 
 Começou como um protótipo descartável que provou a ideia num telemóvel a sério: o login, a gravação, o leitor de código de barras, a pesquisa por ISBN e a importação de uma folha de cálculo funcionaram. Esta é a versão feita como deve ser, um passo pequeno de cada vez: vê o [roadmap](ROADMAP.pt.md).
 
@@ -60,8 +60,8 @@ src/
 **Passos**
 
 ```powershell
-git clone https://github.com/barrosw5/just-read.git
-cd just-read
+git clone https://github.com/barrosw5/cozy-pages.git
+cd cozy-pages
 pnpm install
 copy .env.example .env.local   # depois preenche os valores
 pnpm dev                       # http://localhost:3000

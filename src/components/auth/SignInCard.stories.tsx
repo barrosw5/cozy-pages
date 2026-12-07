@@ -33,9 +33,27 @@ export const Error = meta.story({
   },
 });
 
-/** The dark theme. */
-export const Dark = meta.story({
-  globals: { theme: "dark" },
+/** At night. */
+export const Night = meta.story({
+  globals: { time: "night" },
+  decorators: [withAuth({ status: "signedOut" })],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button")).toBeEnabled();
+  },
+});
+
+/** Just before the page flips to light text at dawn: the contrast must hold on this side. */
+export const Dawn = meta.story({
+  globals: { time: "dawn" },
+  decorators: [withAuth({ status: "signedOut" })],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button")).toBeEnabled();
+  },
+});
+
+/** Just after the page flips to dark text at dusk: the contrast must hold on this side. */
+export const Dusk = meta.story({
+  globals: { time: "dusk" },
   decorators: [withAuth({ status: "signedOut" })],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button")).toBeEnabled();

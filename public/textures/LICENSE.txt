@@ -1,0 +1,4 @@
+walnut-*.jpg are derived from "Wood066" and cloth-*.jpg from "Fabric030",
+both from ambientCG.com (https://ambientcg.com), released under the
+Creative Commons CC0 1.0 Universal license (public domain, no attribution
+required). They were only resized and re-encoded.

@@ -17,7 +17,7 @@ type FirebaseServices = {
 
 // Stored on globalThis: Next reloads modules in development, and Firestore and the emulators can only be set up once.
 const globalForFirebase = globalThis as typeof globalThis & {
-  __justReadFirebase?: FirebaseServices;
+  __cozyPagesFirebase?: FirebaseServices;
 };
 
 /**
@@ -34,7 +34,7 @@ const globalForFirebase = globalThis as typeof globalThis & {
  * @throws Error if the Firebase config is missing (see `.env.example`).
  */
 export function getFirebase(): FirebaseServices {
-  const existing = globalForFirebase.__justReadFirebase;
+  const existing = globalForFirebase.__cozyPagesFirebase;
   if (existing) return existing;
 
   // The variables must be read by name, or Next does not inject them in the browser.
@@ -71,6 +71,6 @@ export function getFirebase(): FirebaseServices {
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
   }
 
-  globalForFirebase.__justReadFirebase = { app, auth, db };
-  return globalForFirebase.__justReadFirebase;
+  globalForFirebase.__cozyPagesFirebase = { app, auth, db };
+  return globalForFirebase.__cozyPagesFirebase;
 }
