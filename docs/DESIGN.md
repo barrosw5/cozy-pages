@@ -123,6 +123,16 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
   - Os livros de demonstração não contam.
   - O desenho segue o `dataviz`: uma só série, por isso um só tom (o do tema, `accent`), números escritos em cada barra (nada de legenda nem de adivinhar), barras finas com o fim arredondado, listas semânticas para os leitores de ecrã.
 
+## Interface: botões, avisos, datas e partilha
+
+- **Três aspetos de botão** (`src/components/ui/buttonStyles.ts`): cheio (a ação mais provável da vista), com contorno (as outras) e discreto (voltar, cancelar, limpar). Um botão discreto nunca é só texto sublinhado: tem uma área própria que aparece ao passar o rato e um estado de premido. O texto sublinhado fica só para ligações dentro de frases.
+- **Voltar** (`BackLink`): uma seta `<` e uma palavra simples, numa área de botão (`toolbars.md › Use the standard Back and Close buttons`).
+- **Avisos breves** (`Toast`, `src/lib/toast.ts`): ao guardar, uma mensagem curta com um visto no fundo do ecrã ("Guardado", "Livro adicionado"; sem ligação diz que ficou no aparelho e vai quando houver ligação). Sai sozinha em 2,6 s, não precisa de toque e é lida em voz baixa pelos leitores de ecrã (`feedback.md › confirm that a significant action or task has completed`). Uma falha é o contrário: fica até ser lida, diz o que fazer e tem botão (`WriteErrorNotice`).
+- **Datas** (`DateField`): três escolhas sempre pela ordem dia, mês, ano, seja qual for o formato do telemóvel; um dia que o mês não tem não se oferece e, ao mudar de mês, o dia passa ao último do mês. Uma data a meio fica visível e é recusada ao guardar.
+- **Partilhar a lista de desejos:** um botão com um avião de papel ao lado dos filtros (só com o filtro "Lista de desejos") abre um modal (`Modal`) com o link, "Copiar" e "Deixar de partilhar". Já não há página própria.
+- **Voltar ao que estava:** a vista (estante, carrossel, grelha), a ordenação e os filtros de estado e género guardam-se no aparelho e voltam depois de recarregar ou mudar de idioma (as palavras da pesquisa não).
+- **Duplicados:** dois livros com o mesmo título e autor não são o mesmo se forem volumes diferentes de uma série ou tiverem ISBN diferente (outra edição). Só o mesmo ISBN, ou o mesmo título e autor sem nada que os distinga, avisa.
+
 ## Instalar e usar sem internet (PWA)
 
 - **Instalar:** o manifesto (`/manifest.webmanifest`) e os ícones (`public/icons/`: 192, 512, "maskable" 512 e o do iPhone) fazem a app instalável no ecrã inicial, a abrir em `/library`, sem barras do navegador. Os ícones são os quatro livros do logótipo, feitos uma vez a partir de um SVG (não são gerados a cada pedido). No iPhone instala-se por "Adicionar ao ecrã principal" (as `meta` do Safari estão no layout).
@@ -138,6 +148,8 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Prateleiras flutuantes de nogueira:** tábuas grossas com cantos arredondados e veio de madeira real (fotografia CC0 da ambientCG, em `public/textures/`, com a licença ao lado), sem apoios à vista. A luz da janela, os reflexos do quarto (`RoomEnvironment`) e as sombras suaves mudam com a hora do dia.
 - **Livros de verdade:** cerca de quatro em cada cinco são brochuras (capa fina e mole, lombada de papel impresso com o título inteiro, o autor e a marca da editora, vincos e desgaste) e os outros são de capa dura (tábuas que ultrapassam as páginas, tecido fotografado, letras douradas). O formato sai do livro (`bindingOf`); quando houver edição, será o utilizador a escolher a capa/edição.
 - **Pormenores:** lombada ligeiramente arqueada, páginas com bordas de papel, livros mais finos e afastados, pequenas diferenças de altura e inclinação, e uma sombra de contacto na tábua.
+- **A capa tem a proporção da imagem:** o livro fica tão largo como a imagem pede (entre 0,55 e 0,85 da altura), sem esticar nem cortar. Uma imagem mais larga ou mais estreita do que esses limites é cortada ao centro, nunca esticada. Sem imagem, a capa lisa mantém a proporção de sempre.
+- **Abrir um livro no telemóvel:** o livro fica à mesma altura e no mesmo sítio e **vem na direção de quem vê**, um pouco maior (25%) e à frente da prateleira, com a capa virada para nós; o cartão fica por baixo. Em ecrãs largos continua a ir para a esquerda, deixando a direita para o cartão.
 - **Uma só cena para a estante e o carrossel (Cover Flow):** os livros deslizam de uma disposição para a outra. A grelha continua em 2D (muitos livros, ecrãs fracos) com o efeito magnético ao passar o rato.
 - **Pesquisar e filtrar:** os livros que não correspondem levantam-se e desaparecem, e os restantes deslizam para os lugares novos; na grelha usam-se as View Transitions do navegador.
 

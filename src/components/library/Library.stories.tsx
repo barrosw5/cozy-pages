@@ -731,3 +731,49 @@ export const RemembersTheViewAfterAReload = meta.story({
     localStorage.removeItem("story-reload-view");
   },
 });
+
+/** A cover as a picture of a given shape (an SVG with a grid and a frame, so stretching or cutting shows). */
+const picture = (width: number, height: number, color: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${color}"/><rect x="6" y="6" width="${width - 12}" height="${height - 12}" fill="none" stroke="white" stroke-width="6"/><circle cx="${width / 2}" cy="${height / 2}" r="${width / 4}" fill="white"/></svg>`,
+  )}`;
+
+/** Covers keep their proportion on the shelf: a tall manga, a square one (cut to the widest cover), and a very thin one (cut to the narrowest). The circles stay round. */
+export const CoversKeepTheirProportion = meta.story({
+  args: {
+    initialView: "carousel",
+    books: [
+      {
+        ...shelf[0]!,
+        id: "m",
+        title: "Tall",
+        coverUrl: picture(300, 440, "#2f6b70"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[1]!,
+        id: "s",
+        title: "Square",
+        coverUrl: picture(400, 400, "#a5452d"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[2]!,
+        id: "t",
+        title: "Thin",
+        coverUrl: picture(200, 600, "#d6a23e"),
+        coverImage: undefined,
+      },
+      {
+        ...shelf[3]!,
+        id: "n",
+        title: "Normal",
+        coverUrl: picture(300, 450, "#2d5a3d"),
+        coverImage: undefined,
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(bookButtons(canvas)).toHaveLength(4);
+  },
+});

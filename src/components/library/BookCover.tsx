@@ -69,7 +69,8 @@ export function BookCover({
         alt=""
         aria-hidden="true"
         draggable={false}
-        className={`${frame} object-cover`}
+        // The picture keeps its own proportion: it is never cut or stretched to a fixed shape.
+        className="block h-auto w-full rounded-card shadow-lg"
       />
     );
   }
