@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
+import { StateMessage } from "@/components/shared/StateMessage";
 import type { Book } from "@/lib/books";
 import { formatDay } from "@/lib/reading";
 import { BookCover } from "./BookCover";
@@ -31,11 +32,7 @@ export function BookListSheet({
   const locale = useLocale();
 
   if (books.length === 0) {
-    return (
-      <p role="status" className="p-6 text-center font-serif italic text-muted">
-        {emptyMessage}
-      </p>
-    );
+    return <StateMessage kind="empty">{emptyMessage}</StateMessage>;
   }
 
   return (

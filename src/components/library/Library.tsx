@@ -1,11 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { useCoverWarmup } from "@/hooks/useCoverWarmup";
 import { useLibraryFilters } from "@/hooks/useLibraryFilters";
 import { useLibrarySheet } from "@/hooks/useLibrarySheet";
 import type { LibrarySheet } from "@/lib/librarySheet";
+import { useShortcuts } from "@/hooks/useShortcuts";
 import { useOpenBook } from "@/hooks/useOpenBook";
 import type { Book, BookPatch } from "@/lib/books";
 import { statusChangePatch, todayIso } from "@/lib/reading";
@@ -20,6 +28,7 @@ import { ListToolbar } from "./ListToolbar";
 import { SeriesDialog } from "./SeriesDialog";
 import { SeriesProgressPanel } from "./SeriesProgressPanel";
 import { SheetFilterMenu } from "./SheetFilterMenu";
+import { ShortcutsHelp } from "./ShortcutsHelp";
 import { SheetTabs, sheetPanelId, sheetTabId } from "./SheetTabs";
 
 /** The kinds of the corner menu on each sheet (see `useLibraryFilters`). */
@@ -99,6 +108,10 @@ export function Library({
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingSeries, setEditingSeries] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  // Set by the "/" shortcut: the search box only exists on the list, so it is focused once the list shows.
+  const wantSearch = useRef(false);
+  const searchId = `${id}-search`;
   // The 3D shelf is slow to build, so once it has been shown it stays (hidden) and coming back is instant.
   const [stageBuilt, setStageBuilt] = useState(sheet === "shelf");
   // What a screen reader hears after a book is moved.
@@ -167,6 +180,27 @@ export function Library({
     if (next === "shelf") setStageBuilt(true);
     setSheet(next);
   };
+
+  useEffect(() => {
+    if (!wantSearch.current || sheet !== "list") return;
+    wantSearch.current = false;
+    document.getElementById(searchId)?.focus();
+  }, [sheet, searchId]);
+  useShortcuts({
+    add: renderAddBook ? () => setAdding(true) : undefined,
+    search: () => {
+      if (sheet === "list") {
+        document.getElementById(searchId)?.focus();
+        return;
+      }
+      wantSearch.current = true;
+      choose("list");
+    },
+    shelf: () => choose("shelf"),
+    list: () => choose("list"),
+    stats: () => choose("stats"),
+    help: () => setHelpOpen(true),
+  });
 
   const page = (name: LibrarySheet) => ({
     id: sheetPanelId(id, name),
@@ -276,6 +310,7 @@ export function Library({
                 </div>
                 <div className={`${overlay} flex flex-wrap items-center gap-2`}>
                   <ListToolbar
+                    searchId={searchId}
                     query={filters.query}
                     series={series}
                     seriesId={filters.seriesId}
@@ -296,6 +331,19 @@ export function Library({
             className={`${overlay} pl-3 md:pl-4 ${cardShowing ? "max-md:hidden" : ""}`}
           >
             <SheetTabs id={id} value={sheet} onChange={choose} />
+          </div>
+          {/* Only where there is a keyboard to use it: a phone has no use for the hint. */}
+          <div className={`${overlay} hidden pointer-fine:md:block`}>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="?"
+              aria-label={t("shortcuts.open")}
+              className="flex size-11 items-center justify-center rounded-full border border-border bg-surface font-sans text-sm text-muted shadow-lg transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+            >
+              ?
+            </button>
           </div>
           {renderAddBook && (
             <div
@@ -356,6 +404,7 @@ export function Library({
           onClose={() => setEditingSeries(false)}
         />
       )}
+      {helpOpen && <ShortcutsHelp onClose={() => setHelpOpen(false)} />}
       {adding && renderAddBook?.(() => setAdding(false))}
       {editingBook && renderEditBook?.(editingBook, () => setEditingId(null))}
     </Root>

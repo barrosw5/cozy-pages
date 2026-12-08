@@ -60,6 +60,8 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      // Next leaves the smooth scroll of the CSS alone when it changes page, so a link inside a page glides.
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       // The head script sets the time-of-day colours before React loads.
       suppressHydrationWarning

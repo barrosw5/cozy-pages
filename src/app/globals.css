@@ -276,6 +276,11 @@ body {
   font-family: var(--font-serif);
 }
 
+/* A link to a part of the same page glides there instead of jumping (and stays instant when motion is reduced, below). */
+html {
+  scroll-behavior: smooth;
+}
+
 /* Motion is optional: with the system setting on, everything arrives and changes at once (never in a loop). */
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -289,6 +294,9 @@ body {
   ::backdrop {
     animation: none !important;
     transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
 

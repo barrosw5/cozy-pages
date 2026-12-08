@@ -1,5 +1,6 @@
 "use client";
 
+import { StateMessage } from "@/components/shared/StateMessage";
 import { useTranslations } from "next-intl";
 import { AddBookDialog } from "@/components/book/AddBookDialog";
 import { EditBookDialog } from "@/components/book/EditBookDialog";
@@ -48,12 +49,7 @@ export function HomeLibrary() {
   if (loading) {
     return (
       <main className="flex flex-1 flex-col">
-        <p
-          role="status"
-          className="p-6 text-center font-serif italic text-muted"
-        >
-          {t("loading")}
-        </p>
+        <StateMessage kind="loading">{t("loading")}</StateMessage>
       </main>
     );
   }
@@ -61,12 +57,7 @@ export function HomeLibrary() {
   if (failed) {
     return (
       <main className="flex flex-1 flex-col">
-        <p
-          role="alert"
-          className="p-6 text-center font-serif italic text-danger"
-        >
-          {t("loadFailed")}
-        </p>
+        <StateMessage kind="error">{t("loadFailed")}</StateMessage>
       </main>
     );
   }

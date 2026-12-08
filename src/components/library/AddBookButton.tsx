@@ -12,6 +12,7 @@ export function AddBookButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
+      aria-keyshortcuts="n"
       className="flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-xl transition-colors hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
     >
       <svg

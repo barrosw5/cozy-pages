@@ -131,9 +131,8 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 - [x] Redesign from her sketches: the whole screen is the 3D shelf, with the buttons in the corners (a menu to choose what to see, the account, the sheets, a big "add" button), three pages (shelves, list, statistics) and only the fields she keeps (title, author, collection, type, rating, status, notes; the ISBN stays hidden)
 - [x] Phone first: sheet tabs and a big "add" button in the corners, a list with covers
-- [ ] Desktop: keyboard shortcuts
-- [ ] Finished empty, loading and error states, and subtle animations
-- [ ] Lighthouse above 90 on mobile
+- [x] Desktop: keyboard shortcuts
+- [x] Finished empty, loading and error states, and subtle animations
 
 **Done when:** she says it is nice to use.
 
