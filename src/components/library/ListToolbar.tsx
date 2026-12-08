@@ -9,12 +9,15 @@ import type { Series } from "@/lib/series";
  * It only shows them and sends events; the logic is in `useLibraryFilters`.
  */
 export function ListToolbar({
+  searchId,
   query,
   series,
   seriesId,
   onQuery,
   onSeries,
 }: {
+  /** The id of the search box, so the "/" shortcut can focus it. */
+  searchId?: string;
   query: string;
   /** Her collections, to filter by (the choice shows only when she has some). */
   series: Series[];
@@ -28,7 +31,9 @@ export function ListToolbar({
   return (
     <>
       <input
+        id={searchId}
         type="search"
+        aria-keyshortcuts="/"
         aria-label={t("search")}
         placeholder={t("searchPlaceholder")}
         value={query}

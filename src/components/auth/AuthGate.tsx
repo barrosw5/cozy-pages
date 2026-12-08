@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
+import { StateMessage } from "@/components/shared/StateMessage";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "@/i18n/navigation";
 
@@ -16,11 +17,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [state.status, router]);
 
   if (state.status !== "signedIn") {
-    return (
-      <p role="status" className="p-6 text-center">
-        {t("loading")}
-      </p>
-    );
+    return <StateMessage kind="loading">{t("loading")}</StateMessage>;
   }
 
   return <>{children}</>;

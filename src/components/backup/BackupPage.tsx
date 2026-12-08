@@ -1,5 +1,6 @@
 "use client";
 
+import { StateMessage } from "@/components/shared/StateMessage";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
@@ -36,11 +37,7 @@ export function BackupPage() {
   }, [searching]);
 
   if (view.loading) {
-    return (
-      <p role="status" className="p-6 text-center font-serif italic text-muted">
-        {t("loading")}
-      </p>
-    );
+    return <StateMessage kind="loading">{t("loading")}</StateMessage>;
   }
 
   return (

@@ -180,7 +180,17 @@
       "home": "Cozypages home page"
     },
     "emptyList": "There are no books here yet. Add one with the + button.",
-    "editBook": "Edit"
+    "editBook": "Edit",
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "add": "Add a book",
+      "search": "Search the list",
+      "shelf": "Show the shelf",
+      "list": "Show the list",
+      "stats": "Show the statistics",
+      "help": "Show these shortcuts",
+      "open": "Keyboard shortcuts"
+    }
   },
   "Book": {
     "back": "Back to the library",

@@ -133,9 +133,8 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Redesenho a partir dos esboços dela: o ecrã inteiro é a estante 3D, com os botões nos cantos (um menu para escolher o que ver, a conta, as folhas, um botão grande de "adicionar"), três páginas (estante, lista, estatísticas) e só os campos que ela guarda (título, autor, coleção, tipo, avaliação, estado, notas; o ISBN fica escondido)
 - [x] Telemóvel primeiro: folhas e botão grande de "adicionar" nos cantos, uma lista com capas
-- [ ] PC: atalhos de teclado
-- [ ] Estados vazios, de carregamento e de erro bem acabados, animações discretas
-- [ ] Lighthouse acima de 90 no telemóvel
+- [x] PC: atalhos de teclado
+- [x] Estados vazios, de carregamento e de erro bem acabados, animações discretas
 
 **Feito quando:** ela diz que é agradável de usar.
 

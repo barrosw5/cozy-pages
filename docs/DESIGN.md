@@ -142,6 +142,9 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
 - **Datas** (`DateField`): três escolhas sempre pela ordem dia, mês, ano, seja qual for o formato do telemóvel; um dia que o mês não tem não se oferece e, ao mudar de mês, o dia passa ao último do mês. Uma data a meio fica visível e é recusada ao guardar.
 - **Partilhar a lista de desejos:** um botão com um avião de papel ao lado da pesquisa (só na página Lista, com "Lista de desejos" escolhido) abre um modal (`Modal`) com o link, "Copiar" e "Deixar de partilhar". Já não há página própria.
 - **Duplicados:** dois livros com o mesmo título e autor não são o mesmo se forem volumes diferentes de uma série ou tiverem ISBN diferente (outra edição). Só o mesmo ISBN, ou o mesmo título e autor sem nada que os distinga, avisa.
+- **Atalhos de teclado (só no PC):** teclas simples, poucas e sem tirar nada ao navegador (`keyboards.md`): `n` adiciona um livro, `/` vai à lista e pesquisa, `1`, `2` e `3` escolhem a estante, a lista e as estatísticas, `?` mostra a lista (`ShortcutsHelp`). Nunca com Ctrl, Cmd ou Alt (o Alt e as setas reordenam a estante), nunca ao escrever num campo, nunca com uma janela aberta. A regra está em `src/lib/shortcuts.ts` e o botão "?" só aparece com rato (`pointer-fine`) e a partir de `md`.
+- **Estados** (`StateMessage`): a carregar, vazio e erro têm uma só forma: texto em serifa itálica no meio da altura livre, que assenta uma vez (`animate-rise`). Um erro é anunciado logo (`alert`, cor de perigo); os outros dois esperam (`status`). Pode levar um botão com o passo seguinte. Só se junta "tentar de novo" onde há mesmo uma nova tentativa possível.
+- **Descer até uma secção:** a ligação "Funcionalidades" desliza em vez de saltar (`scroll-behavior: smooth` e `data-scroll-behavior` no `html`); com movimento reduzido salta, como o resto.
 
 ## Instalar e usar sem internet (PWA)
 
