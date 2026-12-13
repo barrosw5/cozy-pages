@@ -130,4 +130,11 @@ describe("formatDay", () => {
     );
     expect(formatDay("2026-01-01", "en")).toBe("Jan 1, 2026");
   });
+
+  it("writes a month or a year alone without making up a day", () => {
+    expect(formatDay("2026-02", "en")).toBe("Feb 2026");
+    expect(formatDay("2026-02", "pt")).toMatch(/fev.*2026/);
+    expect(formatDay("2026-02", "pt")).not.toMatch(/\b1\b/);
+    expect(formatDay("2026", "en")).toBe("2026");
+  });
 });

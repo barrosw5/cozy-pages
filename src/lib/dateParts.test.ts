@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   changeDatePart,
+  isDateBefore,
   daysInMonth,
   joinDate,
   splitDate,
@@ -28,7 +29,13 @@ describe("splitDate and joinDate", () => {
     expect(splitDate("2026--")).toEqual({ year: "2026", month: "", day: "" });
     expect(splitDate("")).toEqual({ year: "", month: "", day: "" });
     expect(joinDate({ year: "2026", month: "3", day: "7" })).toBe("2026-03-07");
-    expect(joinDate({ year: "2026", month: "", day: "" })).toBe("2026--");
+    expect(joinDate({ year: "2026", month: "", day: "" })).toBe("2026");
+    expect(joinDate({ year: "2026", month: "3", day: "" })).toBe("2026-03");
+    expect(splitDate("2026-03")).toEqual({ year: "2026", month: "03", day: "" });
+    expect(splitDate("2026")).toEqual({ year: "2026", month: "", day: "" });
+    // Not a date yet: a day with no month, or no year.
+    expect(joinDate({ year: "2026", month: "", day: "7" })).toBe("2026--07");
+    expect(joinDate({ year: "", month: "3", day: "" })).toBe("-03-");
     expect(joinDate({ year: "", month: "", day: "" })).toBe("");
   });
 });
@@ -37,8 +44,9 @@ describe("changeDatePart", () => {
   it("builds a date one part at a time", () => {
     let value = "";
     value = changeDatePart(value, "year", "2026");
-    expect(value).toBe("2026--");
+    expect(value).toBe("2026");
     value = changeDatePart(value, "month", "2");
+    expect(value).toBe("2026-02");
     value = changeDatePart(value, "day", "10");
     expect(value).toBe("2026-02-10");
   });
@@ -50,8 +58,20 @@ describe("changeDatePart", () => {
   });
 
   it("clears a part, and the whole date when nothing is left", () => {
-    expect(changeDatePart("2026-02-10", "day", "")).toBe("2026-02-");
+    expect(changeDatePart("2026-02-10", "day", "")).toBe("2026-02");
+    expect(changeDatePart("2026-02", "month", "")).toBe("2026");
     expect(changeDatePart("--10", "day", "")).toBe("");
+  });
+});
+
+describe("isDateBefore", () => {
+  it("compares at the precision both dates have", () => {
+    expect(isDateBefore("2026-03", "2026-03-15")).toBe(false);
+    expect(isDateBefore("2026-03-15", "2026-03")).toBe(false);
+    expect(isDateBefore("2025", "2026-03-15")).toBe(true);
+    expect(isDateBefore("2026-02-28", "2026-03")).toBe(true);
+    expect(isDateBefore("2026-03-02", "2026-03-01")).toBe(false);
+    expect(isDateBefore("2026-03-01", "2026-03-02")).toBe(true);
   });
 });
 

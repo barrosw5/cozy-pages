@@ -5,6 +5,7 @@ import {
   type BookPatch,
 } from "./books";
 import type { LookupResult } from "./bookLookup";
+import { isDateBefore } from "./dateParts";
 import { genreFor, genresFor } from "./genres";
 import { toIsbn13 } from "./isbn";
 
@@ -26,7 +27,7 @@ export type BookFormValues = {
   seriesId: string;
   /** The number in the series, as typed. */
   volume: string;
-  /** `YYYY-MM-DD`, as a date field gives it. */
+  /** `YYYY-MM-DD`, `YYYY-MM` or `YYYY`, as a date field gives it. */
   startedAt: string;
   finishedAt: string;
   currentPage: string;
@@ -194,11 +195,11 @@ export function parseBookForm(
     }
     return { ok: false, errors };
   }
-  // A reading cannot end before it starts (ISO dates sort as text).
+  // A reading cannot end before it starts (compared at the precision both dates have).
   if (
     candidate.startedAt !== undefined &&
     candidate.finishedAt !== undefined &&
-    candidate.finishedAt < candidate.startedAt
+    isDateBefore(candidate.finishedAt, candidate.startedAt)
   ) {
     return { ok: false, errors: { finishedAt: true } };
   }

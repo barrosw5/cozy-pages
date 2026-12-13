@@ -267,6 +267,28 @@ describe("reading fields in the form", () => {
     expect(parsed.ok && "startedAt" in parsed.value).toBe(true);
   });
 
+  it("saves a date with only the year or the month, and the same month as the start", () => {
+    const parsed = parseBookForm({
+      ...filled,
+      startedAt: "2026-03-15",
+      finishedAt: "2026-03",
+    });
+    expect(parsed.ok && parsed.value.finishedAt).toBe("2026-03");
+    const yearOnly = parseBookForm({ ...filled, startedAt: "", finishedAt: "2024" });
+    expect(yearOnly.ok && yearOnly.value.finishedAt).toBe("2024");
+  });
+
+  it("refuses a date with no year, or a day with no month", () => {
+    expect(parseBookForm({ ...filled, finishedAt: "-03-" })).toMatchObject({
+      ok: false,
+      errors: { finishedAt: true },
+    });
+    expect(parseBookForm({ ...filled, finishedAt: "2026--07" })).toMatchObject({
+      ok: false,
+      errors: { finishedAt: true },
+    });
+  });
+
   it("refuses a reading that ends before it starts, and a volume that is not a number", () => {
     expect(
       parseBookForm({
@@ -274,6 +296,9 @@ describe("reading fields in the form", () => {
         startedAt: "2026-02-10",
         finishedAt: "2026-01-05",
       }),
+    ).toEqual({ ok: false, errors: { finishedAt: true } });
+    expect(
+      parseBookForm({ ...filled, startedAt: "2026-03-15", finishedAt: "2025" }),
     ).toEqual({ ok: false, errors: { finishedAt: true } });
     expect(parseBookForm({ ...filled, volume: "two" })).toMatchObject({
       ok: false,

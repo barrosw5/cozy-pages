@@ -2,6 +2,9 @@ import { chooseInMenu, goToSheet } from "./helpers";
 import { expect, signIn, test } from "./fixtures";
 import { t } from "./messages";
 
+// This year's books are dated in the current year, so the count of this year never goes stale.
+const year = new Date().getFullYear();
+
 const library = [
   { title: "Livro A", authors: ["Ana Autora"], status: "owned" as const },
   { title: "Livro B", authors: ["Bruno Autor"], status: "reading" as const },
@@ -13,8 +16,9 @@ const library = [
     status: "read" as const,
     rating: 5,
     genres: ["classic"],
-    startedAt: "2026-02-01",
-    finishedAt: "2026-02-20",
+    pageCount: 300,
+    startedAt: `${year}-02-01`,
+    finishedAt: `${year}-02-20`,
   },
   {
     title: "Lido Dois",
@@ -31,7 +35,9 @@ const library = [
     status: "read" as const,
     rating: 4,
     genres: ["novel"],
-    finishedAt: "2026-02-28",
+    pageCount: 150,
+    // Only the month and the year: it still counts in this year.
+    finishedAt: `${year}-02`,
   },
 ];
 
@@ -55,7 +61,7 @@ test.describe("the list", () => {
     // A book she has read shows when she read it and her rating.
     const finished = page.getByRole("listitem").filter({ hasText: "Lido Um" });
     await expect(finished.getByRole("img", { name: /5/ })).toBeVisible();
-    await expect(finished).toContainText("2026");
+    await expect(finished).toContainText(String(year));
     await expect(row("Livro B")).toHaveCount(0);
   });
 
@@ -75,11 +81,19 @@ test.describe("the list", () => {
 });
 
 test.describe("the statistics", () => {
-  test("count what she read: authors, favourite book, year and genres", async ({
+  test("count what she read: this year's books and pages, authors and favourite book", async ({
     page,
   }) => {
     await signIn(page, library);
     await goToSheet(page, "stats");
+    // This year: Lido Um (300 pages) and Lido Três (150 pages, dated by month only).
+    const thisYear = page.getByRole("region").filter({
+      has: page.getByRole("heading", {
+        name: t("Stats.thisYear", { year: String(year) }),
+      }),
+    });
+    await expect(thisYear.getByRole("definition").first()).toHaveText("2");
+    await expect(thisYear.getByRole("definition").nth(1)).toHaveText(/^450$/);
     // Ana read two of the three finished books.
     const authors = page.getByRole("listitem").filter({ hasText: /leituras?/ });
     await expect(authors.first()).toContainText("Ana Autora");
@@ -89,16 +103,8 @@ test.describe("the statistics", () => {
       has: page.getByRole("heading", { name: t("Stats.favorite") }),
     });
     await expect(favorite).toContainText("Lido Um");
-    // 2026 has two readings (Feb), 2025 has one.
-    const year = page.getByRole("region").filter({
-      has: page.getByRole("heading", { name: t("Stats.yearMostRead") }),
-    });
-    await expect(year).toContainText("2026");
-    // The calendar opens on the month of her last finished book (February 2026), with a tick on each day.
-    await expect(
-      page.getByRole("status").filter({ hasText: /2026/ }),
-    ).toBeVisible();
-    await expect(page.getByText(t("Stats.dayRead"))).toHaveCount(2);
+    // The calendar and the busiest year are gone.
+    await expect(page.getByRole("table")).toHaveCount(0);
   });
 
   test("say what to do when nothing is finished yet", async ({ page }) => {

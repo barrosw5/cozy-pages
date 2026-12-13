@@ -65,9 +65,30 @@ export const Filled = meta.story({
   },
 });
 
-/** Only some of the date: it shows what is missing, and says so. */
+/** Only the year: a whole date, for when she does not remember the month or the day. */
+export const YearOnly = meta.story({
+  args: { initial: "2026" },
+  play: async ({ canvas }) => {
+    await expect(pick(canvas, /^(Ano|Year):/)).toHaveTextContent("2026");
+    await expect(pick(canvas, /^(Mês|Month):/)).toHaveTextContent("—");
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+});
+
+/** The month and the year, with no day. */
+export const MonthAndYear = meta.story({
+  args: { initial: "2026-03" },
+  play: async ({ canvas }) => {
+    await expect(pick(canvas, /^(Mês|Month):/)).toHaveTextContent(
+      /março|March/,
+    );
+    await expect(pick(canvas, /^(Dia|Day):/)).toHaveTextContent("—");
+  },
+});
+
+/** A day with no month: it shows what is missing, and says so. */
 export const Incomplete = meta.story({
-  args: { initial: "2026--", error: "Enter a valid date." },
+  args: { initial: "2026--07", error: "Choose at least the year." },
   play: async ({ canvas }) => {
     await expect(pick(canvas, /^(Mês|Month):/)).toHaveTextContent("—");
     await expect(canvas.getByRole("alert")).toBeVisible();
@@ -85,6 +106,7 @@ export const BuildsTheDate = meta.story({
   tags: ["!dev"],
   play: async ({ canvas }) => {
     await choose(canvas, /^(Ano|Year):/, "2026");
+    await expect(canvas.getByLabelText("value")).toHaveTextContent(/^2026$/);
     await choose(canvas, /^(Mês|Month):/, "(janeiro|january)");
     await choose(canvas, /^(Dia|Day):/, "31");
     await expect(canvas.getByLabelText("value")).toHaveTextContent(

@@ -10,11 +10,16 @@ const meta = preview.meta({
   args: { books: readBooks },
 });
 
-/** Everything together: authors, favourite book, genres, the busiest year and the calendar. */
+/** Everything together: this year's books and pages, authors, favourite book and genres. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: /Top 5/ })).toBeVisible();
-    await expect(canvas.getByRole("table")).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", {
+        name: new RegExp(String(new Date().getFullYear())),
+      }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
   },
 });
 

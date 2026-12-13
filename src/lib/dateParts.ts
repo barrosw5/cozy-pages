@@ -24,8 +24,8 @@ export function daysInMonth(year: number | undefined, month: number): number {
 }
 
 /**
- * Splits the text a date field holds (`YYYY-MM-DD`, with the parts not chosen
- * yet left empty, like `2026--` or `-03-`).
+ * Splits the text a date field holds: a date as precise as she chose it (`2026`, `2026-03`,
+ * `2026-03-07`), or one that is not valid yet, with its missing parts left empty (`-03-`, `2026--07`).
  *
  * @param value - The text.
  * @returns The three parts.
@@ -36,16 +36,35 @@ export function splitDate(value: string): DateParts {
 }
 
 /**
- * Puts the parts back into the text of the date field. Nothing chosen is an
- * empty text (no date); a date with only some parts is kept (it shows what is
- * missing, and is refused when saving).
+ * Puts the parts back into the text of the date field. Nothing chosen is an empty text (no
+ * date). A year alone, or a month and a year, is a whole date (`2026`, `2026-03`): she does not
+ * always remember the day. A date with no year, or a day with no month, is kept with its missing
+ * parts left empty, so it shows what is missing and is refused when saving.
  *
  * @param parts - The parts.
- * @returns For example `2026-03-07`, `2026--` or `""`.
+ * @returns For example `2026-03-07`, `2026-03`, `2026`, `2026--07` or `""`.
  */
 export function joinDate({ year, month, day }: DateParts): string {
   if (!year && !month && !day) return "";
-  return `${year}-${month.padStart(month ? 2 : 0, "0")}-${day.padStart(day ? 2 : 0, "0")}`;
+  const mm = month.padStart(month ? 2 : 0, "0");
+  const dd = day.padStart(day ? 2 : 0, "0");
+  if (year && !day) return month ? `${year}-${mm}` : year;
+  if (year && month && day) return `${year}-${mm}-${dd}`;
+  return `${year}-${mm}-${dd}`;
+}
+
+/**
+ * Whether a reading date comes before another, compared at the precision both have: a reading
+ * that started on `2026-03-15` and ended in `2026-03` is fine (the same month), and one that
+ * ended in `2025` is not.
+ *
+ * @param a - A date (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`).
+ * @param b - Another one.
+ * @returns `true` when `a` is surely before `b`.
+ */
+export function isDateBefore(a: string, b: string): boolean {
+  const length = Math.min(a.length, b.length);
+  return a.slice(0, length) < b.slice(0, length);
 }
 
 /**

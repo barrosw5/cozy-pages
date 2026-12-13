@@ -5,7 +5,6 @@ import {
   genreShares,
   readingsOf,
   topAuthors,
-  yearMostRead,
   yearsOf,
 } from "./stats";
 
@@ -20,12 +19,11 @@ describe("the demo books", () => {
     expect(months.size).toBeGreaterThanOrEqual(8);
   });
 
-  it("have varied statistics: an author read twice, a favourite, several genres and a busiest year", () => {
+  it("have varied statistics: an author read twice, a favourite, and several genres", () => {
     const authors = topAuthors(readings);
     expect(authors[0]).toEqual({ author: "Jane Austen", count: 2 });
     expect(favoriteBook(books)?.rating).toBe(5);
     expect(genreShares(readings).genres.length).toBeGreaterThanOrEqual(3);
-    expect(yearMostRead(readings)?.year).toBe(2026);
   });
 
   it("keep their wishlist and the books being read, which are not counted", () => {

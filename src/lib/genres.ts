@@ -53,9 +53,10 @@ export function isGenre(value: string): value is Genre {
 
 /** Words that tell a genre, in English and Portuguese, in the order they are tried (specific before general). */
 const KEYWORDS: [Genre, RegExp][] = [
+  // Only explicit or "hot" romance is "lovestory" (shown as "Romance hot"); any other romance is the plain one.
   [
     "lovestory",
-    /fiction.*romance|romance.*fiction|\blove\b|romantic|romance amoroso|romance hot|romance erotico|erotic/,
+    /romance hot|hot|erotic|erotico|spicy|steamy|picante|dark romance/,
   ],
   [
     "historicalFiction",
@@ -64,7 +65,7 @@ const KEYWORDS: [Genre, RegExp][] = [
   ["dystopia", /dystopi|distopi/],
   ["scifi", /science fiction|sci-?fi|ficcao cientifica/],
   ["classic", /classic|classico/],
-  ["novel", /^romances?$|\bnovels?\b/],
+  ["novel", /romance|love|romantic|romantico|amoroso/],
   ["fantasy", /fantasy|fantasia/],
   ["thriller", /thriller|triler|suspense/],
   ["mystery", /mystery|detective|crime|policial|misterio/],

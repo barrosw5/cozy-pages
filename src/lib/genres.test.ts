@@ -21,7 +21,7 @@ describe("genreFor", () => {
   });
 
   it("reads Google Books categories", () => {
-    expect(genreFor("Fiction / Romance / General")).toBe("lovestory");
+    expect(genreFor("Fiction / Romance / General")).toBe("novel");
     expect(genreFor("Fiction / Science Fiction / General")).toBe("scifi");
     expect(genreFor("Fiction / Dystopian")).toBe("dystopia");
     expect(genreFor("Distopia")).toBe("dystopia");
@@ -44,6 +44,17 @@ describe("genreFor", () => {
   it("gives null for text that means no genre", () => {
     expect(genreFor("Miscellaneous")).toBeNull();
     expect(genreFor("")).toBeNull();
+  });
+});
+
+describe("genreFor, plain and hot romance", () => {
+  it("keeps plain romance apart from hot romance (a lookup never tags a romance as hot by itself)", () => {
+    expect(genreFor("Fiction / Romance / Contemporary")).toBe("novel");
+    expect(genreFor("Romance amoroso")).toBe("novel");
+    expect(genreFor("Fiction / Romance / Erotica")).toBe("lovestory");
+    expect(genreFor("Romance hot")).toBe("lovestory");
+    expect(genreFor("Spicy romance")).toBe("lovestory");
+    expect(genreFor("Photography")).toBe("art");
   });
 });
 

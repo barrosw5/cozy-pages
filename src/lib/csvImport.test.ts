@@ -357,10 +357,10 @@ describe("a reading log kept in a spreadsheet", () => {
       (r) => r.input!,
     );
     expect(inputs.map((b) => b.finishedAt)).toEqual([
-      "2023-01-01",
-      "2026-07-01",
-      "2026-09-01",
-      "2026-03-01",
+      "2023",
+      "2026-07",
+      "2026-09",
+      "2026-03",
       undefined,
     ]);
     expect(inputs.map((b) => b.rating)).toEqual([
@@ -413,12 +413,12 @@ describe("a reading log kept in a spreadsheet", () => {
 
 describe("readDate with a month and a year", () => {
   it("reads months by name, by number and a year alone", () => {
-    expect(readDate("julho/2026")).toBe("2026-07-01");
-    expect(readDate("Março 2026")).toBe("2026-03-01");
-    expect(readDate("jan/2025")).toBe("2025-01-01");
-    expect(readDate("Sep 2024")).toBe("2024-09-01");
-    expect(readDate("07/2026")).toBe("2026-07-01");
-    expect(readDate("2023")).toBe("2023-01-01");
+    expect(readDate("julho/2026")).toBe("2026-07");
+    expect(readDate("Março 2026")).toBe("2026-03");
+    expect(readDate("jan/2025")).toBe("2025-01");
+    expect(readDate("Sep 2024")).toBe("2024-09");
+    expect(readDate("07/2026")).toBe("2026-07");
+    expect(readDate("2023")).toBe("2023");
   });
 
   it("refuses what is not a month and a year", () => {

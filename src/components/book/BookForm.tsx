@@ -64,8 +64,8 @@ function Field({
 /**
  * The book form, to add a new book or to edit all the fields of one, for a form
  * whose state lives in the page (the page that adds a book fills it from a lookup).
- * It has only what she keeps of a book (title, authors, collection and number, type, rating,
- * status, notes, and the dates of a book she has read), the cover tucked away, and Save and
+ * It has only what she keeps of a book (title, author, collection and number, type, publisher,
+ * pages, rating, status, notes, and the dates of a book she has read), the cover tucked away, and Save and
  * Cancel always within reach at the bottom.
  * It checks the fields when she saves and says which ones are wrong. It only shows
  * fields and sends the checked data; the rules are in `lib/bookForm`.
@@ -167,6 +167,8 @@ export function BookFields({
               />
               {text("volume", t("fields.volume"), { inputMode: "numeric" })}
             </div>
+            {text("publisher", t("fields.publisher"))}
+            {text("pages", t("fields.pages"), { inputMode: "numeric" })}
           </div>
           <div className="flex flex-col gap-1">
             <p className="font-sans text-sm text-foreground">

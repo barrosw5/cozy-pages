@@ -15,7 +15,7 @@ Tudo o que não está listado fica fechado (`match /{document=**}` com `allow re
 ### `users/{uid}/books/{bookId}` (os livros)
 
 - **Ler e apagar:** só quem tem a sessão com esse `uid` (`isOwner`). Outra pessoa, ou ninguém com sessão, não faz nada. Não há maneira de listar os livros de todos: uma consulta que não passa pelo `uid` é recusada.
-- **Criar e atualizar:** o mesmo dono e o livro tem de passar `isValidBook`: só os campos conhecidos (`hasOnly`), os obrigatórios presentes (`título`, `autores`, `estado`, datas de criação e atualização), tipos e tamanhos certos (título até 300 caracteres, avaliação de 1 a 5, ISBN com 10 ou 13 dígitos, datas `AAAA-MM-DD`, capa que é um endereço `http(s)` ou uma imagem `data:` de até 200 000 caracteres, no máximo 10 géneros e 50 leituras anteriores). Isto mantém a base de dados limpa e impede encher o armazenamento com lixo.
+- **Criar e atualizar:** o mesmo dono e o livro tem de passar `isValidBook`: só os campos conhecidos (`hasOnly`), os obrigatórios presentes (`título`, `autores`, `estado`, datas de criação e atualização), tipos e tamanhos certos (título até 300 caracteres, avaliação de 1 a 5, ISBN com 10 ou 13 dígitos, datas de leitura `AAAA`, `AAAA-MM` ou `AAAA-MM-DD` (só o ano, o mês e o ano, ou o dia), capa que é um endereço `http(s)` ou uma imagem `data:` de até 200 000 caracteres, no máximo 10 géneros e 50 leituras anteriores). Isto mantém a base de dados limpa e impede encher o armazenamento com lixo.
 - **Porquê é seguro:** o `uid` vem do token de sessão, que o cliente não pode forjar. A validação espelha o `zod` de `src/lib/books.ts` (as regras não olham para dentro de listas, por isso cada leitura anterior é validada pelo `zod` na app).
 
 ### `users/{uid}/series/{seriesId}` (as coleções)

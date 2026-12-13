@@ -209,7 +209,7 @@
     "deleteNo": "Keep it",
     "fields": {
       "title": "Title",
-      "authors": "Authors",
+      "authors": "Author",
       "status": "Status",
       "year": "Year of publication",
       "pages": "Pages",
@@ -227,11 +227,11 @@
       "cover": "Cover"
     },
     "hints": {
-      "list": "Separate with commas"
+      "list": "If there are several, separate them with commas"
     },
     "errors": {
       "title": "Write a title (up to 300 characters).",
-      "authors": "Check the authors: up to 20 names.",
+      "authors": "Check the author: up to 20 names.",
       "status": "Choose a status.",
       "year": "Enter a year from 1 to 9999, or leave it empty.",
       "pages": "Enter a whole number from 1 to 100000, or leave it empty.",
@@ -244,8 +244,8 @@
       "coverUrl": "Enter a web address that starts with http:// or https://.",
       "coverImage": "The picture could not be used.",
       "volume": "Enter a whole number from 1 to 999, or leave it empty.",
-      "startedAt": "Enter a valid date.",
-      "finishedAt": "Enter a valid date, not before you started.",
+      "startedAt": "Choose at least the year. A day needs a month too.",
+      "finishedAt": "Choose at least the year, and a date that is not before you started.",
       "currentPage": "Enter a whole number from 1 to 100000, or leave it empty.",
       "review": "The review is too long (up to 5000 characters).",
       "seriesId": "Choose a collection from the list."
@@ -346,7 +346,8 @@
     "date": {
       "day": "Day",
       "month": "Month",
-      "year": "Year"
+      "year": "Year",
+      "hint": "The year alone, or the month and year, is enough."
     },
     "series": {
       "label": "Collection",
@@ -391,8 +392,8 @@
     }
   },
   "Genres": {
-    "novel": "Novel",
-    "lovestory": "Romance",
+    "novel": "Romance",
+    "lovestory": "Spicy romance",
     "fiction": "Fiction",
     "classic": "Classic",
     "fantasy": "Fantasy",
@@ -559,6 +560,11 @@
   },
   "Stats": {
     "title": "Statistics",
+    "thisYear": "In {year}",
+    "booksRead": "{count, plural, one {book read} other {books read}}",
+    "pagesRead": "{count, plural, one {page read} other {pages read}}",
+    "noneThisYear": "You have not finished a book this year yet.",
+    "withoutPages": "{count, plural, one {# book this year has no page count, so it is not in the pages.} other {# books this year have no page count, so they are not in the pages.}}",
     "empty": "There are no finished readings to count yet. When you mark a book as read (and fill in “Finished”), it shows up here.",
     "topAuthors": "Top 5 authors",
     "noAuthors": "There are no authors to count yet.",
@@ -568,14 +574,7 @@
     "genres": "Genres",
     "others": "Others",
     "noGenres": "The books you have read have no genre yet.",
-    "yearMostRead": "Year I read the most",
-    "noYear": "You have not finished a book yet.",
-    "booksInYear": "{count, plural, one {# book} other {# books}}",
-    "calendar": "Days I finished a book",
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
-    "dayRead": "You finished a book on this day",
-    "howWeCount": "Each finished reading counts on the day you finished it; reading a book again counts again. Books to read, being read or on the wishlist do not count.",
+    "howWeCount": "Each finished reading counts in the year you finished it (the year alone is enough); reading a book again counts again. Books to read, being read or on the wishlist do not count.",
     "undated": "{count, plural, one {# read book has no finish date, so it is not counted.} other {# read books have no finish date, so they are not counted.}}"
   },
   "Pwa": {

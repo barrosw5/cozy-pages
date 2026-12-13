@@ -35,18 +35,23 @@ export const BOOK_LIMITS = {
   readings: 50,
 } as const;
 
-/** A calendar day as `YYYY-MM-DD`: kept as text, so it never shifts by a day with the time zone. */
+/**
+ * A reading date, as precise as she knows it: a year (`YYYY`), a month (`YYYY-MM`) or a day
+ * (`YYYY-MM-DD`). Kept as text, so it never shifts by a day with the time zone, and so the
+ * dates sort as text. Each part given must exist (no month 13, no 30 February).
+ */
 export const dateSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}(-\d{2}(-\d{2})?)?$/)
   .refine((text) => {
-    const [year, month, day] = text.split("-").map(Number) as [
+    const [year, month = 1, day = 1] = text.split("-").map(Number) as [
       number,
-      number,
-      number,
+      number?,
+      number?,
     ];
     const date = new Date(Date.UTC(year, month - 1, day));
     return (
+      year >= 1 &&
       date.getUTCFullYear() === year &&
       date.getUTCMonth() === month - 1 &&
       date.getUTCDate() === day

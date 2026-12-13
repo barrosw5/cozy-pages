@@ -358,7 +358,8 @@ function cellText(value: string | undefined): string {
  * (day first, as in Portugal), or a date with a time after it.
  *
  * @param text - The cell.
- * @returns `YYYY-MM-DD`, or `undefined` when it is not a real date.
+ * @returns `YYYY-MM-DD` (or `YYYY-MM` and `YYYY` for a month or a year alone), or `undefined`
+ *   when it is not a real date.
  */
 export function readDate(text: string): string | undefined {
   const match =
@@ -422,19 +423,18 @@ const MONTHS: Record<string, number> = {
 
 /**
  * Reads a date that has no day, as a reading log often does: a month and a
- * year (`julho/2026`, `jul 2026`, `07/2026`) or only a year (`2023`). The day is
- * not known, so the first of the month is used, and for a year alone the first of January:
- * the year (and the month, when it is there) are right, which is what the statistics count.
+ * year (`julho/2026`, `jul 2026`, `07/2026`) or only a year (`2023`). It is kept as
+ * precise as the sheet is: no day is made up.
  *
  * @param text - The cell.
- * @returns `YYYY-MM-DD`, or `undefined` when it is none of those.
+ * @returns `YYYY-MM` or `YYYY`, or `undefined` when it is none of those.
  */
 function readMonthAndYear(text: string): string | undefined {
   const clean = normalizeText(text).replace(/\./g, "");
   const year = /^(\d{4})$/.exec(clean);
   const numeric = /^(\d{1,2})\s*[/-]\s*(\d{4})$/.exec(clean);
   const named = /^([a-z]+)\s*[/ -]\s*(\d{4})$/.exec(clean);
-  let month: number | undefined = 1;
+  let month: number | undefined;
   let yearText: string | undefined;
   if (year) yearText = year[1];
   else if (numeric) {
@@ -444,8 +444,10 @@ function readMonthAndYear(text: string): string | undefined {
     month = MONTHS[named[1]!];
     yearText = named[2];
   }
-  if (!yearText || !month) return undefined;
-  const iso = `${yearText}-${String(month).padStart(2, "0")}-01`;
+  if (!yearText || (!year && !month)) return undefined;
+  const iso = month
+    ? `${yearText}-${String(month).padStart(2, "0")}`
+    : yearText;
   // A year before 1900 or after 2100 is a typo, not a reading date.
   const y = Number(yearText);
   return y >= 1900 && y <= 2100 && dateSchema.safeParse(iso).success
