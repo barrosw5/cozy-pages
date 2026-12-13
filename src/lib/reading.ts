@@ -90,23 +90,24 @@ export function progressPercent(
 }
 
 /**
- * Writes a day for the page's language ("10 Feb 2026"). The day is read as the
- * calendar day it is, in UTC, so it never shifts with the time zone.
+ * Writes a reading date for the page's language, as precise as it is: a day ("10 Feb 2026"),
+ * a month ("Feb 2026") or a year ("2026"). It is read as the calendar date it is, in UTC, so it
+ * never shifts with the time zone.
  *
- * @param iso - A day as `YYYY-MM-DD`.
+ * @param iso - A date as `YYYY-MM-DD`, `YYYY-MM` or `YYYY`.
  * @param locale - The language (`pt` or `en`).
- * @returns The day, written with `Intl`.
+ * @returns The date, written with `Intl`.
  */
 export function formatDay(iso: string, locale: string): string {
   const [year, month, day] = iso.split("-").map(Number) as [
     number,
-    number,
-    number,
+    number?,
+    number?,
   ];
   return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
+    day: day ? "numeric" : undefined,
+    month: month ? "short" : undefined,
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
+  }).format(new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1)));
 }

@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, waitFor } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { bookToFormValues, EMPTY_BOOK_FORM } from "@/lib/bookForm";
 import { sampleBooks } from "../fixtures/books";
@@ -69,12 +69,47 @@ export const SavesABook = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.type(title(canvas), "Ulysses");
     await userEvent.type(
-      canvas.getByRole("textbox", { name: /Autores|Authors/ }),
+      canvas.getByRole("textbox", { name: /^(Autor|Author)$/ }),
       "James Joyce",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onSave).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Ulysses", authors: ["James Joyce"] }),
+    );
+  },
+});
+
+/** The publisher and the number of pages are fields of their own, and a read book can be dated by the year alone. */
+export const SavesPublisherPagesAndAYear = meta.story({
+  tags: ["!dev"],
+  args: { initial: { ...EMPTY_BOOK_FORM, status: "read" } },
+  play: async ({ canvas, args }) => {
+    await userEvent.type(title(canvas), "Ulysses");
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: /^(Editora|Publisher)$/ }),
+      "Relógio d'Água",
+    );
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: /^(Páginas|Pages)$/ }),
+      "730",
+    );
+    const finished = canvas.getByRole("group", {
+      name: /Acabei de ler|Finished reading/,
+    });
+    await userEvent.click(
+      within(finished).getByRole("button", { name: /^(Ano|Year):/ }),
+    );
+    await userEvent.click(
+      await within(finished).findByRole("option", { name: "2024" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Ulysses",
+        publisher: "Relógio d'Água",
+        pageCount: 730,
+        finishedAt: "2024",
+      }),
     );
   },
 });
@@ -91,7 +126,7 @@ export const Cancels = meta.story({
   },
 });
 
-/** Regression: fields the form does not show (ISBN, pages, publisher, synopsis) are kept as they were when she edits and saves. */
+/** Regression: fields the form does not show (ISBN, synopsis), and the ones it does, are kept as they were when she edits and saves. */
 export const KeepsTheHiddenFields = meta.story({
   tags: ["!dev"],
   // The sample covers are local files, which a real cover address would not be.

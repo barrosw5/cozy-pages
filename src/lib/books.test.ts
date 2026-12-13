@@ -270,6 +270,10 @@ describe("reading fields", () => {
       "2026-13-01",
       "5/1/2026",
       "2026-1-5",
+      "2026-00",
+      "2026-13",
+      "2026--05",
+      "26",
       "tomorrow",
     ]) {
       expect(bookInputSchema.safeParse({ title: "X", startedAt }).success).toBe(
@@ -280,6 +284,14 @@ describe("reading fields", () => {
       bookInputSchema.safeParse({ title: "X", startedAt: "2024-02-29" })
         .success,
     ).toBe(true);
+  });
+
+  it("accepts a reading date with only the year, or only the month and the year", () => {
+    for (const finishedAt of ["2024", "2024-02", "2024-12"]) {
+      expect(
+        bookInputSchema.safeParse({ title: "X", finishedAt }).success,
+      ).toBe(true);
+    }
   });
 
   it("refuses a volume or a page that is not a whole number of at least 1, and a bad earlier reading", () => {

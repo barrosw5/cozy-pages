@@ -190,7 +190,8 @@
       "stats": "Mostrar as estatísticas",
       "help": "Mostrar estes atalhos",
       "open": "Atalhos de teclado"
-    }
+    },
+    "genresLink": "Os meus tipos"
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -209,7 +210,7 @@
     "deleteNo": "Manter",
     "fields": {
       "title": "Título",
-      "authors": "Autores",
+      "authors": "Autor",
       "status": "Estado",
       "year": "Ano de publicação",
       "pages": "Páginas",
@@ -227,11 +228,11 @@
       "cover": "Capa"
     },
     "hints": {
-      "list": "Separa com vírgulas"
+      "list": "Se forem vários, separa com vírgulas"
     },
     "errors": {
       "title": "Escreve um título (até 300 caracteres).",
-      "authors": "Verifica os autores: até 20 nomes.",
+      "authors": "Verifica o autor: até 20 nomes.",
       "status": "Escolhe um estado.",
       "year": "Indica um ano de 1 a 9999, ou deixa vazio.",
       "pages": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
@@ -244,8 +245,8 @@
       "coverUrl": "Indica um endereço web que começa por http:// ou https://.",
       "coverImage": "Não foi possível usar a imagem.",
       "volume": "Indica um número inteiro de 1 a 999, ou deixa vazio.",
-      "startedAt": "Indica uma data válida.",
-      "finishedAt": "Indica uma data válida, que não seja antes de começares.",
+      "startedAt": "Escolhe pelo menos o ano. O dia só pode ficar com o mês escolhido.",
+      "finishedAt": "Escolhe pelo menos o ano, e uma data que não seja antes de começares.",
       "currentPage": "Indica um número inteiro de 1 a 100000, ou deixa vazio.",
       "review": "A opinião é demasiado longa (até 5000 caracteres).",
       "seriesId": "Escolhe uma coleção da lista."
@@ -308,7 +309,8 @@
       "genres": "Tipo",
       "genresHint": "Escolhe até 10",
       "genresNone": "Escolher o tipo",
-      "genresPicked": "{count} escolhidos"
+      "genresPicked": "{count} escolhidos",
+      "newGenre": "+ Criar um tipo"
     },
     "finder": {
       "label": "Como procurar o livro",
@@ -346,7 +348,8 @@
     "date": {
       "day": "Dia",
       "month": "Mês",
-      "year": "Ano"
+      "year": "Ano",
+      "hint": "Basta o ano, ou o mês e o ano."
     },
     "series": {
       "label": "Coleção",
@@ -392,7 +395,7 @@
   },
   "Genres": {
     "novel": "Romance",
-    "lovestory": "Romance amoroso",
+    "lovestory": "Romance hot",
     "fiction": "Ficção",
     "classic": "Clássico",
     "fantasy": "Fantasia",
@@ -559,6 +562,11 @@
   },
   "Stats": {
     "title": "Estatísticas",
+    "thisYear": "Em {year}",
+    "booksRead": "{count, plural, one {livro lido} other {livros lidos}}",
+    "pagesRead": "{count, plural, one {página lida} other {páginas lidas}}",
+    "noneThisYear": "Ainda não acabaste nenhum livro este ano.",
+    "withoutPages": "{count, plural, one {# livro deste ano não tem o número de páginas e não entra nas páginas.} other {# livros deste ano não têm o número de páginas e não entram nas páginas.}}",
     "empty": "Ainda não há leituras acabadas para contar. Quando marcas um livro como lido (e preenches «Acabei de ler»), ele aparece aqui.",
     "topAuthors": "Top 5 autores",
     "noAuthors": "Ainda não há autores para contar.",
@@ -568,14 +576,7 @@
     "genres": "Géneros",
     "others": "Outros",
     "noGenres": "Os livros que leste ainda não têm género.",
-    "yearMostRead": "Ano em que mais li",
-    "noYear": "Ainda não acabaste nenhum livro.",
-    "booksInYear": "{count, plural, one {# livro} other {# livros}}",
-    "calendar": "Dias em que acabei um livro",
-    "previousMonth": "Mês anterior",
-    "nextMonth": "Mês seguinte",
-    "dayRead": "Acabaste um livro neste dia",
-    "howWeCount": "Conta cada leitura acabada no dia da data em que a acabaste; reler um livro conta outra vez. Livros por ler, a ler ou na lista de desejos não contam.",
+    "howWeCount": "Conta cada leitura acabada no ano da data em que a acabaste (basta o ano); reler um livro conta outra vez. Livros por ler, a ler ou na lista de desejos não contam.",
     "undated": "{count, plural, one {# livro lido não tem data de fim e por isso não está contado.} other {# livros lidos não têm data de fim e por isso não estão contados.}}"
   },
   "Pwa": {
@@ -592,5 +593,35 @@
   },
   "Ui": {
     "close": "Fechar"
+  },
+  "GenresPage": {
+    "title": "Os meus tipos",
+    "back": "Voltar à biblioteca",
+    "loading": "A carregar os teus tipos…",
+    "intro": "São os tipos que escolhes quando dás um tipo a um livro. Junta os teus, muda o nome aos que já existem e tira os que não usas.",
+    "add": "Criar um tipo",
+    "newName": "Nome do tipo novo",
+    "create": "Criar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "errors": {
+      "empty": "Escreve um nome (até 60 caracteres).",
+      "taken": "Já tens um tipo com esse nome."
+    },
+    "shown": "{count, plural, one {# tipo} other {# tipos}}",
+    "books": "{count, plural, =0 {Nenhum livro} one {# livro} other {# livros}}",
+    "mine": "criado por ti",
+    "renameShort": "Mudar nome",
+    "renameLabel": "Novo nome para {name}",
+    "resetNameShort": "Nome original",
+    "removeShort": "Tirar",
+    "removeTitle": "Tirar «{name}»?",
+    "removeAsk": "{count, plural, =0 {Sai da tua lista. Podes voltar a pô-lo quando quiseres.} one {Sai da tua lista e do # livro que o tem. Podes voltar a pô-lo na lista quando quiseres.} other {Sai da tua lista e dos # livros que o têm. Podes voltar a pô-lo na lista quando quiseres.}}",
+    "removeAskMine": "{count, plural, =0 {É apagado de vez.} one {É apagado de vez e sai do # livro que o tem.} other {É apagado de vez e sai dos # livros que o têm.}}",
+    "removeNo": "Manter",
+    "removeYes": "Tirar",
+    "hidden": "Tipos que tiraste",
+    "hiddenHint": "Não aparecem quando escolhes o tipo de um livro.",
+    "restoreShort": "Voltar a pôr"
   }
 }

@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { rereadPatch, todayIso } from "@/lib/reading";
 import { AccountMenu } from "./AccountMenu";
 import { BackupLink } from "./BackupLink";
+import { GenresLink } from "./GenresLink";
 import { Library } from "./Library";
 
 /**
@@ -112,6 +113,7 @@ export function HomeLibrary() {
             </span>
             <LanguageToggle />
           </div>
+          <GenresLink />
           <BackupLink />
           {/* `?home` keeps the home page from sending a signed-in person straight back here. */}
           <Link href="/?home" className={menuItem}>

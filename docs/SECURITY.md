@@ -15,13 +15,18 @@ Tudo o que não está listado fica fechado (`match /{document=**}` com `allow re
 ### `users/{uid}/books/{bookId}` (os livros)
 
 - **Ler e apagar:** só quem tem a sessão com esse `uid` (`isOwner`). Outra pessoa, ou ninguém com sessão, não faz nada. Não há maneira de listar os livros de todos: uma consulta que não passa pelo `uid` é recusada.
-- **Criar e atualizar:** o mesmo dono e o livro tem de passar `isValidBook`: só os campos conhecidos (`hasOnly`), os obrigatórios presentes (`título`, `autores`, `estado`, datas de criação e atualização), tipos e tamanhos certos (título até 300 caracteres, avaliação de 1 a 5, ISBN com 10 ou 13 dígitos, datas `AAAA-MM-DD`, capa que é um endereço `http(s)` ou uma imagem `data:` de até 200 000 caracteres, no máximo 10 géneros e 50 leituras anteriores). Isto mantém a base de dados limpa e impede encher o armazenamento com lixo.
+- **Criar e atualizar:** o mesmo dono e o livro tem de passar `isValidBook`: só os campos conhecidos (`hasOnly`), os obrigatórios presentes (`título`, `autores`, `estado`, datas de criação e atualização), tipos e tamanhos certos (título até 300 caracteres, avaliação de 1 a 5, ISBN com 10 ou 13 dígitos, datas de leitura `AAAA`, `AAAA-MM` ou `AAAA-MM-DD` (só o ano, o mês e o ano, ou o dia), capa que é um endereço `http(s)` ou uma imagem `data:` de até 200 000 caracteres, no máximo 10 géneros e 50 leituras anteriores). Isto mantém a base de dados limpa e impede encher o armazenamento com lixo.
 - **Porquê é seguro:** o `uid` vem do token de sessão, que o cliente não pode forjar. A validação espelha o `zod` de `src/lib/books.ts` (as regras não olham para dentro de listas, por isso cada leitura anterior é validada pelo `zod` na app).
 
 ### `users/{uid}/series/{seriesId}` (as coleções)
 
 - **Ler e apagar:** só a dona. **Criar e atualizar:** a dona e `isValidSeries` (nome de 1 a 200 caracteres, total de volumes de 1 a 999 se existir, mais nada).
 - **Porquê é seguro:** igual aos livros; nunca é público.
+
+### `users/{uid}/genres/{genreId}` (os tipos dela)
+
+- **Ler e apagar:** só a dona. **Criar e atualizar:** a dona e `isValidGenreSetting`: o id é um tipo da app (só letras) ou um tipo dela (`c-` e 8 a 32 letras e números), só `name` (1 a 60 caracteres), `hidden` (verdadeiro ou falso) e `updatedAt`, e um tipo dela tem sempre nome.
+- **Porquê é seguro:** igual aos livros; nunca é público. A cópia pública da lista de desejos leva só os tipos da app, nunca os nomes que ela escreveu.
 
 ### `shares/{shareId}` (o link da lista de desejos)
 

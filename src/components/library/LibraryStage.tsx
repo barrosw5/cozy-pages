@@ -25,7 +25,10 @@ export function LibraryStage({
   onClose,
   canReorder = false,
   onMoveBook,
+  paused = false,
 }: {
+  /** Whether a sheet covers the shelf, so the 3D picture need not be drawn. */
+  paused?: boolean;
   /** All the books of the shelf, so the scene keeps them all and animates the ones put aside. */
   books: Book[];
   /** The books that match the filter. */
@@ -88,6 +91,7 @@ export function LibraryStage({
                   onHover={setHoverId}
                   canReorder={canReorder && onMoveBook !== undefined}
                   onMove={(id, index) => onMoveBook?.(id, index)}
+                  paused={paused}
                 />
               )}
             </Suspense>

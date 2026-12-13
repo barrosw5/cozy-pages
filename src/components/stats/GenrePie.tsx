@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { isGenre } from "@/lib/genres";
+import { useGenres } from "@/hooks/useGenres";
 import { pieSlices } from "@/lib/pie";
 import type { GenreShare } from "@/lib/stats";
 
@@ -27,11 +27,11 @@ export function GenrePie({
   others: number;
 }) {
   const t = useTranslations("Stats");
-  const names = useTranslations("Genres");
+  const { nameOf } = useGenres();
   const rows = [
     ...genres.map(({ genre, count }) => ({
       key: genre,
-      label: isGenre(genre) ? names(genre) : genre,
+      label: nameOf(genre) ?? genre,
       count,
     })),
     ...(others > 0

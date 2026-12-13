@@ -15,6 +15,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type SyntheticEvent,
 } from "react";
+import { useBackClose } from "./useBackClose";
 
 /** How far (px) a sheet must be pulled down to be let go. */
 const DISMISS_DISTANCE = 120;
@@ -23,8 +24,8 @@ const CLOSE_FALLBACK_MS = 500;
 
 /**
  * The behaviour of a sheet: a dialog that rises from the bottom of the screen and goes back
- * down when it closes. Escape, a click on the dimmed page, the Close button and a swipe down
- * on its top edge (the grabber) all close it the same way: the sheet slides down first and the
+ * down when it closes. Escape, a click on the dimmed page, the Close button, a swipe down
+ * on its top edge (the grabber) and the back button all close it the same way: the sheet slides down first and the
  * page is told afterwards, once, whatever way it was closed. With reduced motion it closes at once.
  *
  * @param onClose - Called once, when the sheet has closed.
@@ -77,6 +78,8 @@ export function useSheet(onClose: () => void): {
   useEffect(() => {
     if (dialog && !dialog.open) dialog.showModal();
   }, [dialog]);
+  // The back button (or gesture) closes the sheet like any other way, instead of leaving the app.
+  useBackClose(true, close);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return {

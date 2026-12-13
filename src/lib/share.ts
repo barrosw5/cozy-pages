@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BOOK_LIMITS, type Book } from "./books";
-import { cleanGenres } from "./genres";
+import { cleanGenres, isGenre } from "./genres";
 
 /** The shortest share id the rules accept (the ones we make are 22 characters, 128 bits). */
 export const SHARE_ID_MIN = 20;
@@ -51,7 +51,8 @@ export const storedCopySchema = publicBookSchema.extend({
  * @returns Only what a visitor may see. Optional facts she does not have are left out.
  */
 export function toPublicBook(book: Book): PublicBook {
-  const genres = cleanGenres(book.genres ?? []);
+  // A visitor only knows the names of the list: the types she made herself stay private.
+  const genres = cleanGenres(book.genres ?? []).filter(isGenre);
   const copy: PublicBook = {
     title: book.title,
     authors: book.authors,

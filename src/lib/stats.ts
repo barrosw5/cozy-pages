@@ -15,7 +15,7 @@ export type FinishedReading = {
   bookId: string;
   title: string;
   authors: string[];
-  /** `YYYY-MM-DD`. */
+  /** `YYYY-MM-DD`, or `YYYY-MM` and `YYYY` when she only knows the month or the year. */
   finishedAt: string;
   rating?: number;
   pageCount?: number;
@@ -136,31 +136,37 @@ export function favoriteBook(books: readonly Book[]): Book | null {
   return best;
 }
 
+/** What she read in one year: how many books, and how many pages. */
+export type YearTotals = {
+  year: number;
+  /** Finished readings in the year (a book read twice counts twice). */
+  books: number;
+  /** The pages of those readings, counting only the books that have a page count. */
+  pages: number;
+  /** How many of those readings have no page count, so are not in `pages`. */
+  withoutPages: number;
+};
+
 /**
- * The year she read the most in.
+ * How many books and pages she finished in a year (the current one, by default).
  *
  * @param readings - Every finished reading.
- * @returns The year and how many readings it has (the latest year on a tie),
- *   or `null` when there are none.
+ * @param year - The year to count, for example 2026.
+ * @returns The totals. A reading counts in the year of its finish date, even when the date is
+ *   only a year or a month and a year.
  */
-export function yearMostRead(
+export function yearTotals(
   readings: readonly FinishedReading[],
-): { year: number; count: number } | null {
-  const counts = new Map<number, number>();
-  for (const reading of readings) {
-    const year = Number(reading.finishedAt.slice(0, 4));
-    counts.set(year, (counts.get(year) ?? 0) + 1);
-  }
-  let best: { year: number; count: number } | null = null;
-  for (const [year, count] of counts) {
-    if (
-      !best ||
-      count > best.count ||
-      (count === best.count && year > best.year)
-    )
-      best = { year, count };
-  }
-  return best;
+  year: number,
+): YearTotals {
+  const prefix = String(year).padStart(4, "0");
+  const inYear = readings.filter((r) => r.finishedAt.slice(0, 4) === prefix);
+  return {
+    year,
+    books: inYear.length,
+    pages: inYear.reduce((sum, r) => sum + (r.pageCount ?? 0), 0),
+    withoutPages: inYear.filter((r) => r.pageCount === undefined).length,
+  };
 }
 
 /** A genre's share of her readings. */
@@ -192,27 +198,4 @@ export function genreShares(
     genres: sorted.slice(0, limit),
     others: sorted.slice(limit).reduce((sum, g) => sum + g.count, 0),
   };
-}
-
-/**
- * The days of a month she finished a book on.
- *
- * @param readings - Every finished reading.
- * @param year - The year, for example 2026.
- * @param month - The month, from 0 (January) to 11.
- * @returns The days of the month (1 to 31), each once, in order.
- */
-export function finishDays(
-  readings: readonly FinishedReading[],
-  year: number,
-  month: number,
-): number[] {
-  const prefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
-  return [
-    ...new Set(
-      readings
-        .filter((reading) => reading.finishedAt.startsWith(prefix))
-        .map((reading) => Number(reading.finishedAt.slice(8, 10))),
-    ),
-  ].sort((a, b) => a - b);
 }

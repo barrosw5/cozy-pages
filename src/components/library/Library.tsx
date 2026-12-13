@@ -25,6 +25,7 @@ import { BookDialog } from "./BookDialog";
 import { BookListSheet } from "./BookListSheet";
 import { LibraryStage } from "./LibraryStage";
 import { ListToolbar } from "./ListToolbar";
+import { useBackClose } from "@/hooks/useBackClose";
 import { SeriesDialog } from "./SeriesDialog";
 import { SeriesProgressPanel } from "./SeriesProgressPanel";
 import { SheetFilterMenu } from "./SheetFilterMenu";
@@ -180,6 +181,9 @@ export function Library({
     if (next === "shelf") setStageBuilt(true);
     setSheet(next);
   };
+  // The list and the statistics are a step away from the shelf: going back returns to the shelf
+  // instead of leaving the app.
+  useBackClose(sheet !== "shelf", () => choose("shelf"));
 
   useEffect(() => {
     if (!wantSearch.current || sheet !== "list") return;
@@ -228,6 +232,10 @@ export function Library({
             onClose={shelf.close}
             canReorder={canReorder}
             onMoveBook={moveBook}
+            // A sheet over the shelf hides it: the shelf stops drawing so the sheet keeps its frames.
+            paused={
+              adding || editingBook !== undefined || helpOpen || editingSeries
+            }
           />
         </div>
       )}

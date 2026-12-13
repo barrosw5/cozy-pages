@@ -108,7 +108,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 - [x] Datas, avaliação, opinião, página atual e notas
 - [x] Releituras e séries (a série é uma coisa própria, com o total, um filtro e os volumes que faltam; o número do volume aparece em baixo na lombada)
-- [x] Página de estatísticas: top 5 autores, livro favorito, géneros, o ano em que mais leu e um calendário dos dias em que acabou um livro
+- [x] Página de estatísticas: os livros e as páginas que leu este ano, top 5 autores, livro favorito e géneros
 
 **Feito quando:** os números batem com uma contagem à mão de uma amostra.
 
@@ -131,7 +131,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 
 ## 14. Acabamento da experiência
 
-- [x] Redesenho a partir dos esboços dela: o ecrã inteiro é a estante 3D, com os botões nos cantos (um menu para escolher o que ver, a conta, as folhas, um botão grande de "adicionar"), três páginas (estante, lista, estatísticas) e só os campos que ela guarda (título, autor, coleção, tipo, avaliação, estado, notas; o ISBN fica escondido)
+- [x] Redesenho a partir dos esboços dela: o ecrã inteiro é a estante 3D, com os botões nos cantos (um menu para escolher o que ver, a conta, as folhas, um botão grande de "adicionar"), três páginas (estante, lista, estatísticas) e só os campos que ela guarda (título, autor, coleção, tipo, editora, páginas, avaliação, estado, notas; o ISBN fica escondido)
 - [x] Telemóvel primeiro: folhas e botão grande de "adicionar" nos cantos, uma lista com capas
 - [x] PC: atalhos de teclado
 - [x] Estados vazios, de carregamento e de erro bem acabados, animações discretas
@@ -141,6 +141,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 ## 15. Lançamento e uso real
 
 - [ ] Instalar no telemóvel dela e deixá-la usar uma ou duas semanas
+- [x] O primeiro feedback dela: "autor" em vez de "autores", editora e páginas no formulário, datas de leitura só com o ano ou com o mês e o ano, os livros e as páginas deste ano em vez do calendário e do ano em que mais leu, "Romance hot" à parte do romance normal, os tipos dela (criar, mudar o nome, tirar e voltar a pôr), o botão de voltar fecha o que está aberto em vez de sair da app, e animações mais fluidas (folhas, menus e páginas medidos a 60 fps; a estante 3D deixa de desenhar por trás de uma folha e desenha menos píxeis num aparelho lento)
 - [ ] Corrigir os 3 maiores problemas
 - [ ] Domínio próprio (se quiseres) e uma nota de privacidade
 - [ ] README com capturas de ecrã

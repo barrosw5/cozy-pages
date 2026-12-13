@@ -44,6 +44,26 @@ export const genreSchema = z.enum(GENRES);
 export type Genre = z.infer<typeof genreSchema>;
 
 /**
+ * A type she made herself: `c-` and a random id (see `genreCatalog.ts`). Its name is hers, kept
+ * with her settings, so it is the same in both languages.
+ */
+export const customGenreIdSchema = z.string().regex(/^c-[a-z0-9]{8,32}$/);
+
+/** A type a book can have: one of the list, or one she made. */
+export const genreIdSchema = z.union([genreSchema, customGenreIdSchema]);
+export type GenreId = z.infer<typeof genreIdSchema>;
+
+/**
+ * Whether a saved genre is one she made herself.
+ *
+ * @param value - A saved genre.
+ * @returns `true` for an id like `c-1a2b3c4d`.
+ */
+export function isCustomGenreId(value: string): boolean {
+  return customGenreIdSchema.safeParse(value).success;
+}
+
+/**
  * Whether a saved genre is one of the list. Books saved before the list existed
  * may hold free text, which is still shown as it is.
  */
@@ -53,9 +73,10 @@ export function isGenre(value: string): value is Genre {
 
 /** Words that tell a genre, in English and Portuguese, in the order they are tried (specific before general). */
 const KEYWORDS: [Genre, RegExp][] = [
+  // Only explicit or "hot" romance is "lovestory" (shown as "Romance hot"); any other romance is the plain one.
   [
     "lovestory",
-    /fiction.*romance|romance.*fiction|\blove\b|romantic|romance amoroso|romance hot|romance erotico|erotic/,
+    /romance hot|hot|erotic|erotico|spicy|steamy|picante|dark romance/,
   ],
   [
     "historicalFiction",
@@ -64,7 +85,7 @@ const KEYWORDS: [Genre, RegExp][] = [
   ["dystopia", /dystopi|distopi/],
   ["scifi", /science fiction|sci-?fi|ficcao cientifica/],
   ["classic", /classic|classico/],
-  ["novel", /^romances?$|\bnovels?\b/],
+  ["novel", /romance|love|romantic|romantico|amoroso/],
   ["fantasy", /fantasy|fantasia/],
   ["thriller", /thriller|triler|suspense/],
   ["mystery", /mystery|detective|crime|policial|misterio/],
@@ -98,10 +119,11 @@ const KEYWORDS: [Genre, RegExp][] = [
  * Books, or free text saved before the list existed).
  *
  * @param text - For example `"Fiction / Romance / General"` or `"Clássico"`.
- * @returns The genre, or `null` if the text matches none of them.
+ * @returns The genre, or `null` if the text matches none of them. A type she made herself
+ *   (`c-…`) stays as it is.
  */
-export function genreFor(text: string): Genre | null {
-  if (isGenre(text)) return text;
+export function genreFor(text: string): GenreId | null {
+  if (isGenre(text) || isCustomGenreId(text)) return text;
   const normalized = normalizeText(text);
   return KEYWORDS.find(([, pattern]) => pattern.test(normalized))?.[0] ?? null;
 }
@@ -113,8 +135,8 @@ export function genreFor(text: string): Genre | null {
  * @param max - How many genres at most (3 by default, so a lookup does not tag a book with everything).
  * @returns The genres found, in the order of the texts.
  */
-export function genresFor(texts: readonly string[], max = 3): Genre[] {
-  const found: Genre[] = [];
+export function genresFor(texts: readonly string[], max = 3): GenreId[] {
+  const found: GenreId[] = [];
   for (const text of texts) {
     const genre = genreFor(text);
     if (genre && !found.includes(genre)) found.push(genre);
@@ -129,8 +151,8 @@ export function genresFor(texts: readonly string[], max = 3): Genre[] {
  *
  * @param texts - Genre texts of any kind.
  * @param max - How many at most (10, the most a book can have).
- * @returns The genres of the list, each once.
+ * @returns The genres of the list and the ones she made, each once.
  */
-export function cleanGenres(texts: readonly string[], max = 10): Genre[] {
+export function cleanGenres(texts: readonly string[], max = 10): GenreId[] {
   return genresFor(texts, max);
 }

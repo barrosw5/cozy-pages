@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useBackClose } from "./useBackClose";
 
 /**
  * The behaviour of a dropdown list (the "listbox" pattern): it opens and
  * closes, one option is the active one while the arrow keys move through the
- * list, and Escape or a click outside closes it and puts focus back on the
- * button.
+ * list, and Escape, a click outside or the back button closes it (Escape also puts focus back
+ * on the button).
  *
  * @param optionCount - How many options the list has.
  * @param onChoose - Called with the index of the option chosen (by click, Enter or Space).
@@ -37,6 +38,7 @@ export function useDropdown(
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const id = useId();
   const listId = `${id}-list`;
+  useBackClose(open, () => setOpen(false));
 
   // A click outside closes the list.
   useEffect(() => {

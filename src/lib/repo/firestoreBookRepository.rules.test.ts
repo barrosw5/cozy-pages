@@ -146,9 +146,17 @@ describe("what a book may contain", () => {
     );
   });
 
+  it("accepts a reading date with only the year, or only the month and the year", async () => {
+    await assertSucceeds(
+      create({ ...validBook, startedAt: "2026", finishedAt: "2026-03" }),
+    );
+  });
+
   it("rejects bad reading data: a date that is not a date, a volume of 0, a page of 0, too many readings", async () => {
     await assertFails(create({ ...validBook, startedAt: "05/01/2026" }));
     await assertFails(create({ ...validBook, finishedAt: 20260105 }));
+    await assertFails(create({ ...validBook, finishedAt: "2026-3" }));
+    await assertFails(create({ ...validBook, finishedAt: "2026--05" }));
     await assertFails(create({ ...validBook, volume: 0 }));
     await assertFails(create({ ...validBook, volume: 1.5 }));
     await assertFails(create({ ...validBook, currentPage: 0 }));

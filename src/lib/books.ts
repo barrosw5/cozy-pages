@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { genreSchema } from "./genres";
+import { genreIdSchema } from "./genres";
 
 /** Where a book is in the person's life: wanted, owned, being read, or finished. */
 export const bookStatusSchema = z.enum([
@@ -35,18 +35,23 @@ export const BOOK_LIMITS = {
   readings: 50,
 } as const;
 
-/** A calendar day as `YYYY-MM-DD`: kept as text, so it never shifts by a day with the time zone. */
+/**
+ * A reading date, as precise as she knows it: a year (`YYYY`), a month (`YYYY-MM`) or a day
+ * (`YYYY-MM-DD`). Kept as text, so it never shifts by a day with the time zone, and so the
+ * dates sort as text. Each part given must exist (no month 13, no 30 February).
+ */
 export const dateSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}(-\d{2}(-\d{2})?)?$/)
   .refine((text) => {
-    const [year, month, day] = text.split("-").map(Number) as [
+    const [year, month = 1, day = 1] = text.split("-").map(Number) as [
       number,
-      number,
-      number,
+      number?,
+      number?,
     ];
     const date = new Date(Date.UTC(year, month - 1, day));
     return (
+      year >= 1 &&
       date.getUTCFullYear() === year &&
       date.getUTCMonth() === month - 1 &&
       date.getUTCDate() === day
@@ -107,8 +112,9 @@ const bookFields = {
   previousReadings: z.array(readingSchema).max(BOOK_LIMITS.readings).optional(),
   // Where the book stands in her own order (smaller first). Without it, the book sorts by when it was added.
   position: z.number().finite().optional(),
-  // Chosen from the fixed list in `genres.ts` (a dropdown), so one genre is never written two ways.
-  genres: z.array(genreSchema).max(BOOK_LIMITS.genres).optional(),
+  // Chosen from a list (a dropdown), so one genre is never written two ways: the list in `genres.ts`
+  // and the types she made herself (`genreCatalog.ts`).
+  genres: z.array(genreIdSchema).max(BOOK_LIMITS.genres).optional(),
   // The cover image, and the colour taken from it once (so the spine is right even offline).
   coverUrl: z
     .url({ protocol: /^https?$/ })

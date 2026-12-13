@@ -13,10 +13,12 @@ import {
 
 /**
  * A date as three choices, always in the same order (day, month, year), whatever
- * the phone's own date format is. A day that a month does not have is not offered,
- * and the day moves to the month's last day when the month changes. It holds the date as
- * text (`YYYY-MM-DD`, with the parts not chosen yet left empty), so a half-filled date is
- * kept and shown, and refused when saving.
+ * the phone's own date format is. Only the year is needed: the year alone, or the month
+ * and the year, is a whole date, for when she does not remember the day. A day that a month
+ * does not have is not offered, and the day moves to the month's last day when the month
+ * changes. It holds the date as text (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`; a date with no year,
+ * or a day with no month, keeps its missing parts empty), so a half-filled date is kept and
+ * shown, and refused when saving.
  */
 export function DateField({
   label,
@@ -103,15 +105,13 @@ export function DateField({
           years.map((year) => ({ value: String(year), label: String(year) })),
         )}
       </div>
-      {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="font-sans text-sm text-danger"
-        >
-          {error}
-        </p>
-      )}
+      <p
+        id={`${id}-message`}
+        role={error ? "alert" : undefined}
+        className={`font-sans text-sm ${error ? "text-danger" : "text-muted"}`}
+      >
+        {error ?? t("hint")}
+      </p>
     </fieldset>
   );
 }
