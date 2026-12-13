@@ -52,51 +52,57 @@ export function GenrePicker({
   ];
   const names = chosen.map(nameOf).filter((name) => name !== null);
 
+  // Two pieces for the form's grid: the choice in its cell, and the new type on a whole row under it.
   return (
-    <div className="flex flex-col gap-1" data-field="genres">
-      <p className="font-sans text-sm text-foreground">{t("genres")}</p>
-      <Dropdown
-        variant="field"
-        placeholder={t("genresNone")}
-        label={t("genres")}
-        summary={
-          names.length === 0
-            ? ""
-            : names.length <= 2
-              ? names.join(", ")
-              : t("genresPicked", { count: names.length })
-        }
-        multiple
-        options={offered.map((option) => ({
-          ...option,
-          selected: chosen.includes(option.value),
-        }))}
-        onChoose={toggle}
-      />
-      <p
-        role={invalid ? "alert" : undefined}
-        className={`font-sans text-sm ${invalid ? "text-danger" : "text-muted"}`}
-      >
-        {t("genresHint", { max: BOOK_LIMITS.genres })}
-      </p>
-      {actions &&
-        (added.open ? (
-          <NewGenreField
-            name={added.name}
-            error={added.error}
-            onChange={added.change}
-            onSave={added.save}
-            onCancel={added.cancel}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={added.start}
-            className={`${buttonStyles.quiet} self-start px-2`}
-          >
-            {t("newGenre")}
-          </button>
-        ))}
-    </div>
+    <>
+      <div className="flex flex-col gap-1" data-field="genres">
+        <p className="font-sans text-sm text-foreground">{t("genres")}</p>
+        <Dropdown
+          variant="field"
+          placeholder={t("genresNone")}
+          label={t("genres")}
+          summary={
+            names.length === 0
+              ? ""
+              : names.length <= 2
+                ? names.join(", ")
+                : t("genresPicked", { count: names.length })
+          }
+          multiple
+          options={offered.map((option) => ({
+            ...option,
+            selected: chosen.includes(option.value),
+          }))}
+          onChoose={toggle}
+        />
+        <p
+          role={invalid ? "alert" : undefined}
+          className={`font-sans text-sm ${invalid ? "text-danger" : "text-muted"}`}
+        >
+          {t("genresHint", { max: BOOK_LIMITS.genres })}
+        </p>
+      </div>
+      {actions && (
+        <div className="col-span-full flex flex-col">
+          {added.open ? (
+            <NewGenreField
+              name={added.name}
+              error={added.error}
+              onChange={added.change}
+              onSave={added.save}
+              onCancel={added.cancel}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={added.start}
+              className={`${buttonStyles.quiet} self-start px-2`}
+            >
+              {t("newGenre")}
+            </button>
+          )}
+        </div>
+      )}
+    </>
   );
 }

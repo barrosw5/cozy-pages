@@ -13,10 +13,11 @@ const meta = preview.meta({
     ),
   ],
   args: {
+    // Her own type: its name is hers, the same in both languages.
     option: {
-      id: "poetry",
-      name: "Poesia",
-      custom: false,
+      id: "c-poetry00",
+      name: "Poesia visual",
+      custom: true,
       renamed: false,
       hidden: false,
     },
@@ -32,10 +33,10 @@ const meta = preview.meta({
   },
 });
 
-/** A type of the app: its books, and rename and remove. */
+/** A type: its books, and rename and remove. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByText(/Poesia/)[0]).toBeVisible();
+    await expect(canvas.getAllByText(/Poesia visual/)[0]).toBeVisible();
     await expect(canvas.getAllByRole("button")).toHaveLength(2);
   },
 });
@@ -75,9 +76,9 @@ export const Mine = meta.story({
 
 /** Being renamed: the row is the name field. */
 export const Renaming = meta.story({
-  args: { editing: { name: "Poesia", error: null } },
+  args: { editing: { name: "Poesia visual", error: null } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox")).toHaveValue("Poesia");
+    await expect(canvas.getByRole("textbox")).toHaveValue("Poesia visual");
   },
 });
 

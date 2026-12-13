@@ -87,6 +87,13 @@ export function createBackStack(
     const event = popstate as PopStateEvent;
     if (ownBacks > 0) {
       ownBacks -= 1;
+      // Two layers closed at once (a question, then the sheet under it): the entry below was
+      // left too, so the back goes on until it reaches an entry that still has a layer.
+      const landed = layerOf(event.state);
+      if (landed && !layers.some((l) => l.id === landed)) {
+        ownBacks += 1;
+        host.history.back();
+      }
       return;
     }
     const target = layerOf(event.state);

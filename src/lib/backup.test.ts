@@ -8,6 +8,7 @@ import {
 } from "./backup";
 import type { Book } from "./books";
 import { parseCsv } from "./csv";
+import { planImport, readTable } from "./csvImport";
 
 const book = (id: string, extra: Partial<Book> = {}): Book => ({
   id,
@@ -147,6 +148,21 @@ describe("exportBackup and readBackup", () => {
     expect(
       readBackup(`{"format":"${BACKUP_FORMAT}","version":2,"books":[]}`),
     ).toEqual({ ok: false, reason: "newer" });
+  });
+});
+
+describe("a CSV export imported back", () => {
+  it("keeps a reading date with only the year, or only the month and the year", () => {
+    const text = exportCsv([
+      book("1", { status: "read", startedAt: "2024", finishedAt: "2024-03" }),
+    ]);
+    const read = readTable(text);
+    if (!read.ok) throw new Error(read.reason);
+    const [row] = planImport(read.table, read.table.columns, []).rows;
+    expect(row?.input).toMatchObject({
+      startedAt: "2024",
+      finishedAt: "2024-03",
+    });
   });
 });
 

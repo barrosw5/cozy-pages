@@ -93,3 +93,48 @@ test.describe("the back button", () => {
     await expect(page).not.toHaveURL(/\/pt\/library$/);
   });
 });
+
+test.describe("the back button after the page changes", () => {
+  test("after deleting a book from its sheet in the list, one back returns to the shelf", async ({
+    page,
+  }) => {
+    await signIn(page, library);
+    await goToSheet(page, "list");
+    await page.getByRole("button", { name: /Livro Um/ }).click();
+    await page
+      .getByRole("dialog", { name: "Livro Um" })
+      .getByRole("button", { name: t("Library.editBook") })
+      .click();
+    const edit = sheet(page, t("Book.editTitle", { title: "Livro Um" }));
+    await edit.getByRole("button", { name: t("Book.delete") }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: t("Book.deleteYes") })
+      .click();
+    await expect(edit).toHaveCount(0);
+    await page.goBack();
+    await expect(
+      page.getByRole("tab", { name: t("Library.sheets.shelf") }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/\/pt\/library$/);
+  });
+
+  test("the browser's back on the page of her types returns to the library", async ({
+    page,
+  }) => {
+    await signIn(page, library);
+    await page
+      .getByRole("button", { name: t("Library.account.label") })
+      .click();
+    await page.getByRole("link", { name: t("Library.genresLink") }).click();
+    await expect(page).toHaveURL(/\/pt\/library\/types$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/pt\/library$/);
+    await expect(
+      page.getByRole("tab", { name: t("Library.sheets.shelf") }),
+    ).toBeVisible();
+    // The entry the menu left is skipped: one more back leaves the library.
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/pt\/library$/);
+  });
+});

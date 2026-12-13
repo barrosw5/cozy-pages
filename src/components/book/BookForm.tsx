@@ -159,7 +159,8 @@ export function BookFields({
               }}
             />
             {text("authors", t("fields.authors"), { hint: t("hints.list") })}
-            <div className="grid grid-cols-2 gap-4">
+            {/* Dense: the number fills the cell beside the type, and a new type gets the row under both. */}
+            <div className="grid grid-flow-row-dense grid-cols-2 gap-x-4 gap-y-1">
               <GenrePicker
                 value={form.values.genres}
                 invalid={form.errors.genres === true}

@@ -134,7 +134,7 @@ Um só ritmo: `ease-open` e `duration-(--duration-open)` (300 ms). Usa-se para a
   - Os livros lidos sem data de fim não têm dia: não entram, mas a página diz quantos são, para ela poder acertar a conta. Os livros de demonstração não têm datas, por isso não contam.
 
 - **Botão de voltar** (`src/lib/backStack.ts`, `useBackClose`): o que abre por cima da página (uma folha, um diálogo, um menu, o livro aberto na estante, a lista e as estatísticas) junta uma entrada ao histórico no mesmo endereço. Voltar (o botão, o gesto do telemóvel) fecha o de cima em vez de sair da app; fechar de outra forma tira essa entrada, por isso o voltar seguinte faz o que se espera. Se fechou porque ela seguiu um link, a entrada fica e é saltada depois (tirá-la desfazia a navegação).
-- **60 fps:** as animações só mexem em `transform` e `opacity` (nada de `width`, `height`, `top` nem sombras animadas), a inclinação dos cartões mede e mexe uma vez por frame, e a estante 3D só desenha quando algo muda (`frameloop="demand"`), com menos píxeis nos telemóveis.
+- **60 fps:** as animações só mexem em `transform` e `opacity` (nada de `width`, `height`, `top` nem sombras animadas), e a inclinação dos cartões mede e mexe uma vez por frame. A estante 3D só desenha quando algo muda (`frameloop="demand"`), não desenha nada enquanto uma folha a tapa, desenha menos píxeis nos telemóveis e, se os frames de um movimento passarem de 20 ms, baixa a resolução um passo de cada vez (`src/lib/adaptiveDpr.ts`). Medido no Chromium com o CPU 4× mais lento: menus, lista e estatísticas a 16,7 ms por frame (p95 16,8 ms); o 3D só se mede a sério num aparelho com placa gráfica.
 
 ## Interface: botões, avisos, datas e partilha
 

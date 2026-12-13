@@ -421,6 +421,12 @@ describe("readDate with a month and a year", () => {
     expect(readDate("2023")).toBe("2023");
   });
 
+  it("reads a month written year first, as the app's own export writes it", () => {
+    expect(readDate("2024-03")).toBe("2024-03");
+    expect(readDate("2024/3")).toBe("2024-03");
+    expect(readDate("2024-13")).toBeUndefined();
+  });
+
   it("refuses what is not a month and a year", () => {
     expect(readDate("foo/2026")).toBeUndefined();
     expect(readDate("13/2026")).toBeUndefined();

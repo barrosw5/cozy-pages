@@ -423,7 +423,7 @@ const MONTHS: Record<string, number> = {
 
 /**
  * Reads a date that has no day, as a reading log often does: a month and a
- * year (`julho/2026`, `jul 2026`, `07/2026`) or only a year (`2023`). It is kept as
+ * year (`julho/2026`, `jul 2026`, `07/2026`, `2026-07`) or only a year (`2023`). It is kept as
  * precise as the sheet is: no day is made up.
  *
  * @param text - The cell.
@@ -433,11 +433,16 @@ function readMonthAndYear(text: string): string | undefined {
   const clean = normalizeText(text).replace(/\./g, "");
   const year = /^(\d{4})$/.exec(clean);
   const numeric = /^(\d{1,2})\s*[/-]\s*(\d{4})$/.exec(clean);
+  // Year first (`2024-03`), as the app's own export writes a month with no day.
+  const yearFirst = /^(\d{4})\s*[/-]\s*(\d{1,2})$/.exec(clean);
   const named = /^([a-z]+)\s*[/ -]\s*(\d{4})$/.exec(clean);
   let month: number | undefined;
   let yearText: string | undefined;
   if (year) yearText = year[1];
-  else if (numeric) {
+  else if (yearFirst) {
+    month = Number(yearFirst[2]);
+    yearText = yearFirst[1];
+  } else if (numeric) {
     month = Number(numeric[1]);
     yearText = numeric[2];
   } else if (named) {

@@ -72,3 +72,6 @@ export function useGenresPage() {
     },
   };
 }
+
+/** What the page of her types shows, and the functions it calls (see `useGenresPage`). */
+export type GenresPageState = ReturnType<typeof useGenresPage>;

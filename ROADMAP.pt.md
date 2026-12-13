@@ -141,7 +141,7 @@ As regras do projeto estão no [CLAUDE.md](CLAUDE.md).
 ## 15. Lançamento e uso real
 
 - [ ] Instalar no telemóvel dela e deixá-la usar uma ou duas semanas
-- [x] O primeiro feedback dela: "autor" em vez de "autores", editora e páginas no formulário, datas de leitura só com o ano ou com o mês e o ano, os livros e as páginas deste ano em vez do calendário e do ano em que mais leu, "Romance hot" à parte do romance normal, os tipos dela (criar, mudar o nome, tirar e voltar a pôr), o botão de voltar fecha o que está aberto em vez de sair da app, e animações que mantêm os 60 fps
+- [x] O primeiro feedback dela: "autor" em vez de "autores", editora e páginas no formulário, datas de leitura só com o ano ou com o mês e o ano, os livros e as páginas deste ano em vez do calendário e do ano em que mais leu, "Romance hot" à parte do romance normal, os tipos dela (criar, mudar o nome, tirar e voltar a pôr), o botão de voltar fecha o que está aberto em vez de sair da app, e animações mais fluidas (folhas, menus e páginas medidos a 60 fps; a estante 3D deixa de desenhar por trás de uma folha e desenha menos píxeis num aparelho lento)
 - [ ] Corrigir os 3 maiores problemas
 - [ ] Domínio próprio (se quiseres) e uma nota de privacidade
 - [ ] README com capturas de ecrã

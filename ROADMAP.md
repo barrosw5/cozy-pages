@@ -139,7 +139,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 15. Launch and real use
 
 - [ ] Install it on her phone and let her use it for a week or two
-- [x] Her first feedback: "author" instead of "authors", publisher and pages in the form, reading dates with only the year or the month and year, this year's books and pages instead of the calendar and the busiest year, "Romance hot" apart from plain romance, her own types (make, rename, remove and bring back), the back button closes what is open instead of leaving the app, and animations that keep 60 fps
+- [x] Her first feedback: "author" instead of "authors", publisher and pages in the form, reading dates with only the year or the month and year, this year's books and pages instead of the calendar and the busiest year, "Romance hot" apart from plain romance, her own types (make, rename, remove and bring back), the back button closes what is open instead of leaving the app, and smoother animations (sheets, menus and pages measured at 60 fps; the 3D shelf stops drawing behind a sheet and draws fewer pixels on a slow device)
 - [ ] Fix the 3 biggest problems
 - [ ] A custom domain (if you want one) and a privacy note
 - [ ] README with screenshots

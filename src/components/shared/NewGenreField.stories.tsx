@@ -36,13 +36,9 @@ export const Taken = meta.story({
   },
 });
 
-/** Renaming a type: its own label and a Save button. */
+/** Renaming a type: the field starts with its name. */
 export const Renaming = meta.story({
-  args: {
-    name: "Romance hot",
-    label: "Novo nome para Romance hot",
-    saveLabel: "Guardar",
-  },
+  args: { name: "Romance hot" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox")).toHaveValue("Romance hot");
   },

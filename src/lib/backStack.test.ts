@@ -153,6 +153,23 @@ describe("the back stack", () => {
     expect(browser.index).toBe(0);
   });
 
+  it("takes away every entry when two layers close at once, top first", () => {
+    const browser = fakeBrowser();
+    const stack = createBackStack(browser.host, "t");
+    const closed: string[] = [];
+    stack.push(() => closed.push("list"));
+    const releaseSheet = stack.push(() => closed.push("sheet"));
+    const releaseAsk = stack.push(() => closed.push("ask"));
+    // She confirms a delete: the question closes, then the sheet of the deleted book.
+    releaseAsk();
+    releaseSheet();
+    browser.settle();
+    expect(browser.index).toBe(1);
+    browser.pressBack();
+    expect(closed).toEqual(["list"]);
+    expect(browser.index).toBe(0);
+  });
+
   it("does nothing more when the layer that went back releases itself", () => {
     const browser = fakeBrowser();
     const stack = createBackStack(browser.host, "t");
