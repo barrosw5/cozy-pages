@@ -281,6 +281,20 @@ html {
   scroll-behavior: smooth;
 }
 
+/*
+ * While a sheet is open, pulling down puts it away (see `useSheet`), never refreshes the page:
+ * the page does not bounce or refresh, and a scroll inside the sheet stops at its own top instead
+ * of carrying on to the page.
+ */
+html:has(dialog[open]),
+html:has(dialog[open]) body {
+  overscroll-behavior-y: none;
+}
+dialog[open],
+dialog[open] * {
+  overscroll-behavior-y: contain;
+}
+
 /* Motion is optional: with the system setting on, everything arrives and changes at once (never in a loop). */
 @media (prefers-reduced-motion: reduce) {
   :root {
