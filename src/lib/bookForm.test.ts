@@ -274,7 +274,11 @@ describe("reading fields in the form", () => {
       finishedAt: "2026-03",
     });
     expect(parsed.ok && parsed.value.finishedAt).toBe("2026-03");
-    const yearOnly = parseBookForm({ ...filled, startedAt: "", finishedAt: "2024" });
+    const yearOnly = parseBookForm({
+      ...filled,
+      startedAt: "",
+      finishedAt: "2024",
+    });
     expect(yearOnly.ok && yearOnly.value.finishedAt).toBe("2024");
   });
 

@@ -23,6 +23,11 @@ Tudo o que não está listado fica fechado (`match /{document=**}` com `allow re
 - **Ler e apagar:** só a dona. **Criar e atualizar:** a dona e `isValidSeries` (nome de 1 a 200 caracteres, total de volumes de 1 a 999 se existir, mais nada).
 - **Porquê é seguro:** igual aos livros; nunca é público.
 
+### `users/{uid}/genres/{genreId}` (os tipos dela)
+
+- **Ler e apagar:** só a dona. **Criar e atualizar:** a dona e `isValidGenreSetting`: o id é um tipo da app (só letras) ou um tipo dela (`c-` e 8 a 32 letras e números), só `name` (1 a 60 caracteres), `hidden` (verdadeiro ou falso) e `updatedAt`, e um tipo dela tem sempre nome.
+- **Porquê é seguro:** igual aos livros; nunca é público. A cópia pública da lista de desejos leva só os tipos da app, nunca os nomes que ela escreveu.
+
 ### `shares/{shareId}` (o link da lista de desejos)
 
 - **`get` (ler um link que se conhece): qualquer pessoa**, mesmo sem conta. O segredo é o próprio id (22 caracteres de 128 bits aleatórios do `crypto`): quem tem o link vê, quem não tem não o adivinha. Este documento só guarda `{ ownerUid, createdAt }`, nada de livros.

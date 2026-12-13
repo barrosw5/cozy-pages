@@ -22,12 +22,12 @@ const settings: GenreSetting[] = [
 
 describe("parseGenreSetting", () => {
   it("reads a renamed or hidden type of the list and a type of her own", () => {
-    expect(parseGenreSetting("novel", { name: "Romance", updatedAt: 1 })).toEqual(
-      { id: "novel", name: "Romance" },
-    );
-    expect(parseGenreSetting("cooking", { hidden: true, updatedAt: 1 })).toEqual(
-      { id: "cooking", hidden: true },
-    );
+    expect(
+      parseGenreSetting("novel", { name: "Romance", updatedAt: 1 }),
+    ).toEqual({ id: "novel", name: "Romance" });
+    expect(
+      parseGenreSetting("cooking", { hidden: true, updatedAt: 1 }),
+    ).toEqual({ id: "cooking", hidden: true });
     expect(
       parseGenreSetting("c-12345678", { name: "Zines", updatedAt: 1 }),
     ).toEqual({ id: "c-12345678", name: "Zines" });
@@ -37,7 +37,9 @@ describe("parseGenreSetting", () => {
     expect(parseGenreSetting("swamp", { updatedAt: 1 })).toBeNull();
     expect(parseGenreSetting("c-12345678", { updatedAt: 1 })).toBeNull();
     expect(parseGenreSetting("novel", { name: "", updatedAt: 1 })).toBeNull();
-    expect(parseGenreSetting("novel", { hidden: "yes", updatedAt: 1 })).toBeNull();
+    expect(
+      parseGenreSetting("novel", { hidden: "yes", updatedAt: 1 }),
+    ).toBeNull();
     expect(parseGenreSetting("novel", null)).toBeNull();
   });
 });

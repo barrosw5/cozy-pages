@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useBackClose } from "@/hooks/useBackClose";
 import { buttonStyles } from "./buttonStyles";
 
 /**
  * A small alert in the middle of the screen that asks before something that cannot be undone. The safe
- * answer ("Keep it") comes first and has the focus; the destructive one is red. Escape and a click
- * on the dimmed page answer "no". It opens above whatever is open (a sheet too).
+ * answer ("Keep it") comes first and has the focus; the destructive one is red. Escape, a click
+ * on the dimmed page and the back button answer "no". It opens above whatever is open (a sheet too).
  */
 export function ConfirmDialog({
   title,
@@ -28,6 +29,8 @@ export function ConfirmDialog({
     const element = dialog.current;
     if (element && !element.open) element.showModal();
   }, []);
+  // Going back answers "no", like Escape.
+  useBackClose(true, onCancel);
 
   return (
     <dialog

@@ -95,15 +95,13 @@ export function genreCatalog(
   });
   const custom = settings
     .filter((setting) => isCustomGenreId(setting.id) && setting.name)
-    .map(
-      (setting): GenreOption => ({
-        id: setting.id,
-        name: setting.name!,
-        custom: true,
-        renamed: false,
-        hidden: false,
-      }),
-    )
+    .map((setting): GenreOption => ({
+      id: setting.id,
+      name: setting.name!,
+      custom: true,
+      renamed: false,
+      hidden: false,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
   return [...builtins, ...custom];
 }
@@ -169,7 +167,10 @@ export function isGenreNameTaken(
 export function newCustomGenreId(
   random: () => string = () => crypto.randomUUID(),
 ): string {
-  return `c-${random().replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 16)}`;
+  return `c-${random()
+    .replace(/[^a-z0-9]/gi, "")
+    .toLowerCase()
+    .slice(0, 16)}`;
 }
 
 /**

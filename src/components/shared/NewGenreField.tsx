@@ -69,7 +69,11 @@ export function NewGenreField({
         </button>
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="font-sans text-sm text-danger">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="font-sans text-sm text-danger"
+        >
           {t(`errors.${error}`)}
         </p>
       )}

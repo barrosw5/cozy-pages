@@ -74,9 +74,13 @@ export const Statistics = meta.story({
     await expect(
       canvas.getByRole("heading", { name: /favorito|favourite/i }),
     ).toBeVisible();
-    // The year with the most readings (2026 has three).
-    await expect(canvas.getByText("2026", { selector: "span" })).toBeVisible();
-    await expect(canvas.getByRole("table")).toBeVisible();
+    // This year's books and pages; the calendar is gone.
+    await expect(
+      canvas.getByRole("heading", {
+        name: new RegExp(String(new Date().getFullYear())),
+      }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
   },
 });
 

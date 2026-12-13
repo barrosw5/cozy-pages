@@ -43,7 +43,9 @@ export const Many = meta.story({
 /** Signed out (the demo): the list of the app, and no way to make a type. */
 export const ListOfTheApp = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /Criar|Create/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: /Criar|Create/ }),
+    ).toBeNull();
   },
 });
 

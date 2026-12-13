@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useBackClose } from "./useBackClose";
 
 /**
  * A panel that opens and closes from a button (the "disclosure" pattern): a click
- * outside it or Escape closes it, and Escape puts the focus back on the button.
+ * outside it, Escape or the back button closes it, and Escape puts the focus back on the button.
  *
  * @returns Whether it is open, `toggle` and `close`, and the callback refs to put on the
  *   container (the button and the panel together) and on the button.
@@ -19,6 +20,7 @@ export function useDisclosure(): {
   const [open, setOpen] = useState(false);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
+  useBackClose(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;

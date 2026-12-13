@@ -78,8 +78,7 @@ function actionsFor(repository: GenreRepository): GenreActions {
       repository.restore(id).catch(reportWriteError);
     },
     put: (settings) => {
-      if (settings.length > 0)
-        repository.put(settings).catch(reportWriteError);
+      if (settings.length > 0) repository.put(settings).catch(reportWriteError);
     },
   };
 }

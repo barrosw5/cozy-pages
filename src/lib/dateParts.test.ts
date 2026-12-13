@@ -31,7 +31,11 @@ describe("splitDate and joinDate", () => {
     expect(joinDate({ year: "2026", month: "3", day: "7" })).toBe("2026-03-07");
     expect(joinDate({ year: "2026", month: "", day: "" })).toBe("2026");
     expect(joinDate({ year: "2026", month: "3", day: "" })).toBe("2026-03");
-    expect(splitDate("2026-03")).toEqual({ year: "2026", month: "03", day: "" });
+    expect(splitDate("2026-03")).toEqual({
+      year: "2026",
+      month: "03",
+      day: "",
+    });
     expect(splitDate("2026")).toEqual({ year: "2026", month: "", day: "" });
     // Not a date yet: a day with no month, or no year.
     expect(joinDate({ year: "2026", month: "", day: "7" })).toBe("2026--07");

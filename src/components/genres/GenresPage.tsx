@@ -79,7 +79,10 @@ export function GenresPage() {
       </section>
 
       {page.hidden.length > 0 && (
-        <section aria-labelledby="genres-hidden" className="flex flex-col gap-1">
+        <section
+          aria-labelledby="genres-hidden"
+          className="flex flex-col gap-1"
+        >
           <h2 id="genres-hidden" className="font-serif text-2xl font-bold">
             {t("hidden")}
           </h2>

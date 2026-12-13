@@ -85,7 +85,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 - [x] An ISBN lookup screen that fills in the book, warns about duplicates and never overwrites what she typed
 - [x] A barcode scanner using the camera, with typing the ISBN as a fallback
 - [x] Find a book by its name, and send it straight to the wishlist
-**Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.
+      **Done when:** you add 20 of her books by ISBN or camera and nearly all get title, author and cover.
 
 ## 9. Import and backup
 
@@ -106,7 +106,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 - [x] Dates, rating, review, current page and notes
 - [x] Re-reads and series (a series is its own thing, with its total, a filter and the volumes you are missing; the volume number shows at the foot of the spine)
-- [x] Statistics page: top 5 authors, favourite book, genres, the year she read most and a calendar of the days she finished a book
+- [x] Statistics page: the books and pages she read this year, top 5 authors, favourite book and genres
 
 **Done when:** the numbers match a manual count of a small sample.
 
@@ -129,7 +129,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 14. UX polish
 
-- [x] Redesign from her sketches: the whole screen is the 3D shelf, with the buttons in the corners (a menu to choose what to see, the account, the sheets, a big "add" button), three pages (shelves, list, statistics) and only the fields she keeps (title, author, collection, type, rating, status, notes; the ISBN stays hidden)
+- [x] Redesign from her sketches: the whole screen is the 3D shelf, with the buttons in the corners (a menu to choose what to see, the account, the sheets, a big "add" button), three pages (shelves, list, statistics) and only the fields she keeps (title, author, collection, type, publisher, pages, rating, status, notes; the ISBN stays hidden)
 - [x] Phone first: sheet tabs and a big "add" button in the corners, a list with covers
 - [x] Desktop: keyboard shortcuts
 - [x] Finished empty, loading and error states, and subtle animations
@@ -139,6 +139,7 @@ The project rules are in [CLAUDE.md](CLAUDE.md).
 ## 15. Launch and real use
 
 - [ ] Install it on her phone and let her use it for a week or two
+- [x] Her first feedback: "author" instead of "authors", publisher and pages in the form, reading dates with only the year or the month and year, this year's books and pages instead of the calendar and the busiest year, "Romance hot" apart from plain romance, her own types (make, rename, remove and bring back), the back button closes what is open instead of leaving the app, and animations that keep 60 fps
 - [ ] Fix the 3 biggest problems
 - [ ] A custom domain (if you want one) and a privacy note
 - [ ] README with screenshots

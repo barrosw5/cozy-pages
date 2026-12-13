@@ -153,9 +153,9 @@ describe("the repository of her types", () => {
     expect((await book("b1"))?.genres).toEqual(["novel"]);
     expect((await book("b2"))?.genres).toEqual([]);
     expect((await book("b3"))?.genres).toEqual(["poetry"]);
-    expect(
-      (await settingsOf("alice")).some((s) => s.id === "c-zines000"),
-    ).toBe(false);
+    expect((await settingsOf("alice")).some((s) => s.id === "c-zines000")).toBe(
+      false,
+    );
   });
 
   it("puts back the types of a backup with their ids", async () => {

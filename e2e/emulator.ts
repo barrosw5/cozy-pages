@@ -13,6 +13,7 @@ export type SeedBook = {
   genres?: string[];
   startedAt?: string;
   finishedAt?: string;
+  pageCount?: number;
 };
 
 type Field =
@@ -68,6 +69,7 @@ export async function seedBooks(uid: string, books: SeedBook[]): Promise<void> {
     if (book.genres) fields.genres = field(book.genres);
     if (book.startedAt) fields.startedAt = field(book.startedAt);
     if (book.finishedAt) fields.finishedAt = field(book.finishedAt);
+    if (book.pageCount) fields.pageCount = field(book.pageCount);
     const response = await fetch(
       `${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/books`,
       {

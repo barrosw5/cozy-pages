@@ -17,6 +17,7 @@ import { useShelfScroll } from "@/hooks/useShelfScroll";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSky } from "@/hooks/useSky";
 import { useTouchScreen } from "@/hooks/useTouchScreen";
+import { NEW_DPR_WATCH, watchFrame } from "@/lib/adaptiveDpr";
 import { usePhotoTextures, type PhotoTextures } from "@/hooks/usePhotoTextures";
 import { useTokenColors } from "@/hooks/useTokenColors";
 import {
@@ -177,6 +178,8 @@ function Lights({
 }
 
 type SceneProps = {
+  /** Whether a sheet covers the shelf (nothing is drawn until it goes). */
+  paused: boolean;
   /** Whether the loading screen is leaving: the books come into the shelf one after the other from then on. */
   revealed: boolean;
   /** Called once, after the scene has been drawn a few times (shaders compiled, textures uploaded), so the loading screen can leave with the shelf already in place. */
@@ -228,6 +231,22 @@ function coverAspects(covers: Record<string, Texture>): Map<string, number> {
   return aspects;
 }
 
+/**
+ * Watches the frames while the shelf moves and asks for fewer pixels when they come too slowly
+ * for 60 fps (see `lib/adaptiveDpr`). It starts once the shelf is drawn, so the slow first frames
+ * (compiling, sending textures) do not count.
+ */
+function AdaptiveResolution({ onLower }: { onLower: (dpr: number) => void }) {
+  const watch = useRef(NEW_DPR_WATCH);
+  useFrame((state, delta) => {
+    const current = state.viewport.dpr;
+    const next = watchFrame(watch.current, delta, current);
+    watch.current = next.watch;
+    if (next.dpr < current) onLower(next.dpr);
+  });
+  return null;
+}
+
 function SceneContents({
   books,
   visibleIds,
@@ -249,9 +268,14 @@ function SceneContents({
   onMove,
   revealed,
   onPainted,
+  paused,
 }: Omit<SceneProps, "onClose">) {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
+  // When the sheet over the shelf goes, the shelf is drawn again (what changed under it shows).
+  useEffect(() => {
+    if (!paused) invalidate();
+  }, [paused, invalidate]);
   // A picture wider or narrower than the limits is cut to fit the cover (centred), never stretched.
   useEffect(() => {
     for (const texture of Object.values(covers)) {
@@ -410,8 +434,11 @@ export default function LibraryScene({
   onHover,
   canReorder,
   onMove,
+  paused = false,
 }: {
   books: Book[];
+  /** Whether a sheet covers the shelf: then nothing is drawn (the picture under it stays as it was). */
+  paused?: boolean;
   /** The books that match the filter; the others are put aside. */
   visibleIds: ReadonlySet<string>;
   openId: string | null;
@@ -439,6 +466,8 @@ export default function LibraryScene({
   const [gone, setGone] = useState(false);
   // Whether the scene has been drawn: until then the picture stays invisible, so books never pop in.
   const [painted, setPainted] = useState(false);
+  // The most pixels per CSS pixel: phones draw fewer, and a device too slow for 60 fps fewer still.
+  const [maxDpr, setMaxDpr] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -479,10 +508,12 @@ export default function LibraryScene({
           aria-hidden="true"
           // Fill the container even when its height comes from flex (a percentage height would not resolve).
           style={{ position: "absolute", inset: 0 }}
-          frameloop="demand"
+          // Drawn only when something changes, and not at all while a sheet covers it: a frame
+          // behind a sheet is never seen, and drawing it could cost the sheet's own frames.
+          frameloop={paused ? "never" : "demand"}
           shadows={{ type: PCFShadowMap }}
           // Phones draw fewer pixels, to save graphics memory and battery.
-          dpr={touch ? [1, 1.5] : [1, 2]}
+          dpr={[1, maxDpr ?? (touch ? 1.5 : 2)]}
           camera={{ fov: FOV, near: 0.1, far: 80 }}
           gl={{
             antialias: true,
@@ -512,7 +543,9 @@ export default function LibraryScene({
             onMove={onMove}
             revealed={painted}
             onPainted={() => setPainted(true)}
+            paused={paused}
           />
+          {painted && <AdaptiveResolution onLower={setMaxDpr} />}
         </Canvas>
       )}
       {!gone && <CozyLoading leaving={leaving} />}

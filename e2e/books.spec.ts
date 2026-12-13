@@ -26,6 +26,56 @@ test("adds a book in the sheet, and it is on the shelf and in the list", async (
   ).toBeVisible();
 });
 
+test("saves the publisher, the pages, and a reading date with only the year", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.getByRole("button", { name: t("Library.addBook") }).click();
+  const form = sheet(page, t("Book.newTitle"));
+  await form
+    .getByRole("textbox", { name: t("Book.fields.title"), exact: true })
+    .fill("Com Ano");
+  await form
+    .getByRole("textbox", { name: t("Book.fields.publisher"), exact: true })
+    .fill("Editora Teste");
+  await form
+    .getByRole("textbox", { name: t("Book.fields.pages"), exact: true })
+    .fill("321");
+  await form
+    .getByRole("button", { name: new RegExp(`^${t("Book.fields.status")}`) })
+    .click();
+  await form.getByRole("option", { name: t("Library.status.read") }).click();
+  const finished = form.getByRole("group", {
+    name: t("Book.fields.finishedAt"),
+  });
+  await finished
+    .getByRole("button", { name: new RegExp(`^${t("Book.date.year")}:`) })
+    .click();
+  await finished.getByRole("option", { name: "2024", exact: true }).click();
+  await form.getByRole("button", { name: t("Book.add") }).click();
+  await expect(form).toHaveCount(0);
+  await goToSheet(page, "list");
+  const row = page.getByRole("listitem").filter({ hasText: "Com Ano" });
+  await expect(row).toContainText("2024");
+
+  // Reopened, the form keeps what was saved.
+  await page.getByRole("button", { name: /Com Ano/ }).click();
+  await page
+    .getByRole("dialog", { name: "Com Ano" })
+    .getByRole("button", { name: t("Library.editBook") })
+    .click();
+  const edit = sheet(page, t("Book.editTitle", { title: "Com Ano" }));
+  await expect(
+    edit.getByRole("textbox", {
+      name: t("Book.fields.publisher"),
+      exact: true,
+    }),
+  ).toHaveValue("Editora Teste");
+  await expect(
+    edit.getByRole("textbox", { name: t("Book.fields.pages"), exact: true }),
+  ).toHaveValue("321");
+});
+
 test("a sheet asks for a title instead of saving an empty book", async ({
   page,
 }) => {

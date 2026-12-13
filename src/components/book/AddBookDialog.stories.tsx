@@ -101,7 +101,7 @@ export const WarnsAboutADuplicate = meta.story({
       sampleBooks[0]!.title,
     );
     await userEvent.type(
-      d.getByRole("textbox", { name: /Autores|Authors/ }),
+      d.getByRole("textbox", { name: /^(Autor|Author)$/ }),
       sampleBooks[0]!.authors[0]!,
     );
     await expect(await d.findByRole("alert")).toBeVisible();

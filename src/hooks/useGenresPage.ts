@@ -22,10 +22,7 @@ import { useNewGenre, type NewGenreError } from "./useNewGenre";
 export function useGenresPage() {
   const { catalog, actions } = useGenres();
   const { books, demo, loading } = useLibraryBooks();
-  const byGenre = useMemo(
-    () => booksByGenre(demo ? [] : books),
-    [books, demo],
-  );
+  const byGenre = useMemo(() => booksByGenre(demo ? [] : books), [books, demo]);
   const added = useNewGenre(catalog, actions?.create);
   const [editing, setEditing] = useState<{
     id: GenreId;
