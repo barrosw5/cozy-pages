@@ -113,3 +113,25 @@ test.describe("the statistics", () => {
     await expect(page.getByText(t("Stats.empty"))).toBeVisible();
   });
 });
+
+test.describe("the statistics on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("start on the account button's row, with no gap above", async ({
+    page,
+  }) => {
+    await signIn(page, library);
+    await goToSheet(page, "stats");
+    const heading = await page
+      .getByRole("heading", {
+        name: t("Stats.thisYear", { year: String(year) }),
+      })
+      .boundingBox();
+    const account = await page
+      .getByRole("button", { name: t("Library.account.label") })
+      .boundingBox();
+    const middle = (box: { y: number; height: number }) =>
+      box.y + box.height / 2;
+    expect(Math.abs(middle(heading!) - middle(account!))).toBeLessThan(4);
+  });
+});
