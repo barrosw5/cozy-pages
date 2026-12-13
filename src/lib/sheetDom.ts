@@ -37,3 +37,27 @@ export function slideDown(dialog: HTMLElement, onEnd: () => void): void {
     if (event.target === dialog) onEnd();
   });
 }
+
+/**
+ * Whether a touch starts on something inside the sheet that is scrolled away from its top (a long
+ * form, the notes). Then a finger moving down scrolls it back up; only when everything under the
+ * finger is at its top does the same move pull the sheet down.
+ *
+ * @param target - What the finger touched.
+ * @param dialog - The sheet.
+ * @returns `true` when some scrolling part between the two is not at its top.
+ */
+export function isScrolledFromTop(
+  target: EventTarget | null,
+  dialog: HTMLElement,
+): boolean {
+  let element = target instanceof Element ? target : null;
+  while (element && element !== dialog.parentElement) {
+    if (element instanceof HTMLElement && element.scrollTop > 0) {
+      const { overflowY } = getComputedStyle(element);
+      if (overflowY === "auto" || overflowY === "scroll") return true;
+    }
+    element = element.parentElement;
+  }
+  return false;
+}
