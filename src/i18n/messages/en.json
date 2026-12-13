@@ -190,7 +190,8 @@
       "stats": "Show the statistics",
       "help": "Show these shortcuts",
       "open": "Keyboard shortcuts"
-    }
+    },
+    "genresLink": "My types"
   },
   "Book": {
     "back": "Back to the library",
@@ -308,7 +309,8 @@
       "genres": "Type",
       "genresHint": "Choose up to 10",
       "genresNone": "Choose the type",
-      "genresPicked": "{count} chosen"
+      "genresPicked": "{count} chosen",
+      "newGenre": "+ Create a type"
     },
     "finder": {
       "label": "How to look the book up",
@@ -591,5 +593,35 @@
   },
   "Ui": {
     "close": "Close"
+  },
+  "GenresPage": {
+    "title": "My types",
+    "back": "Back to the library",
+    "loading": "Loading your types…",
+    "intro": "These are the types you choose from when you give a book a type. Add your own, rename the ones there, and take out the ones you do not use.",
+    "add": "Create a type",
+    "newName": "Name of the new type",
+    "create": "Create",
+    "save": "Save",
+    "cancel": "Cancel",
+    "errors": {
+      "empty": "Write a name (up to 60 characters).",
+      "taken": "You already have a type with that name."
+    },
+    "shown": "{count, plural, one {# type} other {# types}}",
+    "books": "{count, plural, =0 {No books} one {# book} other {# books}}",
+    "mine": "made by you",
+    "renameShort": "Rename",
+    "renameLabel": "New name for {name}",
+    "resetNameShort": "Original name",
+    "removeShort": "Remove",
+    "removeTitle": "Remove “{name}”?",
+    "removeAsk": "{count, plural, =0 {It leaves your list. You can put it back whenever you like.} one {It leaves your list and the # book that has it. You can put it back on the list whenever you like.} other {It leaves your list and the # books that have it. You can put it back on the list whenever you like.}}",
+    "removeAskMine": "{count, plural, =0 {It is deleted for good.} one {It is deleted for good and leaves the # book that has it.} other {It is deleted for good and leaves the # books that have it.}}",
+    "removeNo": "Keep it",
+    "removeYes": "Remove",
+    "hidden": "Types you removed",
+    "hiddenHint": "They do not show when you choose a book's type.",
+    "restoreShort": "Put back"
   }
 }

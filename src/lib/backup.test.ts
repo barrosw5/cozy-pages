@@ -43,6 +43,43 @@ const books = [
   book("1", { status: "wishlist" }),
 ];
 
+describe("her list of types in the backup", () => {
+  it("travels with its ids, so the books keep their types, and a bad entry is left out", () => {
+    const text = exportBackup(
+      [],
+      0,
+      [],
+      [
+        { id: "c-zines000", name: "Zines" },
+        { id: "lovestory", name: "Romance hot" },
+        { id: "cooking", hidden: true },
+      ],
+    );
+    const read = readBackup(text);
+    expect(read.ok && read.genres).toEqual([
+      { id: "c-zines000", name: "Zines" },
+      { id: "lovestory", name: "Romance hot" },
+      { id: "cooking", hidden: true },
+    ]);
+    const bad = readBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        books: [],
+        genres: [{ id: "c-zines000" }, { id: "swamp", name: "x" }, "oops"],
+      }),
+    );
+    expect(bad.ok && bad.genres).toEqual([]);
+  });
+
+  it("is empty for an older file", () => {
+    const read = readBackup(
+      JSON.stringify({ format: BACKUP_FORMAT, version: 1, books: [] }),
+    );
+    expect(read.ok && read.genres).toEqual([]);
+  });
+});
+
 describe("exportBackup and readBackup", () => {
   it("restores every field, in her own order", () => {
     const read = readBackup(exportBackup(books, 0));

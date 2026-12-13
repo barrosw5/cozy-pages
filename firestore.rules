@@ -17,6 +17,13 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isValidSeries(request.resource.data);
     }
 
+    // Her list of types: the ones she made (`c-…`, always with a name) and the names and hidden flags
+    // she gave the types of the list (see src/lib/genreCatalog.ts).
+    match /users/{uid}/genres/{genreId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidGenreSetting(genreId, request.resource.data);
+    }
+
     // A shared wishlist. The link holds the id of the share, which is long and random (the secret).
     // Anyone with it can read the share and the copies of the wishlist books, in real time; nobody can
     // list the shares (except their owner, to find their own), and only the owner writes.
@@ -55,6 +62,18 @@ service cloud.firestore {
         && series.name is string && series.name.size() >= 1 && series.name.size() <= 200
         && series.createdAt is int && series.updatedAt is int
         && (!('totalVolumes' in series) || (series.totalVolumes is int && series.totalVolumes >= 1 && series.totalVolumes <= 999));
+    }
+
+    // Mirrors `storedGenreSettingSchema` and the ids in src/lib/genreCatalog.ts and genres.ts: keep them in sync.
+    function isValidGenreSetting(genreId, setting) {
+      return genreId.matches('^([a-zA-Z]{1,30}|c-[a-z0-9]{8,32})$')
+        && setting.keys().hasOnly(['name', 'hidden', 'updatedAt'])
+        && setting.keys().hasAll(['updatedAt'])
+        && setting.updatedAt is int
+        && (!('name' in setting) || (setting.name is string && setting.name.size() >= 1 && setting.name.size() <= 60))
+        && (!('hidden' in setting) || setting.hidden is bool)
+        // A type she made always has a name.
+        && (!genreId.matches('^c-.*') || 'name' in setting);
     }
 
     // Mirrors the zod schema in src/lib/share.ts: keep both in sync.

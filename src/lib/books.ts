@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { genreSchema } from "./genres";
+import { genreIdSchema } from "./genres";
 
 /** Where a book is in the person's life: wanted, owned, being read, or finished. */
 export const bookStatusSchema = z.enum([
@@ -112,8 +112,9 @@ const bookFields = {
   previousReadings: z.array(readingSchema).max(BOOK_LIMITS.readings).optional(),
   // Where the book stands in her own order (smaller first). Without it, the book sorts by when it was added.
   position: z.number().finite().optional(),
-  // Chosen from the fixed list in `genres.ts` (a dropdown), so one genre is never written two ways.
-  genres: z.array(genreSchema).max(BOOK_LIMITS.genres).optional(),
+  // Chosen from a list (a dropdown), so one genre is never written two ways: the list in `genres.ts`
+  // and the types she made herself (`genreCatalog.ts`).
+  genres: z.array(genreIdSchema).max(BOOK_LIMITS.genres).optional(),
   // The cover image, and the colour taken from it once (so the spine is right even offline).
   coverUrl: z
     .url({ protocol: /^https?$/ })

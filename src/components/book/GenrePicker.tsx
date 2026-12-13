@@ -1,42 +1,56 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { NewGenreField } from "@/components/shared/NewGenreField";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { useGenres } from "@/hooks/useGenres";
+import { useNewGenre } from "@/hooks/useNewGenre";
 import { BOOK_LIMITS } from "@/lib/books";
-import { GENRES } from "@/lib/genres";
 
 /**
- * The genres of a book, chosen from the fixed list (a dropdown where several can
- * be ticked) instead of typed, so the same genre is never written two ways. The
- * value is the keys joined by commas, like the other fields of the form.
+ * The types of a book, chosen from her list (a dropdown where several can be ticked) instead of
+ * typed, so the same type is never written two ways. Her list is the app's, with her own names,
+ * without the ones she hid, and with the ones she made. A new type can be made right here, in
+ * place (never in a second sheet). The value is the ids joined by commas, like the other fields
+ * of the form.
  */
 export function GenrePicker({
   value,
   invalid,
   onChange,
 }: {
-  /** The chosen genres, as keys joined by commas (empty for none). */
+  /** The chosen types, as ids joined by commas (empty for none). */
   value: string;
   invalid: boolean;
   onChange: (value: string) => void;
 }) {
   const t = useTranslations("Book.genrePicker");
-  const names = useTranslations("Genres");
+  const { catalog, choices, nameOf, actions } = useGenres();
   const chosen = value
     .split(",")
     .map((genre) => genre.trim())
     .filter(Boolean);
-  const nameOf = (genre: string) =>
-    (GENRES as readonly string[]).includes(genre)
-      ? names(genre as (typeof GENRES)[number])
-      : genre;
-
   const toggle = (genre: string) => {
     const next = chosen.includes(genre)
       ? chosen.filter((g) => g !== genre)
       : [...chosen, genre];
     onChange(next.join(","));
   };
+  const added = useNewGenre(catalog, actions?.create, (id) =>
+    onChange([...chosen, id].join(",")),
+  );
+  // A type the book has that is no longer offered (she hid it) stays, so it can be unticked.
+  const offered = [
+    ...choices.map((option) => ({ value: option.id, label: option.name })),
+    ...chosen
+      .filter((genre) => !choices.some((option) => option.id === genre))
+      .flatMap((genre) => {
+        const label = nameOf(genre);
+        return label === null ? [] : [{ value: genre, label }];
+      }),
+  ];
+  const names = chosen.map(nameOf).filter((name) => name !== null);
 
   return (
     <div className="flex flex-col gap-1" data-field="genres">
@@ -46,17 +60,16 @@ export function GenrePicker({
         placeholder={t("genresNone")}
         label={t("genres")}
         summary={
-          chosen.length === 0
+          names.length === 0
             ? ""
-            : chosen.length <= 2
-              ? chosen.map(nameOf).join(", ")
-              : t("genresPicked", { count: chosen.length })
+            : names.length <= 2
+              ? names.join(", ")
+              : t("genresPicked", { count: names.length })
         }
         multiple
-        options={GENRES.map((genre) => ({
-          value: genre,
-          label: names(genre),
-          selected: chosen.includes(genre),
+        options={offered.map((option) => ({
+          ...option,
+          selected: chosen.includes(option.value),
         }))}
         onChoose={toggle}
       />
@@ -66,6 +79,24 @@ export function GenrePicker({
       >
         {t("genresHint", { max: BOOK_LIMITS.genres })}
       </p>
+      {actions &&
+        (added.open ? (
+          <NewGenreField
+            name={added.name}
+            error={added.error}
+            onChange={added.change}
+            onSave={added.save}
+            onCancel={added.cancel}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={added.start}
+            className={`${buttonStyles.quiet} self-start px-2`}
+          >
+            {t("newGenre")}
+          </button>
+        ))}
     </div>
   );
 }

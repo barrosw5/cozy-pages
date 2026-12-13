@@ -4,7 +4,7 @@ import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useLocale, useTranslations } from "next-intl";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { StatusChips } from "@/components/shared/StatusChips";
-import { isGenre } from "@/lib/genres";
+import { useGenres } from "@/hooks/useGenres";
 import type { Book, BookStatus } from "@/lib/books";
 import { formatDay } from "@/lib/reading";
 
@@ -35,7 +35,10 @@ export function BookDetail({
 }) {
   const t = useTranslations("Library");
   const locale = useLocale();
-  const genreNames = useTranslations("Genres");
+  const { nameOf } = useGenres();
+  const genreNames = (book.genres ?? [])
+    .map(nameOf)
+    .filter((name) => name !== null);
   const button =
     "min-h-11 rounded-card px-3 font-sans text-sm focus-visible:ring-2 focus-visible:ring-accent";
 
@@ -95,12 +98,10 @@ export function BookDetail({
           {t("notSyncedYet")}
         </p>
       )}
-      {book.genres && book.genres.length > 0 && (
+      {genreNames.length > 0 && (
         <p className="font-sans text-sm text-muted">
           <span className="sr-only">{t("genres")}: </span>
-          {book.genres
-            .map((genre) => (isGenre(genre) ? genreNames(genre) : genre))
-            .join(" · ")}
+          {genreNames.join(" · ")}
         </p>
       )}
       {book.notes !== undefined && (

@@ -3,6 +3,7 @@ import { bookInputSchema, type Book, type BookInput } from "./books";
 import { seriesInputSchema, type Series, type SeriesInput } from "./series";
 import { toCsv } from "./csv";
 import { cleanGenres } from "./genres";
+import { parseGenreSetting, type GenreSetting } from "./genreCatalog";
 import { positionOf, sortBooks } from "./sortBooks";
 
 /** What a backup file says it is, so another JSON file is never mistaken for one. */
@@ -81,12 +82,15 @@ function toBackupBook(book: Book, seriesName: string | undefined): BookInput {
  * @param books - Her books (never the demo ones).
  * @param now - The current time in ms since 1970, written in the file.
  * @param series - Her series (the file keeps their names and totals).
+ * @param genres - Her list of types: the ones she made and what she changed in the others (the
+ *   books keep the ids, so the file keeps the ids too).
  * @returns The JSON text of the file.
  */
 export function exportBackup(
   books: readonly Book[],
   now: number,
   series: readonly Series[] = [],
+  genres: readonly GenreSetting[] = [],
 ): string {
   const nameOf = seriesNames(books, series);
   return JSON.stringify(
@@ -95,6 +99,7 @@ export function exportBackup(
       version: BACKUP_VERSION,
       exportedAt: new Date(now).toISOString(),
       series: series.map(({ name, totalVolumes }) => ({ name, totalVolumes })),
+      genres,
       books: sortBooks(books, "custom").map((book) =>
         toBackupBook(book, nameOf(book)),
       ),
@@ -163,16 +168,26 @@ export type BackupRead =
       books: BookInput[];
       /** The series of the file (names and totals): they are made before the books, so the totals are kept. */
       series: SeriesInput[];
+      /** Her list of types in the file (an older file has none). */
+      genres: GenreSetting[];
       /** The places (1 is the first book) of the books that were not valid and are left out. */
       skipped: number[];
     }
   | { ok: false; reason: "notJson" | "notBackup" | "newer" };
+
+/** One type of the file's list, before it is checked like a saved setting. */
+const genreItemSchema = z.object({
+  id: z.string(),
+  name: z.unknown().optional(),
+  hidden: z.unknown().optional(),
+});
 
 const envelopeSchema = z.object({
   format: z.literal(BACKUP_FORMAT),
   version: z.number().int().min(1),
   books: z.array(z.unknown()),
   series: z.array(z.unknown()).optional(),
+  genres: z.array(z.unknown()).optional(),
 });
 
 /**
@@ -213,5 +228,12 @@ export function readBackup(text: string): BackupRead {
     const parsed = seriesInputSchema.safeParse(raw);
     return parsed.success ? [parsed.data] : [];
   });
-  return { ok: true, books, series, skipped };
+  const genres = (envelope.data.genres ?? []).flatMap((raw) => {
+    const item = genreItemSchema.safeParse(raw);
+    if (!item.success) return [];
+    const { id, ...setting } = item.data;
+    const parsed = parseGenreSetting(id, { ...setting, updatedAt: 0 });
+    return parsed ? [parsed] : [];
+  });
+  return { ok: true, books, series, genres, skipped };
 }

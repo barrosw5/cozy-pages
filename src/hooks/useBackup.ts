@@ -20,7 +20,9 @@ import {
   type ImportTable,
 } from "@/lib/csvImport";
 import { downloadFile } from "@/lib/download";
+import type { GenreSetting } from "@/lib/genreCatalog";
 import type { SeriesInput } from "@/lib/series";
+import { useGenres } from "./useGenres";
 import { placeAtEnd } from "@/lib/sortBooks";
 import {
   useCoverProposals,
@@ -45,6 +47,7 @@ type Source =
       fileName: string;
       books: BookInput[];
       series: SeriesInput[];
+      genres: GenreSetting[];
       skipped: number[];
     };
 
@@ -83,6 +86,7 @@ export function useBackup(coverDeps: CoverProposalsDeps = {}) {
   const { books, demo, loading, addMany, update, series, saveSeries } =
     useLibraryBooks();
   const covers = useCoverProposals(update, coverDeps);
+  const genres = useGenres();
   const [source, setSource] = useState<Source | null>(null);
   const [includeDuplicates, setIncludeDuplicates] = useState(false);
   const [failure, setFailure] = useState<BackupFailure | null>(null);
@@ -159,7 +163,7 @@ export function useBackup(coverDeps: CoverProposalsDeps = {}) {
       const now = Date.now();
       downloadFile(
         backupFileName("json", now),
-        exportBackup(own, now, series),
+        exportBackup(own, now, series, demo ? [] : genres.settings),
         "application/json",
       );
     },
@@ -193,6 +197,7 @@ export function useBackup(coverDeps: CoverProposalsDeps = {}) {
           fileName: file.name,
           books: read.books,
           series: read.series,
+          genres: read.genres,
           skipped: read.skipped,
         });
         return;
@@ -229,8 +234,10 @@ export function useBackup(coverDeps: CoverProposalsDeps = {}) {
         Date.now(),
       );
       // The series of a backup come first (with their totals); the books name theirs, and are linked to them.
+      // Her types come back with their ids, so the books keep them.
       if (source.kind === "backup") {
         for (const input of source.series) saveSeries(input);
+        genres.actions?.put(source.genres);
       }
       const ids = addMany(placed);
       if (!ids) {

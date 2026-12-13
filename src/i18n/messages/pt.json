@@ -190,7 +190,8 @@
       "stats": "Mostrar as estatísticas",
       "help": "Mostrar estes atalhos",
       "open": "Atalhos de teclado"
-    }
+    },
+    "genresLink": "Os meus tipos"
   },
   "Book": {
     "back": "Voltar à biblioteca",
@@ -308,7 +309,8 @@
       "genres": "Tipo",
       "genresHint": "Escolhe até 10",
       "genresNone": "Escolher o tipo",
-      "genresPicked": "{count} escolhidos"
+      "genresPicked": "{count} escolhidos",
+      "newGenre": "+ Criar um tipo"
     },
     "finder": {
       "label": "Como procurar o livro",
@@ -591,5 +593,35 @@
   },
   "Ui": {
     "close": "Fechar"
+  },
+  "GenresPage": {
+    "title": "Os meus tipos",
+    "back": "Voltar à biblioteca",
+    "loading": "A carregar os teus tipos…",
+    "intro": "São os tipos que escolhes quando dás um tipo a um livro. Junta os teus, muda o nome aos que já existem e tira os que não usas.",
+    "add": "Criar um tipo",
+    "newName": "Nome do tipo novo",
+    "create": "Criar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "errors": {
+      "empty": "Escreve um nome (até 60 caracteres).",
+      "taken": "Já tens um tipo com esse nome."
+    },
+    "shown": "{count, plural, one {# tipo} other {# tipos}}",
+    "books": "{count, plural, =0 {Nenhum livro} one {# livro} other {# livros}}",
+    "mine": "criado por ti",
+    "renameShort": "Mudar nome",
+    "renameLabel": "Novo nome para {name}",
+    "resetNameShort": "Nome original",
+    "removeShort": "Tirar",
+    "removeTitle": "Tirar «{name}»?",
+    "removeAsk": "{count, plural, =0 {Sai da tua lista. Podes voltar a pô-lo quando quiseres.} one {Sai da tua lista e do # livro que o tem. Podes voltar a pô-lo na lista quando quiseres.} other {Sai da tua lista e dos # livros que o têm. Podes voltar a pô-lo na lista quando quiseres.}}",
+    "removeAskMine": "{count, plural, =0 {É apagado de vez.} one {É apagado de vez e sai do # livro que o tem.} other {É apagado de vez e sai dos # livros que o têm.}}",
+    "removeNo": "Manter",
+    "removeYes": "Tirar",
+    "hidden": "Tipos que tiraste",
+    "hiddenHint": "Não aparecem quando escolhes o tipo de um livro.",
+    "restoreShort": "Voltar a pôr"
   }
 }

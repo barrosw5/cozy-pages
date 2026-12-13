@@ -1,11 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useSheetFilter } from "@/hooks/useSheetFilter";
 import type { Book } from "@/lib/books";
 import { filterBooks, NO_FILTERS } from "@/lib/filterBooks";
-import { isGenre } from "@/lib/genres";
+import { useGenres } from "./useGenres";
 import {
   ALL_BOOKS,
   applySheetFilter,
@@ -39,9 +38,7 @@ export const LIST_KINDS = [
  *   already filtered, searched and put in order. And the functions that change each.
  */
 export function useLibraryFilters(books: Book[], persistKey?: string) {
-  const genreNames = useTranslations("Genres");
-  const genreText = (genre: string) =>
-    isGenre(genre) ? genreNames(genre) : genre;
+  const { nameOf } = useGenres();
   const shelf = useSheetFilter(persistKey && `${persistKey}-shelf`, [
     ...SHELF_KINDS,
     "year",
@@ -60,7 +57,6 @@ export function useLibraryFilters(books: Book[], persistKey?: string) {
     [shelfBooks, shelf.filter],
   );
   const years = useMemo(() => finishYears(books), [books]);
-  /* eslint-disable react-hooks/exhaustive-deps -- genreText only changes with the language */
   const listBooks = useMemo(() => {
     const chosen = listOrder(
       applySheetFilter(inOrder, list.filter),
@@ -75,10 +71,10 @@ export function useLibraryFilters(books: Book[], persistKey?: string) {
         // `filterBooks` leaves the wishlist out unless it is asked for.
         statuses: list.filter.kind === "wishlist" ? ["wishlist"] : [],
       },
-      genreText,
+      // The search finds a book by the name of its type, hers or the translated one.
+      (genre) => nameOf(genre) ?? "",
     );
-  }, [inOrder, list.filter, query, seriesId]);
-  /* eslint-enable react-hooks/exhaustive-deps */
+  }, [inOrder, list.filter, query, seriesId, nameOf]);
 
   return {
     shelfFilter: shelf.filter,

@@ -7,6 +7,7 @@ import { PwaManager } from "@/components/pwa/PwaManager";
 import { Toast } from "@/components/shared/Toast";
 import { WriteErrorNotice } from "@/components/shared/WriteErrorNotice";
 import { AuthProvider } from "@/hooks/useAuth";
+import { GenresProvider } from "@/hooks/useGenres";
 import { routing } from "@/i18n/routing";
 import { SkyProvider } from "@/hooks/useSky";
 import { siteUrl } from "@/lib/site";
@@ -73,10 +74,12 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <SkyProvider>
             <AuthProvider>
-              {children}
-              <WriteErrorNotice />
-              <Toast />
-              <PwaManager />
+              <GenresProvider>
+                {children}
+                <WriteErrorNotice />
+                <Toast />
+                <PwaManager />
+              </GenresProvider>
             </AuthProvider>
           </SkyProvider>
         </NextIntlClientProvider>
