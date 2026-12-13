@@ -563,8 +563,8 @@
   "Stats": {
     "title": "Estatísticas",
     "thisYear": "Em {year}",
-    "booksRead": "{count, plural, one {livro lido} other {livros lidos}}",
-    "pagesRead": "{count, plural, one {página lida} other {páginas lidas}}",
+    "booksRead": "{count, plural, =0 {livros lidos} one {livro lido} other {livros lidos}}",
+    "pagesRead": "{count, plural, =0 {páginas lidas} one {página lida} other {páginas lidas}}",
     "noneThisYear": "Ainda não acabaste nenhum livro este ano.",
     "withoutPages": "{count, plural, one {# livro deste ano não tem o número de páginas e não entra nas páginas.} other {# livros deste ano não têm o número de páginas e não entram nas páginas.}}",
     "empty": "Ainda não há leituras acabadas para contar. Quando marcas um livro como lido (e preenches «Acabei de ler»), ele aparece aqui.",

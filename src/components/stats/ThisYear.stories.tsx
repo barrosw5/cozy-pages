@@ -37,3 +37,11 @@ export const SomeWithoutPages = meta.story({
 
 /** At night. */
 export const Night = meta.story({ globals: { time: "night" } });
+
+/** Books with no page count at all: zero is written in the plural ("0 páginas lidas"). */
+export const NoPages = meta.story({
+  args: { totals: { year: 2026, books: 5, pages: 0, withoutPages: 5 } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/páginas lidas|pages read/)).toBeVisible();
+  },
+});

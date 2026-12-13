@@ -287,7 +287,9 @@ export function Library({
           {...page("stats")}
           tabIndex={0}
           aria-label={t("sheets.stats")}
-          className="absolute inset-0 overflow-y-auto pb-24 pt-20 focus-visible:outline-2 focus-visible:outline-accent"
+          // On a phone the first title sits on the account button's row (the same 12 px from the top);
+          // on a wide screen the two columns start under the corner buttons.
+          className="absolute inset-0 overflow-y-auto pb-24 pt-3 focus-visible:outline-2 focus-visible:outline-accent md:pt-20"
         >
           <StatsView books={books} />
         </div>
